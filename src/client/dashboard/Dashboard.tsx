@@ -177,7 +177,6 @@ export function Dashboard({
     <div className={`app-shell ${sidebarHidden ? 'sidebar-hidden' : ''}`}>
       <DashboardSidebar
         user={user}
-        theme={theme}
         activeSection={activeSection}
         menuOpen={menu}
         hidden={sidebarHidden}
@@ -185,11 +184,10 @@ export function Dashboard({
         onHide={() => setSidebarVisibility(true)}
         onReveal={() => setSidebarVisibility(false)}
         onCloseMenu={() => setMenu(false)}
-        onThemeToggle={onThemeToggle}
         onLogout={() => void logout()}
       />
       <main className={`workspace section-${debtSection} active-section-${activeSection}`}>
-        <DashboardUtilityBar user={user} activeSection={activeSection} onOpenSection={setActiveSection} onOpenMenu={() => setMenu(true)} onOpenAccount={async (section, id,target) => {
+        <DashboardUtilityBar theme={theme} onThemeToggle={onThemeToggle} user={user} activeSection={activeSection} onOpenSection={setActiveSection} onOpenMenu={() => setMenu(true)} onOpenAccount={async (section, id,target) => {
           if (!(await flushBeforeNavigation())) return false;
           if (section === 'customers' || section === 'companies') {
             await debtAccounts.closeLedger();

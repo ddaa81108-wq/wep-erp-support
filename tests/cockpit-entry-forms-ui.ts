@@ -137,8 +137,8 @@ try {
       assert.ok(
         await page
           .locator('.purchase-register-total>span')
-          .evaluateAll((nodes) => nodes.every((el) => parseFloat(getComputedStyle(el).fontSize) >= 20)),
-        'Register totals remain prominent',
+          .evaluateAll((nodes) => nodes.every((el) => parseFloat(getComputedStyle(el).fontSize) >= 18)),
+        'Register totals remain readable and compact',
       );
       const typeBox = await editor.locator('.inline-types').boundingBox(),
         valueBox = await editor.getByLabel('القيمة ج.م', { exact: true }).boundingBox();

@@ -34,18 +34,18 @@ try {
     if (!['GET', 'HEAD'].includes(r.method()) && !r.url().includes('/api/auth/')) writes.push(r.url());
   });
   await page.goto(base + '/erp');
-  const toggle = page.getByRole('button', { name: 'تبديل تنسيق الأشرطة', exact: true });
+  const toggle = page.locator('.shell-appearance-toggle');
   await expect(toggle).toHaveAttribute('aria-pressed', 'true');
   async function appearance(label: string) {
     const target = label === 'الشكل الأصلي' ? 'original' : '03';
     if ((await toggle.getAttribute('data-appearance')) === target) return;
     const mobile = (page.viewportSize()?.width ?? 1440) <= 900;
-    if (mobile) await page.getByRole('button', { name: 'فتح القائمة الرئيسية', exact: true }).click();
+    if (mobile) await page.getByRole('button', { name: 'إعدادات العرض', exact: true }).click();
     for (let attempt = 0; attempt < 3 && (await toggle.getAttribute('data-appearance')) !== target; attempt++) await toggle.click();
     await expect(toggle).toHaveAttribute('data-appearance', target);
     if (await page.locator('.debts-toolbar').count()) await expect(page.locator('.customer-card').first()).toBeVisible();
     await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {}))); });
-    if (mobile) await page.locator('.sidebar-mobile-close').click();
+    if (mobile) await page.getByRole('button', { name: 'إعدادات العرض', exact: true }).click();
   }
   async function cardState() {
     return page.locator('.customer-card').evaluateAll((nodes) =>

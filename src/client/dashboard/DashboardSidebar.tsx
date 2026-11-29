@@ -5,14 +5,10 @@ import { api, type User } from '../api.ts';
 import { AdminNavigation } from '../admin/AdminNavigation.tsx';
 import { EmployeeNavigation } from '../employee/EmployeeNavigation.tsx';
 import type { MainSection } from '../sections/debts/sectionConfig.ts';
-import { ThemeToggle, type Theme } from '../components/ThemeToggle.tsx';
 import { useSidebarPalette } from './useSidebarPalette.ts';
-import { LanguageToggle } from '../i18n/LanguageToggle.tsx';
-import { ShellAppearanceToggle } from '../components/ShellAppearanceToggle.tsx';
 
 type Props = {
   user: User;
-  theme: Theme;
   activeSection: MainSection;
   menuOpen: boolean;
   hidden: boolean;
@@ -20,13 +16,11 @@ type Props = {
   onHide: () => void;
   onReveal: () => void;
   onCloseMenu: () => void;
-  onThemeToggle: () => void;
   onLogout: () => void;
 };
 
 export function DashboardSidebar({
   user,
-  theme,
   activeSection,
   menuOpen,
   hidden,
@@ -34,7 +28,6 @@ export function DashboardSidebar({
   onHide,
   onReveal,
   onCloseMenu,
-  onThemeToggle,
   onLogout,
 }: Props) {
   const palette = useSidebarPalette();
@@ -75,9 +68,6 @@ export function DashboardSidebar({
         ? <AdminNavigation active={activeSection} open={open} />
         : <EmployeeNavigation user={user} active={activeSection} open={open} />}
       <div className="sidebar-controls">
-        <ShellAppearanceToggle />
-        <LanguageToggle />
-        <ThemeToggle theme={theme} onToggle={onThemeToggle} />
         <button className="logout-button" title={uiText('تسجيل الخروج')} onClick={onLogout}><LogOut size={17} /><span>{uiText("تسجيل الخروج")}</span></button>
       </div>
     </aside>

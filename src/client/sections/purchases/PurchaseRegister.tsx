@@ -1,6 +1,8 @@
 import { uiText } from '../../i18n/language.ts';
 import { flushBeforeNavigation } from '../../dashboard/navigationGuards.ts';
-import { useEffect, useRef } from 'react';
+import { useRef } from 'react';
+import { useCockpitAppearance } from '../../components/useCockpitAppearance.ts';
+import { usePurchaseRegisterScroll } from './usePurchaseRegisterScroll.ts';
 import { ChevronDown } from 'lucide-react';
 import { PurchaseInlineEditor } from './PurchaseInlineEditor.tsx';
 import type { usePurchasesPage } from './usePurchasesPage.ts';
@@ -35,16 +37,8 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
     older,
   } = purchases;
   const hasPage = page !== null;
-
-  useEffect(() => {
-    if (!hasPage) return;
-    const node = registerRef.current;
-    if (!node) return;
-    const frame = window.requestAnimationFrame(() => {
-      node.scrollTop = node.scrollHeight;
-    });
-    return () => window.cancelAnimationFrame(frame);
-  }, [hasPage, merchant, page?.day.dayNumber]);
+  const cockpit = useCockpitAppearance();
+  usePurchaseRegisterScroll(registerRef, hasPage, `${merchant}:${page?.day.dayNumber}`, cockpit);
 
   if (!page) return null;
   const runningBalances = purchaseRunningBalances(entries, page.day.totalDebtUnits);
