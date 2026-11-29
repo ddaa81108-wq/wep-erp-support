@@ -1,0 +1,16 @@
+/* Entry forms only: existing arithmetic, submission and permissions are reused. */
+html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+  .modal-backdrop:has(>.treasury-entry-dialog) { align-items:center!important; padding:14px!important; }
+  .treasury-entry-dialog { width:min(420px,calc(100vw - 28px))!important; max-width:420px!important; max-height:90dvh; overflow:auto; padding:0!important; background:var(--cp-paper)!important; color:var(--cp-ink)!important; border:1px solid var(--cp-gold)!important; border-radius:16px!important; }
+  .treasury-entry-dialog>header { background:var(--cp-nav)!important; color:#fff4dc!important; padding:18px!important; border-bottom:1px solid var(--cp-line); margin:0!important; }
+  .treasury-entry-dialog>header :is(h3,button) { color:#fff4dc!important; }
+  .treasury-entry-dialog .treasury-entry-form { display:flex!important; flex-direction:column; align-items:stretch; gap:16px; padding:22px!important; margin:0!important; border:0!important; border-radius:0!important; background:var(--cp-paper)!important; color:var(--cp-ink)!important; box-shadow:none!important; }
+  .treasury-entry-dialog .treasury-entry-form>strong { display:none; }
+  .treasury-entry-dialog label { display:flex!important; flex-direction:column; gap:8px; width:100%; color:var(--cp-ink)!important; font-size:13px; font-weight:700; }
+  .treasury-entry-dialog input { width:100%!important; min-width:0; height:48px; padding:10px 12px; background:var(--cp-soft)!important; color:var(--cp-ink)!important; border:1px solid var(--cp-line)!important; border-radius:8px!important; font-size:18px; }
+  .treasury-entry-dialog button:not(.icon-button) { width:100%; min-height:44px; border-radius:8px; }
+  .treasury-entry-dialog .primary { order:3; color:white!important; background:#087443!important; border-color:#239669!important; }
+  .treasury-entry-dialog .out .primary { background:#b63838!important; border-color:#ce6f68!important; }
+  .treasury-entry-dialog button[type='button'] { order:4; color:var(--cp-ink); background:var(--cp-soft); border:1px solid var(--cp-line); }
+
+}

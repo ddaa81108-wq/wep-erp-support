@@ -1,0 +1,50 @@
+/* Two equal reading columns. Snapshot and live financial calculations stay separate. */
+html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+ .closing-visible-history .closing-comparison-table { overflow:visible!important; max-height:none!important; }
+ .closing-visible-history table { display:block; width:100%; min-width:0!important; }
+ .closing-visible-history thead { display:none; }
+ .closing-visible-history tbody { display:grid; }
+ .closing-visible-history tr { display:flex; flex-direction:column; align-items:stretch; min-width:0; border:1px solid var(--cp-line); background:var(--cp-paper); }
+ .closing-visible-history td { display:block; text-align:center; border:0!important; background:transparent!important; padding:0!important; font-size:11px; white-space:nowrap; }
+ .closing-visible-history td button { width:100%; border:1px solid var(--cp-line); background:var(--cp-soft); color:var(--cp-ink); border-radius:5px; }
+ .report-sources { gap:12px; }
+
+ .financial-overview .report-overview-layout { display:grid!important; grid-template-columns:repeat(2,minmax(0,1fr))!important; gap:18px; align-items:start; }
+ .report-overview-layout>.report-closings { grid-column:1; grid-row:1; min-width:0; margin:0; padding:16px!important; border:1px solid var(--cp-gold)!important; border-radius:12px!important; box-shadow:0 5px 18px #00000008; }
+ .report-overview-layout>.report-overview-side { grid-column:2; grid-row:1; display:grid; grid-template-columns:minmax(0,1fr)!important; min-width:0; gap:14px; padding-inline-start:17px; border-inline-start:1px solid var(--cp-line); }
+ .report-closings .closing-compact-head { display:flex; align-items:center; justify-content:space-between; gap:10px; padding:14px!important; margin:-16px -16px 14px!important; border-radius:11px 11px 0 0; background:var(--cp-nav)!important; color:#fff4dc!important; border-bottom:1px solid var(--cp-gold); }
+ .report-closings .closing-compact-head :is(h2,span,svg) { color:#fff4dc!important; }
+ .report-closings .closing-compact-head h2 { font-size:16px; }
+ .report-closings .closing-compact-current { min-height:94px; padding:15px!important; gap:12px; }
+ .report-closings .closing-compact-current b { font-size:28px!important; font-weight:800; font-variant-numeric:tabular-nums; }
+ .report-closings .closing-visible-history tbody { grid-template-columns:repeat(5,minmax(0,1fr))!important; gap:8px; }
+ .report-closings .closing-visible-history tr { min-height:103px; padding:10px 5px; gap:6px; border-radius:7px; }
+ .report-closings .closing-visible-history td { font-variant-numeric:tabular-nums; }
+ .report-closings .closing-visible-history td:nth-child(2) { font-size:16px; line-height:1.6; }
+ .report-closings .closing-visible-history td button { min-height:29px; }
+ .report-overview-side .report-position-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+ .report-overview-side .report-position-net { grid-column:1/-1; padding:18px; }
+ .report-overview-side .report-position-net>strong { font-size:28px; }
+ .report-overview-side .report-position-card>strong { font-variant-numeric:tabular-nums; }
+ .report-overview-side .report-source { min-width:0; padding:12px; border-radius:8px!important; }
+ .report-overview-side .report-source>strong { font-size:17px; font-variant-numeric:tabular-nums; }
+ .report-overview-side .report-block { border-radius:10px; padding:15px; }
+ .report-overview-side .report-middle-grid { grid-template-columns:minmax(0,1fr); gap:12px; }
+ .financial-overview>.report-activity { width:calc(50% - 9px); justify-self:end; min-width:0; box-sizing:border-box; border-radius:10px; }
+}
+@media(max-width:1100px) {
+ html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+  .financial-overview .report-overview-layout { grid-template-columns:minmax(0,1fr)!important; }
+  .report-overview-layout>.report-overview-side { grid-column:1; grid-row:2; padding-inline-start:0; border-inline-start:0; }
+  .financial-overview>.report-activity { width:100%; justify-self:stretch; }
+ }
+}
+@media(max-width:600px) {
+ html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+  .report-closings .closing-visible-history tbody { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .report-closings .closing-compact-head { flex-wrap:wrap; }
+  .report-closings .closing-compact-current { padding:10px!important; }
+  .report-closings .closing-compact-current b { font-size:22px!important; }
+  .report-overview-side .report-source>strong { font-size:15px; }
+ }
+}

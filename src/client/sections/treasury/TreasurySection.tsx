@@ -1,10 +1,12 @@
 import { direction, uiText } from '../../i18n/language.ts';
 import { useOperationMessage } from '../../components/useSuccessFeedback.ts';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
-import { ArrowDownToLine, ArrowUpFromLine, Landmark, RefreshCw } from 'lucide-react';
+import { Landmark, RefreshCw } from 'lucide-react';
 import { api, ApiError, type TreasuryCashEntry, type TreasuryDashboard, type User } from '../../api.ts';
 import { useRealtimeRefresh } from '../../realtime/useRealtimeRefresh.ts';
 import { flushBeforeNavigation } from '../../dashboard/navigationGuards.ts';
+import { useCockpitAppearance } from '../../components/useCockpitAppearance.ts';
+import { TreasuryCashActions } from './TreasuryCashActions.tsx';
 import { TreasuryCards } from './TreasuryCards.tsx';
 import { TreasuryCashEntryForm, type TreasuryEntryMode } from './TreasuryCashEntryForm.tsx';
 import { TreasuryCashLedger } from './TreasuryCashLedger.tsx';
@@ -14,6 +16,7 @@ import type { TreasuryCorrectionInput } from '../../apiTypes/treasury.ts';
 const errorText = (error: unknown) => (error instanceof ApiError ? error.message : uiText("تعذر تنفيذ العملية."));
 
 export function TreasurySection({ user }: { user: User }) {
+  const cockpit = useCockpitAppearance();
   const canWrite = user.role === 'admin' || user.permissions?.includes('treasury.write') === true;
   const [dashboard, setDashboard] = useState<TreasuryDashboard | null>(null);
   const [entries, setEntries] = useState<TreasuryCashEntry[]>([]);
@@ -235,18 +238,9 @@ export function TreasurySection({ user }: { user: User }) {
             <h2>{uiText("سجل الفلوس النشطة")}</h2>
             <small>{uiText("سجل دائم مستقل عن معاملات العملاء والأقسام")}</small>
           </div>
-          {canWrite && (
-            <div className="treasury-cash-actions">
-              <button className="cash-in" onClick={() => openEntry('in')}>
-                <ArrowDownToLine size={15} />
-                {uiText("دخول")}</button>
-              <button className="cash-out" onClick={() => openEntry('out')}>
-                <ArrowUpFromLine size={15} />
-                {uiText("خروج")}</button>
-            </div>
-          )}
+          {canWrite && <TreasuryCashActions onOpen={direction => void openEntry(direction)} />}
         </div>
-        {mode && <TreasuryCashEntryForm key={mode} mode={mode} busy={busy} onCancel={cancelEntry} onSubmit={submit} />}
+        {mode && <TreasuryCashEntryForm key={mode} dialog={cockpit} mode={mode} busy={busy} onCancel={cancelEntry} onSubmit={submit} />}
         {nextBefore && (
           <button className="treasury-older" disabled={busy} onClick={() => void older()}>
             {uiText("تحميل حركات أقدم")}</button>

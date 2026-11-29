@@ -127,9 +127,9 @@ export function SettingsOverview({
             </>
           );
           return action ? (
-            <button key={module.key} className="settings-tool-card" onClick={action}>{content}</button>
+            <button key={module.key} className="settings-tool-card" data-module={module.key} onClick={action}>{content}</button>
           ) : (
-            <article key={module.key} className="settings-tool-card protected">{content}</article>
+            <article key={module.key} className="settings-tool-card protected" data-module={module.key}>{content}</article>
           );
         })}
       </div>

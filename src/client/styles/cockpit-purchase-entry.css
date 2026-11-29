@@ -1,0 +1,11 @@
+/* New entries only: vertical type choices, horizontal financial fields. */
+html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+ .purchase-inline-editor:has([data-new-value])>span { grid-column:unset!important; grid-row:unset!important; display:flex!important; flex-direction:column; flex-wrap:nowrap!important; align-items:center; justify-content:center; gap:7px; padding:5px!important; min-width:0; height:auto!important; background:transparent!important; border:0!important; border-radius:4px!important; color:var(--cp-ink)!important; text-align:center; }
+ .purchase-inline-editor:has([data-new-value])>.inline-types { align-items:stretch; padding:8px!important; background:var(--cp-soft)!important; border:1px solid var(--cp-line)!important; border-radius:5px!important; }
+ .purchase-inline-editor:has([data-new-value])>.inline-types :is(button,input) { width:100%!important; max-width:none; min-width:0; min-height:33px; padding:5px 7px; border-radius:4px!important; font-size:12px; }
+ .purchase-inline-editor:has([data-new-value])>.operation-buttons button { width:34px; min-height:30px; border-radius:4px!important; }
+ .purchase-inline-editor:has([data-new-value])>.purchase-actions button { width:36px; height:36px; border-radius:5px!important; }
+ .purchase-inline-editor:has([data-new-value])>.calculated { font-size:18px!important; min-height:39px; font-weight:800; }
+ .purchase-inline-editor:has([data-new-value]) input { min-width:0!important; height:39px!important; padding:5px!important; text-align:center; border:1px solid var(--cp-line)!important; border-radius:4px!important; background:var(--cp-soft)!important; color:var(--cp-ink)!important; }
+
+}

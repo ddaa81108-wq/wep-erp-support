@@ -1,5 +1,11 @@
 @import './cockpit-sections.css';
 @import './cockpit-ledgers.css';
+@import './cockpit-workspaces.css';
+@import './cockpit-settings.css';
+@import './cockpit-report-columns.css';
+@import './cockpit-entry-forms.css';
+@import './cockpit-purchase-entry.css';
+@import './cockpit-purchase-register.css';
 /* Local third appearance: navy / ivory / muted gold. Account cards are excluded. */
 :root[data-royal-shell='cockpit'] { --cp-bg:#f5f3ee; --cp-paper:#fffefa; --cp-ink:#17263b; --cp-muted:#677080; --cp-line:#d8cbb1; --cp-gold:#a77e30; --cp-soft:#eee7d8; --cp-nav:#10233e; }
 :root[data-theme='dark'][data-royal-shell='cockpit'] { --cp-bg:#101722; --cp-paper:#1b2636; --cp-ink:#f2f0e8; --cp-muted:#bac3cf; --cp-line:#5b5548; --cp-gold:#dfbc73; --cp-soft:#2c3543; --cp-nav:#0b1729; }
@@ -34,17 +40,17 @@ html:root[data-theme][data-royal-shell='cockpit'] body .workspace[class] .global
 html:root[data-theme][data-royal-shell='cockpit'] body .workspace[class] .global-search-results :is(button,strong,small,b,p) { color:var(--cp-ink)!important; background:var(--cp-paper)!important; text-shadow:none!important; }
 html:root[data-theme][data-royal-shell='cockpit'] body .workspace[class] .global-search-results button:hover { background:var(--cp-soft)!important; }
 @media(min-width:901px) {
- html:root[data-theme][data-royal-shell='cockpit'] body .app-shell { padding-right:68px!important; }
+ html:root[data-theme][data-royal-shell='cockpit'] body .app-shell { padding-right:104px!important; }
  html:root[data-theme][data-royal-shell='cockpit'] body .app-shell.sidebar-hidden { padding-right:0!important; }
- html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] { width:68px!important; overflow-y:auto; scrollbar-width:thin; }
+ html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] { width:104px!important; right:0!important; left:auto!important; overflow-y:auto; scrollbar-width:thin; }
  html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] .sidebar-identity { display:flex!important; flex-direction:column; gap:7px; min-height:0; padding:0 0 8px!important; border-bottom:1px solid #ffffff25!important; }
  html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] :is(.identity-app,.identity-user,.sidebar-mobile-close) { display:none!important; }
  html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] .brand-mark { display:grid; place-items:center; flex:none; width:46px; height:35px; font-size:21px; text-shadow:none!important; }
  html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] .sidebar-hide-button { position:static!important; margin:0!important; width:30px; height:26px; min-height:26px; border-color:#ffffff30; }
- html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] nav button { display:flex; justify-content:center; font-size:0!important; width:48px; padding:8px!important; }
- html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] nav button :is(span,small,.section-lock) { display:none!important; }
+ html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] nav button { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:4px!important; font-size:10px!important; line-height:1.45!important; white-space:normal!important; width:84px; min-height:56px!important; padding:7px 3px!important; text-align:center!important; }
+ html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] nav button :is(span,small,.section-lock) { display:inline!important; font-size:10px!important; }
  html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] .sidebar-controls { margin-top:auto; display:grid; gap:5px; padding:8px 0 0!important; }
- html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] .sidebar-controls button { display:flex; align-items:center; justify-content:center; min-height:36px; width:48px; padding:7px!important; font-size:0!important; }
+ html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] .sidebar-controls button { display:flex; align-items:center; justify-content:center; min-height:36px; width:84px; padding:7px!important; font-size:0!important; }
  html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] .sidebar-controls button span { display:none!important; }
  html:root[data-theme][data-royal-shell='cockpit'] body .sidebar[class] .sidebar-controls button svg { flex:none; width:18px; height:18px; }
  html:root[data-theme][data-royal-shell='cockpit'] body .sidebar-hidden .workspace[class] .dashboard-utility-bar { width:calc(100% - 120px)!important; margin-inline-start:120px!important; }

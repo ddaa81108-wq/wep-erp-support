@@ -1,0 +1,93 @@
+/* Section-specific layouts: presentation only, third appearance only. */
+html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+  .collection-stage-board { display:grid; grid-template-columns:repeat(4,minmax(0,1fr)); gap:12px; align-items:start; }
+  .collection-stage { min-width:0; padding:10px; border:1px solid var(--cp-line); border-radius:12px; background:var(--cp-soft); }
+  .collection-stage-heading { display:flex; align-items:center; justify-content:space-between; gap:6px; padding:4px 0 12px; border-bottom:1px solid var(--cp-line); color:var(--cp-ink); }
+  .collection-stage-heading h3 { font-size:13px; margin:0; color:inherit; }
+  .collection-stage-heading b { display:grid; place-items:center; min-width:27px; height:27px; border-radius:8px; background:var(--cp-nav); color:#fff4dc; }
+  .collection-stage[data-stage='1'] .collection-stage-heading { border-bottom-color:#c99432; }
+  .collection-stage[data-stage='2'] .collection-stage-heading { border-bottom-color:#b9554e; }
+  .collection-stage[data-stage='3'] .collection-stage-heading { border-bottom-color:#258665; }
+  .collection-stage-cards { display:grid; gap:10px; padding-top:12px; }
+  .collection-stage .board-assignment { min-width:0; width:100%; margin:0; padding:12px; }
+  .collection-stage .board-assignment header strong { font-size:15px; overflow-wrap:anywhere; }
+  .collection-stage .board-assignment-state { flex-wrap:wrap; font-size:11px; }
+  .collection-stage-empty { text-align:center; padding:24px 4px; color:var(--cp-muted); font-size:12px; }
+  .board-main:has(.collection-stage-board) { padding:14px; }
+  .collection-board-summary { gap:12px!important; }
+  .collection-board-summary>article { border-top:0!important; border-inline-start:3px solid var(--cp-gold)!important; }
+  .board-tabs { padding:7px; border:1px solid var(--cp-line); background:var(--cp-paper); border-radius:10px; }
+
+  /* 08 — each original transaction becomes a labelled ribbon. */
+  .purchases-page { display:grid; grid-template-columns:minmax(0,1fr) 230px; gap:14px; align-items:start; }
+  .purchase-section-title { display:none; }
+  .purchase-register { grid-column:1; grid-row:1 / span 4; min-width:0; max-width:100%; width:100%; box-sizing:border-box; overflow:auto!important; padding:12px; }
+  .purchase-workbar { grid-column:2; grid-row:1; display:flex; flex-direction:column-reverse; position:sticky; top:12px; min-width:0; margin:0!important; padding:10px!important; }
+  .purchase-metrics { display:grid; grid-template-columns:1fr!important; width:100%; }
+  .purchase-metrics>article { padding:12px!important; border-top:0!important; border-inline-start:3px solid var(--cp-gold)!important; }
+  .purchase-action-dock { transform:none!important; inset:auto!important; max-width:100%!important; position:static!important; width:100%; padding:0!important; border:0!important; }
+  .purchase-head-actions { flex-wrap:wrap!important; min-width:0; max-width:100%; display:flex; flex-direction:column; align-items:stretch; gap:10px; }
+  .purchase-head-actions>button { width:100%; }
+  .merchant-tabs { display:grid; grid-template-columns:1fr 1fr; gap:6px; width:100%; }
+  .purchase-message,.purchase-opening { grid-column:2; }
+  .purchase-day-entry { min-width:0!important; background:transparent!important; padding:0!important; border:0!important; }
+  .purchase-row { min-width:0!important; display:grid!important; grid-template-columns:40px minmax(90px,1.25fr) repeat(7,minmax(56px,1fr)) 65px!important; gap:4px!important; background:var(--cp-paper)!important; border:1px solid var(--cp-line)!important; border-inline-start:4px solid var(--cp-gold)!important; border-radius:10px!important; margin:10px 0!important; padding:12px 8px!important; min-height:83px; }
+  .purchase-row>span { grid-column:auto!important; grid-row:auto!important; height:auto!important; flex-wrap:nowrap!important; text-align:center!important; display:flex!important; flex-direction:column; align-items:center; justify-content:center; gap:5px; min-width:0; padding:3px!important; border:0!important; background:transparent!important; color:var(--cp-ink)!important; font-size:13px; font-weight:700; }
+  .purchase-row .purchase-running-balance { background:var(--cp-soft)!important; border-radius:7px; font-size:16px; }
+  .purchase-row .purchase-type-badge { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .purchase-row .operation-actor { max-width:100%; overflow:hidden; text-overflow:ellipsis; }
+  .purchase-row .purchase-actions { flex-direction:row; flex-wrap:wrap; }
+  .purchase-day-separator { border-radius:7px; margin-top:10px; }
+  .purchase-day-opening,.purchase-day-closing { display:flex!important; justify-content:space-between; align-items:center; min-width:0!important; padding:10px!important; gap:10px; }
+  .purchase-register-total { min-width:0!important; grid-template-columns:repeat(4,minmax(0,1fr))!important; gap:8px!important; padding:12px!important; }
+  .purchase-register-total>strong { grid-column:1/-1!important; }
+  .purchase-register-total>span { grid-column:auto!important; grid-row:auto!important; min-width:0; }
+  .purchase-register-total>span[data-label]::before { content:attr(data-label); display:block!important; font-size:10px; margin-bottom:5px; }
+  .purchase-inline-editor { min-width:0!important; grid-template-columns:repeat(5,minmax(0,1fr))!important; gap:10px!important; padding:12px!important; border-radius:10px!important; background:var(--cp-soft)!important; }
+  .purchase-inline-editor>span { grid-column:auto!important; grid-row:auto!important; min-width:0; }
+  .purchase-inline-editor>.inline-types { grid-column:span 2!important; }
+  .purchase-inline-editor input { width:100%!important; min-width:0!important; height:36px!important; font-size:16px!important; }
+  .purchase-register-body { scroll-padding-bottom:130px; }
+
+  /* 03 — wider work inputs, alongside the existing independent daily sheet. */
+  .masraweya-layout { display:grid; grid-template-columns:minmax(0,1.65fr) minmax(300px,1fr); gap:18px; align-items:start; }
+  .masraweya-work { min-width:0; }
+  .masraweya-summary { min-width:0; position:sticky; top:12px; }
+  .masraweya-work-table { width:100%; table-layout:fixed; }
+  .masraweya-work-table th:first-child { width:65px; }
+  .masraweya-work-table :is(input,td) { font-size:17px!important; }
+  .masraweya-work-table input { width:100%; min-width:0; min-height:42px; text-align:center; }
+  .masraweya-summary-sheet { padding:16px!important; border-radius:12px!important; box-shadow:0 6px 20px #00000008!important; }
+  .masraweya-summary-date { padding:14px!important; border-radius:8px!important; }
+}
+@media(max-width:1250px) {
+ html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+  .collection-stage-board { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .purchases-page { grid-template-columns:minmax(0,1fr); }
+  .purchase-register { grid-column:1; grid-row:2; }
+  .purchase-workbar { grid-column:1; grid-row:1; position:static; flex-direction:column; }
+  .purchase-head-actions { flex-direction:row; flex-wrap:wrap; align-items:center; }
+  .purchase-head-actions>button,.merchant-tabs { width:auto; }
+  .purchase-metrics { grid-template-columns:repeat(4,minmax(0,1fr))!important; }
+  .purchase-message,.purchase-opening { grid-column:1; }
+ }
+}
+@media(max-width:900px) {
+ html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+  .masraweya-layout { grid-template-columns:1fr; }
+  .masraweya-summary { position:static; }
+  .purchase-row>span { font-size:12px; }
+ }
+}
+@media(max-width:560px) {
+ html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+  .collection-stage-board { grid-template-columns:1fr; }
+  .board-main:has(.collection-stage-board) { padding:6px; }
+  .collection-stage .board-assignment { padding:12px!important; }
+  .purchase-metrics { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .purchase-inline-editor { grid-template-columns:repeat(3,minmax(0,1fr))!important; }
+  .purchase-inline-editor>.inline-types { grid-column:1/-1!important; }
+  .purchase-register-total { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .purchase-row>.purchase-actions { grid-column:1/-1!important; justify-content:flex-end; }
+ }
+}

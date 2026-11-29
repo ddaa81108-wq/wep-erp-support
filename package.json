@@ -69,7 +69,10 @@
     "test:account-loading-ui": "node tests/account-loading-ui.ts",
     "test:monitor-ui": "node tests/database-monitor-ui.ts",
     "test:activity-ui": "node tests/database-activity-ui.ts",
-    "test:load": "node scripts/load-test.mts"
+    "test:load": "node scripts/load-test.mts",
+    "test:cockpit-workspaces-ui": "node tests/cockpit-workspace-layouts-ui.ts",
+    "test:cockpit-entry-forms-ui": "node tests/cockpit-entry-forms-ui.ts",
+    "test:cockpit-report-columns-ui": "node tests/cockpit-report-columns-ui.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

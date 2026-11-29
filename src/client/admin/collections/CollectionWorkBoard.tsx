@@ -2,15 +2,13 @@ import { useEffect, useState } from 'react';
 import { api, type CollectionsDashboard, type CollectionWorkspace } from '../../api.ts';
 import { uiText } from '../../i18n/language.ts';
 import {
-  assignmentTone,
   collectionError,
   collectionMoney,
 } from '../../sections/collections/useCollectionsDashboard.ts';
 import { OutstandingCollectionCash } from '../../sections/collections/OutstandingCollectionCash.tsx';
 import { UnlinkedReceiptsPanel } from './UnlinkedReceiptsPanel.tsx';
 import { CollectionReceiptRows } from './CollectionReceiptRows.tsx';
-import { CollectionAssignmentHistory } from './CollectionAssignmentHistory.tsx';
-import { CollectionCardAmounts } from '../../sections/collections/CollectionCardAmounts.tsx';
+import { CollectionAssignments } from './CollectionAssignments.tsx';
 
 type Tab = 'review' | 'cash' | 'all' | 'previous';
 type Props = {
@@ -304,44 +302,7 @@ export function CollectionWorkBoard({
           </>
         ) : tab === 'all' ? (
           <>
-            <div className="board-assignment-grid">
-              {assignments.map((assignment) => (
-                <article
-                  className={'admin-customer-collection-card board-assignment ' + assignmentTone(assignment)}
-                  key={assignment.id}
-                >
-                  <header>
-                    <div>
-                      <strong>{assignment.customerName}</strong>
-                      <span>{assignment.assigneeName}</span>
-                    </div>
-                  </header>
-                  <CollectionCardAmounts assignment={assignment} />
-                  <div className="board-assignment-state">
-                    <span>
-                      {assignment.latestStatus === 'rejected' && !assignment.hasPending
-                        ? uiText('رُفضت العملية — التوجيه مستمر')
-                        : assignment.hasPending
-                        ? uiText('يحتاج مراجعة')
-                        : assignment.cashOutstandingCount
-                          ? uiText('نقدية لم تُسلّم')
-                          : assignment.latestCashReceivedAt
-                            ? uiText('تم تسليم النقدية')
-                            : uiText('جاهز للمتابعة')}
-                    </span>
-                    {assignment.cashOutstandingCount > 0 && (
-                      <b>{uiText('{0} استلام', [assignment.cashOutstandingCount])}</b>
-                    )}
-                  </div>
-                  <CollectionAssignmentHistory
-                    assignment={assignment}
-                    revision={data}
-                    busy={blocked}
-                    run={run}
-                  />
-                </article>
-              ))}
-            </div>
+            <CollectionAssignments assignments={assignments} data={data} blocked={blocked} run={run} />
             {!assignments.length && <div className="board-empty">{uiText('لا توجد كروت في هذا العرض')}</div>}
             <details className="board-ledger">
               <summary>{uiText('سجل استلامات الدفعة')}</summary>

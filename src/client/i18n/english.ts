@@ -2,6 +2,9 @@ import { reportEnglish } from '../sections/reports/reportEnglish.ts';
 /** Application UI catalog. Customer names, notes and stored data are never translated. */
 export const english: Readonly<Record<string, string>> = {
   ...reportEnglish,
+  'مراحل كروت التوجيه': 'Assigned card stages',
+  'بانتظار التحصيل': 'Awaiting collection',
+  'لا توجد كروت': 'No cards',
   '{0} ألغى {1}{2} بقيمة {3} د.ل.': '{0} cancelled {1}{2} for {3} LYD.',
   'المقصورة المالية': 'Financial cockpit',
   'تمت مراجعة التصفير. الكارت متاح أسفل قائمة الكروت.': 'Zero balance reviewed. The card remains available at the bottom of the card list.',

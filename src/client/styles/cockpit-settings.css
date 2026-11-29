@@ -1,0 +1,24 @@
+/* Settings modules retain their existing actions and permission checks. */
+html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+  /* 12 — operational modules, each retaining its actual access checks. */
+  .settings-tools-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr))!important; gap:16px!important; }
+  .settings-tool-card { display:grid!important; grid-template-columns:48px minmax(0,1fr); align-items:start; text-align:start; min-height:170px!important; padding:22px!important; gap:14px; border-radius:12px!important; border-top:3px solid var(--cp-gold)!important; }
+  .settings-tool-card>em { grid-column:2; justify-self:start; padding:4px 16px!important; }
+  .settings-tool-card strong { font-size:17px!important; }
+  .settings-tool-card span { display:block; font-size:12px; line-height:1.8; padding-top:6px; }
+  .settings-tool-card[data-module='security'],.settings-tool-card[data-module='backup'] { background:var(--cp-nav)!important; border-color:#a88c54!important; }
+  .settings-tool-card:is([data-module='security'],[data-module='backup']) :is(strong,span) { color:#fff6e2!important; }
+  .settings-tool-card[data-module='security'] { grid-column:1 / span 2; grid-row:1; }
+  .settings-tool-card[data-module='backup'] { grid-column:3; grid-row:1 / span 2; align-content:center; height:100%; }
+  .settings-security-strip { display:flex; flex-wrap:wrap; gap:10px; padding:12px!important; }
+}
+@media(max-width:900px) {
+ html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] {
+  .settings-tools-grid { grid-template-columns:repeat(2,minmax(0,1fr))!important; }
+  .settings-tool-card[data-module='security'],.settings-tool-card[data-module='backup'] { grid-column:auto; grid-row:auto; height:auto; }
+  .settings-tool-card { padding:15px!important; min-height:150px!important; }
+ }
+}
+@media(max-width:560px) {
+ html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] .settings-tools-grid { grid-template-columns:1fr!important; }
+}

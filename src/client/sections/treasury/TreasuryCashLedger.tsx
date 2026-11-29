@@ -6,7 +6,7 @@ import { treasuryNumberFormat,treasuryDesktopDate as desktopDate } from './treas
 import { TreasuryCorrectionForm,type CashCorrectionValues } from './TreasuryCorrectionForm.tsx';
 
 // A viewport is used by the original desktop layout and the new appearance on phones.
-const usesViewport = () => window.matchMedia('(min-width: 901px)').matches || document.documentElement.dataset.royalShell === '03';
+const usesViewport = () => window.matchMedia('(min-width: 901px)').matches || ['03', 'cockpit'].includes(document.documentElement.dataset.royalShell ?? '');
 
 export function TreasuryCashLedger({
   entries,
