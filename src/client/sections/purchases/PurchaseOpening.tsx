@@ -1,4 +1,5 @@
 import { uiText } from '../../i18n/language.ts';
+import type { OperationMessageSetter } from '../../components/useSuccessFeedback.ts';
 import { useState } from 'react';
 import { api, type PurchaseMerchantKey, type PurchasesPage } from '../../api.ts';
 import { purchaseErrorText } from './purchaseEditorModel.ts';
@@ -8,7 +9,7 @@ type Props = {
   page: PurchasesPage;
   merchant: PurchaseMerchantKey;
   reload: () => Promise<void>;
-  setMessage: (value: string) => void;
+  setMessage: OperationMessageSetter;
 };
 
 export function PurchaseOpening({ page, merchant, reload, setMessage }: Props) {
@@ -30,7 +31,7 @@ export function PurchaseOpening({ page, merchant, reload, setMessage }: Props) {
       });
       markSaved();
       await reload();
-      setMessage(uiText("تم حفظ قيم البداية."));
+      setMessage(uiText("تم حفظ قيم البداية."), 'success');
     } catch (error) {
       setMessage(purchaseErrorText(error));
     } finally {

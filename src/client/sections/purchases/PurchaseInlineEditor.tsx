@@ -15,7 +15,7 @@ type Props = {
   cancel: () => void;
   saved: () => Promise<void>;
   setBusy: (value: boolean) => void;
-  setMessage: (value: string) => void;
+  setMessage: import('../../components/useSuccessFeedback.ts').OperationMessageSetter;
 };
 
 export function PurchaseInlineEditor({

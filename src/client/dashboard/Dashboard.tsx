@@ -1,5 +1,6 @@
 import { uiText } from '../i18n/language.ts';
 import { useCallback, useEffect, useState } from 'react';
+import { useSuccessNotice } from '../components/useSuccessFeedback.ts';
 import { flushBeforeNavigation } from './navigationGuards.ts';
 import { api, type User } from '../api.ts';
 import { debtSectionText, type DebtSection } from '../sections/debts/sectionConfig.ts';
@@ -13,7 +14,7 @@ import { DashboardSectionContent } from './DashboardSectionContent.tsx';
 import { useCollectionRouting } from './useCollectionRouting.ts';
 import { useDebtAccounts } from './useDebtAccounts.ts';
 import { preloadSection } from './sectionLoaders.ts';
-import type { DashboardDialog, DashboardNotice } from './dashboardTypes.ts';
+import type { DashboardDialog } from './dashboardTypes.ts';
 import { DashboardUtilityBar } from '../assistant/DashboardUtilityBar.tsx';
 import type { DebtPageProps } from '../sections/debts/pages/debtPageTypes.ts';
 import type { SearchAccountTarget } from '../assistant/GlobalAccountSearch.tsx';
@@ -39,7 +40,7 @@ export function Dashboard({
     restoreSection,
   } = useDashboardNavigation(user);
   const [dialog, setDialog] = useState<DashboardDialog>(null);
-  const [notice, setNotice] = useState<DashboardNotice>(null);
+  const [notice, setNotice] = useSuccessNotice();
   const [pendingAccount, setPendingAccount] = useState<{ section: DebtSection; id: string;target:SearchAccountTarget } | null>(null);
   const debtSection: DebtSection = debtSectionFor(activeSection);
   const permissionPrefix = permissionPrefixFor(debtSection);
@@ -130,7 +131,7 @@ export function Dashboard({
     void debtAccounts.loadLedger(pendingAccount.id)
       .then(() => setPendingAccount(null))
       .catch((error) => { setPendingAccount(null); setNotice({ kind: 'error', text: dashboardErrorText(error) }); });
-  }, [activeSection, canRead, debtAccounts, debtSection, pendingAccount]);
+  }, [activeSection, canRead, debtAccounts, debtSection, pendingAccount, setNotice]);
   const debtPageProps: DebtPageProps = {
     isAdmin: user.role === 'admin',
     customers: debtAccounts.customers,

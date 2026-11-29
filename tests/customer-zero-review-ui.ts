@@ -67,6 +67,7 @@ try {
   database.prepare("UPDATE users SET must_change_password=0 WHERE username='employee'").run();
   const observer = await browser.newContext({ viewport: { width: 1440, height: 950 } });
   await observer.request.post(base + '/api/auth/login', { headers: { 'X-Client-Api-Version': '1' }, data: { username: 'admin', password: 'Review Admin 123!' } });
+  await observer.addInitScript(() => localStorage.setItem('abdo-shell-appearance', 'original'));
   const page = await observer.newPage();
   page.on('response', async response => {
     if (response.url().includes('/api/customers?') || response.url().includes('/api/event-changes?')) {

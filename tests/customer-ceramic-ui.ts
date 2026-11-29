@@ -13,6 +13,7 @@ db.prepare('UPDATE users SET display_name=? WHERE id=?').run('أحمد محمد 
 db.prepare('UPDATE customers SET name=? WHERE id=?').run('شركة محمد عبد الرحمن وشركاه للتجارة والاستيراد والتوزيع', accounts.find(account => account.section === 'customers' && account.balance > 0)!.id);
 db.prepare("INSERT OR REPLACE INTO user_permissions(user_id,permission,allowed,updated_at) VALUES(?,'collections.write',1,?)").run(admin.id, new Date().toISOString());
 assignCustomers(db, admin, { customerIds: [accounts.find(account => account.section === 'customers' && account.balance > 0)!.id], assigneeUserId: admin.id }, 'ceramic-preview');
+assignCustomers(db, admin, { section: 'companies', customerIds: [accounts.find(account => account.section === 'companies' && account.balance > 0)!.id], assigneeUserId: admin.id }, 'ceramic-preview');
 db.prepare('UPDATE customers SET zero_review_pending=1 WHERE current_balance_units=0').run();
 const balances = db.prepare('SELECT id,current_balance_units,version FROM customers ORDER BY id').all();
 const server = createApp(db, loadConfig({ databasePath: ':memory:', publicOrigin: '', internetRequired: false, secureCookie: false }));
@@ -29,7 +30,11 @@ try {
   const errors: string[] = [];
   page.on('pageerror', error => errors.push(error.message));
   await page.goto(base + '/erp');
-  await page.locator('.sidebar nav').getByRole('button', { name: 'قسم ديون العملاء', exact: true }).click();
+  for (const [section, title] of [['customers', 'قسم ديون العملاء'], ['companies', 'قسم ديون الشركات'], ['libyan-deposits', 'أمانات ليبية'], ['egyptian-deposits', 'أمانات مصرية']] as const) {
+  await page.setViewportSize({ width: 1600, height: 1000 });
+  await page.locator('.sidebar nav').getByRole('button', { name: title, exact: true }).click();
+  const sectionAccount = accounts.filter(account => account.section === section).at(-1)!;
+  await expect(page.locator(`.workspace.section-${section} .customer-card[data-customer-id="${sectionAccount.id}"]`)).toBeVisible();
   await expect(page.locator('.customer-card').first()).toBeVisible();
   const count = await page.locator('.customer-card').count();
   const totals = await page.locator('.debt-total-card').textContent();
@@ -62,7 +67,11 @@ try {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false, `Page fits ${theme}/${width}`);
       await expect(page.locator('.customer-balance-state')).toHaveCount(0);
       assert.deepEqual(await page.locator('.customer-card-label').allTextContents(), originalLabels, 'Original balance/age wording retained without an extra label');
-      for (const [owner, color, stateColor] of [['system', 'rgb(167, 37, 53)', 'rgb(177, 38, 59)'], ['customer', 'rgb(18, 98, 71)', 'rgb(19, 114, 79)'], ['zero', 'rgb(39, 45, 43)', 'rgb(53, 59, 64)']]) {
+      const red = ['rgb(167, 37, 53)', 'rgb(177, 38, 59)'], green = ['rgb(18, 98, 71)', 'rgb(19, 114, 79)'];
+      const system = section === 'egyptian-deposits' ? green : red;
+      const customer = section === 'egyptian-deposits' ? red : green;
+      await expect(page.locator('.customer-card-main>b>small').first()).toHaveText(section === 'egyptian-deposits' ? 'ج.م' : 'د.ل');
+      for (const [owner, color, stateColor] of [['system', ...system], ['customer', ...customer], ['zero', 'rgb(39, 45, 43)', 'rgb(53, 59, 64)']]) {
         const card = page.locator(`.customer-card[data-balance-owner='${owner}']`).first();
         await expect(card.locator('.customer-balance-amount')).toHaveCSS('color', color);
         await expect(card).toHaveCSS('border-top-color', 'rgb(20, 41, 67)');
@@ -79,16 +88,18 @@ try {
       assert.ok(rect && rect.width >= (width <= 900 ? 44 : 38) && rect.height >= (width <= 900 ? 44 : 38));
       await expect(review.locator('svg')).toHaveCSS('width', '25px');
       const assigned = page.locator('.customer-card.has-assignee').first();
+      if (section === 'customers' || section === 'companies') {
       const badgeBox = await assigned.locator('.customer-assignee-badge').boundingBox();
       const nameBox = await assigned.locator('.customer-name-line').boundingBox();
       const cardBox = await assigned.boundingBox();
-      assert.ok(badgeBox && nameBox && cardBox && badgeBox.y + badgeBox.height <= nameBox.y && cardBox.height <= 150, `Assignment fits compact card: ${theme}/${width} ${JSON.stringify({badgeBox,nameBox,cardBox})}`);
+      assert.ok(badgeBox && nameBox && cardBox && badgeBox.y + badgeBox.height <= nameBox.y && cardBox.height <= 151, `Assignment fits compact card (1px rounding tolerance): ${section}/${theme}/${width} ${JSON.stringify({badgeBox,nameBox,cardBox})}`);
       assert.ok(badgeBox && cardBox);
       const placement = { x: badgeBox.x - cardBox.x, y: badgeBox.y - cardBox.y, width: badgeBox.width, height: badgeBox.height };
       if (theme === 'light') assignmentPositions.set(width, placement);
       else assert.deepEqual(placement, assignmentPositions.get(width), `Employee badge retains its daytime placement: ${width}`);
-      await assertNoOverlap(`${theme}/${width}`);
-      await page.screenshot({ path: `${output}/${theme}-${width}.png`, fullPage: true });
+      }
+      await assertNoOverlap(`${section}/${theme}/${width}`);
+      await page.screenshot({ path: `${output}/${section}-${theme}-${width}.png`, fullPage: true });
     }
   }
   await page.setViewportSize({ width: 1600, height: 1000 });
@@ -98,6 +109,7 @@ try {
   await expect(page.locator(`[data-customer-id="${id}"] .zero-review-status.reviewed`)).toBeVisible();
   await expect(page.locator('.ledger-panel')).toBeHidden();
   await expect(page.locator('.customer-card')).toHaveCount(count);
+  if (section === 'customers' || section === 'companies') {
   await page.locator('.routing-card').click();
   for (const theme of ['light', 'dark']) for (const width of [1600, 390, 320]) {
     await page.evaluate(theme => { document.documentElement.dataset.theme = theme; }, theme);
@@ -110,6 +122,8 @@ try {
   await expect(routed).toHaveClass(/selected-routing/);
   await page.locator('.routing-card').click();
   await expect(page.locator('.routing-bar')).toBeHidden();
+  }
+  await page.setViewportSize({ width: 1600, height: 1000 });
   const appearance = page.getByRole('button', { name: 'تبديل تنسيق الأشرطة', exact: true });
   for (const expected of ['original', '03', 'cockpit']) {
     await appearance.click();
@@ -120,15 +134,10 @@ try {
       assert.equal(await page.locator('.customer-card').first().evaluate(el => getComputedStyle(el).getPropertyValue('--ceramic-paper')), '');
     }
   }
-  for (const name of ['قسم ديون الشركات', 'أمانات ليبية', 'أمانات مصرية']) {
-    await page.locator('.sidebar nav').getByRole('button', { name, exact: true }).click();
-    await expect(page.locator('.customer-card').first()).toBeVisible();
-    await expect(page.locator('.pin-customer').first()).toBeVisible();
-    assert.equal(await page.locator('.customer-card').first().evaluate(el => getComputedStyle(el).getPropertyValue('--ceramic-paper')), '');
   }
   assert.deepEqual(db.prepare('SELECT id,current_balance_units,version FROM customers ORDER BY id').all(), balances);
   assert.deepEqual(errors, []);
-  console.log('PASS: ceramic customer cards only; 2 themes × 10 widths; no overlapping labels, names, amounts, timestamps, review or assignment with long customer/employee names; ownership colors, review action, unchanged balances/totals and other appearances/sections.');
+  console.log('PASS: 4 ceramic sections × 2 themes × 10 widths; original section currencies/labels/Egyptian ownership palette; no overlaps; zero review and debt routing; unchanged balances/totals and original appearances.');
 } finally {
   await browser.close(); server.closeRealtimeConnections(); server.closeAllConnections();
   await new Promise<void>(resolve => server.close(() => resolve())); db.close();

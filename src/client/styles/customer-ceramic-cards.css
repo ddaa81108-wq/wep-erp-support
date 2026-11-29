@@ -1,17 +1,17 @@
-/* Ceramic trial: customer cards in the third appearance only.
+/* Shared ceramic cards in the third appearance only.
    Balance ownership, review handlers, assignments and other appearances stay unchanged. */
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers {
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) {
   --ceramic-paper: linear-gradient(135deg,#fff 20%,#fafaf7 55%,#eeece4);
   --ceramic-edge: #142943;
   --ceramic-shadow: 0 7px 16px #14294320,inset 0 2px 2px #cbd4df,inset 0 -3px 7px #0e1e35aa,inset 0 0 0 4px #1b304b,inset 0 0 0 6px #fff;
 }
-html:root[data-theme='dark'][data-royal-shell='cockpit'] .workspace.section-customers {
+html:root[data-theme='dark'][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) {
   --ceramic-paper: linear-gradient(135deg,#fafbf8 20%,#f1f2ec 60%,#e4e3da);
 }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card-grid {
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-grid {
   grid-template-columns: repeat(auto-fill,minmax(min(180px,100%),1fr));
 }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card[data-balance-owner] {
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card[data-balance-owner] {
   --ceramic-ink: #a72535;
   background: var(--ceramic-paper)!important;
   border: 1px solid var(--ceramic-edge)!important;
@@ -19,12 +19,15 @@ html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .
   box-shadow: var(--ceramic-shadow)!important;
   min-height: 126px!important;
 }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card[data-balance-owner='customer'] { --ceramic-ink: #126247; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card[data-balance-owner='zero'] { --ceramic-ink: #272d2b; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card::before,
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card::after { display: none!important; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card .pin-customer { display: none!important; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card .customer-card-main {
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card[data-balance-owner='customer'] { --ceramic-ink: #126247; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card[data-balance-owner='zero'] { --ceramic-ink: #272d2b; }
+/* Retain the Egyptian section's established ownership palette. */
+html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-egyptian-deposits .customer-card[data-balance-owner='system'] { --ceramic-ink: #126247; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-egyptian-deposits .customer-card[data-balance-owner='customer'] { --ceramic-ink: #a72535; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card::before,
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card::after { display: none!important; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card .pin-customer { display: none!important; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card .customer-card-main {
   min-height: 126px!important;
   padding: 12px 11px 10px!important;
   gap: 2px;
@@ -32,31 +35,42 @@ html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .
   color: var(--ceramic-ink)!important;
   text-shadow: none!important;
 }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card:has(.customer-card-status-row) .customer-card-main { padding-top: 0!important; min-height: 88px!important; }
-html:root[data-theme][data-royal-shell='cockpit'] body .workspace.section-customers[class] .customer-card .routing-select ~ .customer-card-main { padding-top: 40px!important; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card .customer-card-main :is(span,strong,b,small) {
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card:has(.customer-card-status-row) .customer-card-main { padding-top: 0!important; min-height: 88px!important; }
+html:root[data-theme][data-royal-shell='cockpit'] body .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits)[class] .customer-card .routing-select ~ .customer-card-main { padding-top: 40px!important; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card .customer-card-main :is(span,strong,b,small) {
   color: var(--ceramic-ink)!important;
   text-shadow: none!important;
 }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card .customer-name-line { font-size: 15px; font-weight: 800; line-height: 1.4; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card .customer-card-label { font-size: 10px; font-weight: 800; line-height: 1.4; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card .customer-card-main>b { font-size: 23px; font-weight: 900; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card .customer-last-movement { font-weight: 600; line-height: 1.4; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card-status-row {
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card .customer-name-line { font-size: 15px; font-weight: 800; line-height: 1.4; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card .customer-card-label { font-size: 10px; font-weight: 800; line-height: 1.4; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card .customer-card-main>b { font-size: 23px; font-weight: 900; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card .customer-last-movement { font-weight: 600; line-height: 1.4; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-status-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  z-index: 3;
   position: static;
   margin: 8px 10px 0;
   height: 38px;
   justify-content: flex-end;
 }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card-status-row:not(:has(.zero-review-status)) { height: 26px; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card-status-row .customer-assignee-badge {
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-status-row:not(:has(.zero-review-status)) { height: 26px; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-status-row .customer-assignee-badge {
+  position: static;
+  max-width: 100%;
+  min-width: 0;
+  height: 22px;
+  padding: 2px 6px;
+  line-height: 16px;
+  flex: 0 1 auto;
   margin-inline-end: auto;
   color: #56421d;
   border-color: #cbb379;
   background: #f7efd9;
   box-shadow: none;
 }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card-status-row .zero-review-status {
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-status-row .zero-review-status {
   flex: 0 0 38px;
   width: 38px;
   height: 38px;
@@ -67,15 +81,15 @@ html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .
   border: 1px solid #b89549;
   box-shadow: inset 0 1px 1px #fff9,0 2px 5px #57431e22;
 }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .zero-review-status.pending { background: #fff4df; color: #a32636; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .zero-review-status.reviewed { background: #e6f4eb; color: #126247; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .zero-review-status svg { width: 25px; height: 25px; stroke-width: 3; animation: none; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card :is(.customer-card-main,.zero-review-status,.customer-assignee-badge):focus-visible { outline: 3px solid #826017; outline-offset: -7px; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card.selected-routing { outline: 3px solid #826017; outline-offset: 2px; }
-html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .debts-toolbar { border-color: #bc9d5d!important; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .zero-review-status.pending { background: #fff4df; color: #a32636; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .zero-review-status.reviewed { background: #e6f4eb; color: #126247; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .zero-review-status svg { width: 25px; height: 25px; stroke-width: 3; animation: none; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card :is(.customer-card-main,.zero-review-status,.customer-assignee-badge):focus-visible { outline: 3px solid #826017; outline-offset: -7px; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card.selected-routing { outline: 3px solid #826017; outline-offset: 2px; }
+html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .debts-toolbar { border-color: #bc9d5d!important; }
 @media (max-width: 900px) {
-  html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
-  html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card-status-row { height: 44px; }
-  html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card-status-row .zero-review-status { flex-basis: 44px; width: 44px; height: 44px; min-height: 44px; }
-  html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers .customer-card:has(.customer-card-status-row) .customer-card-main { min-height: 88px!important; }
+  html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-grid { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-status-row { height: 44px; }
+  html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-status-row .zero-review-status { flex-basis: 44px; width: 44px; height: 44px; min-height: 44px; }
+  html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card:has(.customer-card-status-row) .customer-card-main { min-height: 88px!important; }
 }

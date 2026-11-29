@@ -1,4 +1,5 @@
 import { direction, uiText } from '../../i18n/language.ts';
+import { useOperationMessage } from '../../components/useSuccessFeedback.ts';
 import { useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import { ArrowDownToLine, ArrowUpFromLine, Landmark, RefreshCw } from 'lucide-react';
 import { api, ApiError, type TreasuryCashEntry, type TreasuryDashboard, type User } from '../../api.ts';
@@ -19,7 +20,7 @@ export function TreasurySection({ user }: { user: User }) {
   const [nextBefore, setNextBefore] = useState<number | null>(null);
   const [mode, setMode] = useState<TreasuryEntryMode | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useOperationMessage();
   const [scrollRequest, setScrollRequest] = useState(0);
   const loadedEntries = useRef<TreasuryCashEntry[]>([]);
   const oldestCursor = useRef<number | null>(null);
@@ -82,7 +83,7 @@ export function TreasurySection({ user }: { user: User }) {
     } finally {
       if (!quiet) setBusy(false);
     }
-  }, []);
+  }, [setMessage]);
 
   useEffect(() => {
     void load();
@@ -130,7 +131,7 @@ export function TreasurySection({ user }: { user: User }) {
       });
       pendingRequestId.current = null;
       setMode(null);
-      setMessage(mode === 'in' ? uiText("تم اعتماد دخول النقدية.") : uiText("تم اعتماد خروج النقدية."));
+      setMessage(mode === 'in' ? uiText("تم اعتماد دخول النقدية.") : uiText("تم اعتماد خروج النقدية."), 'success');
       await load(true);
       setScrollRequest((value) => value + 1);
     } catch (error) {
@@ -171,7 +172,7 @@ export function TreasurySection({ user }: { user: User }) {
     try {
       await api.correctTreasuryCashEntry(pending.id,pending.body);
       correctionRequest.current=null;setCorrectionTarget(null);setCorrectionLocked(false);
-      setMessage(uiText('تم تصحيح المعاملة وتحديث رصيد النقدية.'));
+      setMessage(uiText('تم تصحيح المعاملة وتحديث رصيد النقدية.'), 'success');
       try { await load(true,[pending.id]); } catch { setMessage(uiText('تم حفظ التصحيح. تعذر تحديث العرض مؤقتًا؛ لا تكرر العملية.')); }
     } catch(error) {
       setMessage(errorText(error));

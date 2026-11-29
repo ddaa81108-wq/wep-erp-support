@@ -1,4 +1,5 @@
 import { uiText } from '../../i18n/language.ts';
+import { useOperationMessage } from '../../components/useSuccessFeedback.ts';
 import { type FormEvent, useEffect, useState } from 'react';
 import { ApiError, api, type OrganizationSettings } from '../../api.ts';
 import { Modal } from '../../components/Modal.tsx';
@@ -11,13 +12,13 @@ const message = (error: unknown) =>
 export function SystemSettingsManager({ onClose }: { onClose: () => void }) {
   const [settings, setSettings] = useState<OrganizationSettings | null>(null);
   const [busy, setBusy] = useState(false);
-  const [notice, setNotice] = useState('');
+  const [notice, setNotice] = useOperationMessage();
 
   useEffect(() => {
     api.organizationSettings()
       .then((result) => setSettings(result.settings))
       .catch((error) => setNotice(message(error)));
-  }, []);
+  }, [setNotice]);
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -34,7 +35,7 @@ export function SystemSettingsManager({ onClose }: { onClose: () => void }) {
       });
       setSettings(result.settings);
       window.dispatchEvent(new Event('abdo:organization-settings-changed'));
-      setNotice(uiText("تم حفظ الإعدادات وتسجيل التغيير في سجل التدقيق."));
+      setNotice(uiText("تم حفظ الإعدادات وتسجيل التغيير في سجل التدقيق."), 'success');
     } catch (error) {
       setNotice(message(error));
     } finally {

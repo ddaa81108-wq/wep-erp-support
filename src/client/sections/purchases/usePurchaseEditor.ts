@@ -1,4 +1,5 @@
 import { uiText } from '../../i18n/language.ts';
+import type { OperationMessageSetter } from '../../components/useSuccessFeedback.ts';
 import { useRef, useState, type KeyboardEvent } from 'react';
 import { api, type PurchaseEntry, type PurchaseMerchantKey } from '../../api.ts';
 import { useUnsavedDraft } from '../../dashboard/useUnsavedDraft.ts';
@@ -22,7 +23,7 @@ type UsePurchaseEditorOptions = {
   markDirty: () => void;
   saved: () => Promise<void>;
   setBusy: (value: boolean) => void;
-  setMessage: (value: string) => void;
+  setMessage: OperationMessageSetter;
 };
 
 export function usePurchaseEditor({
@@ -80,7 +81,7 @@ export function usePurchaseEditor({
       requestId.current = crypto.randomUUID();
       setDraft(blankPurchaseDraft());
       await saved();
-      setMessage(entry ? uiText("تم تعديل المعاملة في مكانها.") : uiText("تم الحفظ وفتح صف جديد."));
+      setMessage(entry ? uiText("تم تعديل المعاملة في مكانها.") : uiText("تم الحفظ وفتح صف جديد."), 'success');
       return true;
     } catch (error) {
       setMessage(purchaseErrorText(error));

@@ -1,4 +1,5 @@
 import { uiText } from '../../i18n/language.ts';
+import { useOperationMessage } from '../../components/useSuccessFeedback.ts';
 import { Camera, Share2 } from 'lucide-react';
 import { useRef, useState } from 'react';
 import type { MasraweyaDay } from '../../api.ts';
@@ -21,7 +22,7 @@ type Props = {
 export function MasraweyaSummary(props: Props) {
   const summaryRef = useRef<HTMLDivElement>(null);
   const [capturing, setCapturing] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useOperationMessage();
   const mobileSharing = usesMobileSharing();
   async function capture() {
     if (!summaryRef.current || !(await props.onFlush())) return;
@@ -30,6 +31,7 @@ export function MasraweyaSummary(props: Props) {
     try {
       setMessage(
         captureResultMessage(await captureMasraweyaSummary(summaryRef.current, props.day.businessDate)),
+        'success',
       );
     } catch {
       setMessage(uiText("تعذر تجهيز الصورة."));

@@ -1,4 +1,5 @@
 import { uiText } from '../../i18n/language.ts';
+import { useOperationMessage } from '../../components/useSuccessFeedback.ts';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { api, type PurchaseEntry, type PurchaseMerchantKey, type PurchasesPage } from '../../api.ts';
 import { useRealtimeRefresh } from '../../realtime/useRealtimeRefresh.ts';
@@ -11,7 +12,7 @@ export function usePurchasesPage() {
   const [entries, setEntries] = useState<PurchaseEntry[]>([]);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState('');
+  const [message, setMessage] = useOperationMessage();
   const dirty = useRef(false);
   const currentDayId = useRef<string | null>(null);
   const entryCache=useRef<PurchaseEntry[]>([]);
@@ -64,7 +65,7 @@ export function usePurchasesPage() {
     } finally {
       if (!quiet) setBusy(false);
     }
-  }, []);
+  }, [setMessage]);
 
   useEffect(() => {
     setEditingId(null);
@@ -102,7 +103,7 @@ export function usePurchasesPage() {
       });
       deleteRequestIds.current.delete(entry.id);
       await load(merchant, true);
-      setMessage(uiText("تم حذف المعاملة وإعادة حساب الأيام التالية."));
+      setMessage(uiText("تم حذف المعاملة وإعادة حساب الأيام التالية."), 'success');
     } catch (error) {
       setMessage(purchaseErrorText(error));
     } finally {
@@ -120,7 +121,7 @@ export function usePurchasesPage() {
       await api.finalizePurchaseDay(merchant, { requestId, expectedDayVersion: page.day.version });
       finalizeRequestId.current = null;
       await load(merchant, true);
-      setMessage(uiText("تم ترحيل اليوم وفتح يوم جديد."));
+      setMessage(uiText("تم ترحيل اليوم وفتح يوم جديد."), 'success');
     } catch (error) {
       setMessage(purchaseErrorText(error));
     } finally {
@@ -134,7 +135,7 @@ export function usePurchasesPage() {
       await api.setPurchaseDayCorrection(merchant, entry.dayId, { open, expectedVersion: entry.dayVersion });
       setEditingId(null);
       await load(merchant, true);
-      setMessage(open ? uiText("فُتح اليوم كاملًا للتعديل.") : uiText("تم إنهاء تعديل اليوم وإغلاقه."));
+      setMessage(open ? uiText("فُتح اليوم كاملًا للتعديل.") : uiText("تم إنهاء تعديل اليوم وإغلاقه."), 'success');
     } catch (error) {
       setMessage(purchaseErrorText(error));
     } finally {
