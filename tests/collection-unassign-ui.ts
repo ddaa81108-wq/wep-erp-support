@@ -60,6 +60,7 @@ try {
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(base + '/erp');
+  await expect(page.locator('.sidebar')).toBeVisible({ timeout: 20_000 });
   const zero = page.getByRole('button', {
     name: 'إلغاء توجيه Recovery customer من fixture-collector',
     exact: true,

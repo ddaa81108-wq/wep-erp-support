@@ -36,7 +36,6 @@ html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-custome
   text-shadow: none!important;
 }
 html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card:has(.customer-card-status-row) .customer-card-main { padding-top: 0!important; min-height: 88px!important; }
-html:root[data-theme][data-royal-shell='cockpit'] body .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits)[class] .customer-card .routing-select ~ .customer-card-main { padding-top: 40px!important; }
 html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card .customer-card-main :is(span,strong,b,small) {
   color: var(--ceramic-ink)!important;
   text-shadow: none!important;

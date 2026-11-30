@@ -174,8 +174,8 @@ try {
   await expect(page.locator('.customer-card-main')).toHaveCount(4);
   await page.getByRole('button', { name: 'التوجيه', exact: true }).click();
   await page.locator('.routing-bar select').selectOption({ label: 'محصل الاختبار' });
-  await page.locator('.routing-select input').nth(0).check();
-  await page.locator('.routing-select input').nth(1).check();
+  await page.locator('.customer-card[data-routing-selectable] .customer-card-main').nth(0).click();
+  await page.locator('.customer-card[data-routing-selectable] .customer-card-main').nth(1).click();
   // Overlap multiple list refreshes with the assignment event, as on a slow connection.
   await page.route('**/api/customers?**', async route => {
     const response = await route.fetch();

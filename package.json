@@ -74,7 +74,8 @@
     "test:cockpit-entry-forms-ui": "node tests/cockpit-entry-forms-ui.ts",
     "test:cockpit-report-columns-ui": "node tests/cockpit-report-columns-ui.ts",
     "test:cockpit-purchase-viewport-ui": "node tests/cockpit-purchase-viewport-ui.ts",
-    "test:header-preferences-ui": "node tests/header-preferences-ui.ts"
+    "test:header-preferences-ui": "node tests/header-preferences-ui.ts",
+    "test:routing-card-surface-ui": "node tests/routing-card-surface-ui.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",

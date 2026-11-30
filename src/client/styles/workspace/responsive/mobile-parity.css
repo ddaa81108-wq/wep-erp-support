@@ -37,29 +37,8 @@
   border: 0;
   font-weight: 800;
 }
-.routing-select {
-  position: absolute;
-  z-index: 3;
-  top: 8px;
-  left: 8px;
-}
-.routing-select input {
-  position: absolute;
-  opacity: 0;
-}
-.routing-select span {
-  width: 26px;
-  height: 26px;
-  border: 2px solid #fff;
-  border-radius: 7px;
-  background: #0005;
-  color: transparent;
-  display: grid;
-  place-items: center;
-}
-.routing-select input:checked + span {
-  background: #fff;
-  color: #14735c;
+.customer-card[data-routing-selectable] {
+  cursor: pointer;
 }
 .customer-card.selected-routing {
   outline: 4px solid #6dd7bc;

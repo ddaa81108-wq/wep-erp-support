@@ -36,7 +36,9 @@ try {
   const sectionAccount = accounts.filter(account => account.section === section).at(-1)!;
   await expect(page.locator(`.workspace.section-${section} .customer-card[data-customer-id="${sectionAccount.id}"]`)).toBeVisible();
   await expect(page.locator('.customer-card').first()).toBeVisible();
-  const count = await page.locator('.customer-card').count();
+  const sectionKey = { customers: 'customer_debts', companies: 'company_debts', 'libyan-deposits': 'libyan_deposits', 'egyptian-deposits': 'egyptian_deposits' }[section];
+  const count = Number(db.prepare('SELECT COUNT(*) n FROM customers WHERE section_key=? AND deleted_at IS NULL').get(sectionKey)!.n);
+  await expect(page.locator('.customer-card')).toHaveCount(count);
   const totals = await page.locator('.debt-total-card').textContent();
   const pin = page.locator('.pin-customer').first();
   const originalLabels = await page.locator('.customer-card-label').allTextContents();
@@ -45,7 +47,7 @@ try {
     // Theme/viewport changes must finish painting before measuring CSS geometry.
     await page.evaluate(() => new Promise<void>(resolve => requestAnimationFrame(() => requestAnimationFrame(() => resolve()))));
     await expect.poll(() => page.locator('.customer-card').evaluateAll(cards => cards.flatMap(card => {
-      const elements = [...card.querySelectorAll('.customer-balance-state,.customer-card-label,.customer-name-line,.customer-card-main>b,.customer-last-movement,.zero-review-status,.customer-assignee-badge,.routing-select>span')]
+      const elements = [...card.querySelectorAll('.customer-balance-state,.customer-card-label,.customer-name-line,.customer-card-main>b,.customer-last-movement,.zero-review-status,.customer-assignee-badge')]
         .map(el => ({ name: el.className || el.tagName, box: el.getBoundingClientRect() }))
         .filter(item => item.box.width > 0 && item.box.height > 0);
       const problems: string[] = [];
@@ -117,8 +119,8 @@ try {
     await assertNoOverlap(`routing/${theme}/${width}`);
   }
   await page.setViewportSize({ width: 1600, height: 1000 });
-  const routed = page.locator('.customer-card[data-balance-owner="system"]').first();
-  await routed.locator('.routing-select').click();
+  const routed = page.locator('.customer-card[data-routing-selectable]').first();
+  await routed.locator('.customer-card-main').click();
   await expect(routed).toHaveClass(/selected-routing/);
   await page.locator('.routing-card').click();
   await expect(page.locator('.routing-bar')).toBeHidden();
