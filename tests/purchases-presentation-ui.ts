@@ -83,8 +83,9 @@ try {
   await page.getByRole('button',{name:'قسم المشتريات',exact:true}).click();
   const register=page.locator('.purchase-register');
   await expect(page.locator('.purchase-row')).toHaveCount(15);
-  await expect(page.locator('.purchase-day-closing')).toHaveCount(4);
-  await expect(page.locator('.purchase-day-closing-value')).toHaveText(['2,400', '4,800', '7,200', '9,600']);
+  await expect(page.locator('.purchase-day-closing')).toHaveCount(0);
+  await expect(page.locator('.purchase-day-divider')).toHaveCount(5);
+  await expect(page.locator('.purchase-divider-value')).toHaveText(['0', '2,400', '4,800', '7,200', '9,600']);
   await expect.poll(() => register.evaluate(e => e.scrollHeight - e.clientHeight - e.scrollTop)).toBeLessThan(2);
   await expect(page.getByRole('button',{name:'اعتماد الصف',exact:true})).toBeInViewport();
   await expect(page.locator('.purchase-register-grand-total')).toBeInViewport();
@@ -106,7 +107,7 @@ try {
       for(let tone=0;tone<5;tone++) {
         const cell=page.locator(`.purchase-day-tone-${tone} .purchase-row > span`).first();
         await expect(cell).toHaveCSS('border-radius',width<=700?'8px':'0px');
-        await expect(cell).toHaveCSS('color',theme === 'light' ? 'rgb(48, 40, 24)' : 'rgb(255, 255, 255)');
+        await expect(cell).toHaveCSS('color',shell === '03' ? (theme === 'light' ? 'rgb(37, 36, 33)' : 'rgb(244, 240, 231)') : (theme === 'light' ? 'rgb(48, 40, 24)' : 'rgb(255, 255, 255)'));
       }
       const balances = await page.locator('.purchase-row > .purchase-running-balance').evaluateAll(cells => {
         const luminance = (color: string) => {
@@ -153,7 +154,7 @@ try {
   await page.getByLabel('المسدد',{exact:true}).fill('20');
   await page.getByRole('button',{name:'اعتماد الصف',exact:true}).click();
   await expect(page.locator('.purchase-row')).toHaveCount(16);
-  await expect(page.locator('.purchase-day-closing-value')).toHaveText(['2,400', '4,800', '7,200', '9,600']);
+  await expect(page.locator('.purchase-divider-value')).toHaveText(['0', '2,400', '4,800', '7,200', '9,600']);
   const saved=await read(writer.request,'/api/purchases/al_bayan');
   assert.equal(saved.day.todayResultUnits,3100);
   assert.equal(saved.day.todayPaidUnits,620);

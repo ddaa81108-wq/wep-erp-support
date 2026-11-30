@@ -3,12 +3,11 @@ import { Check, Pencil, Trash2 } from 'lucide-react';
 import type { PurchaseEntry, PurchaseMerchantKey } from '../../api.ts';
 import { PurchaseInlineEditor } from './PurchaseInlineEditor.tsx';
 import { purchaseNumber } from './purchaseEditorModel.ts';
-import { PurchaseCarryRow } from './PurchaseCarryRow.tsx';
+import { PurchaseDayDivider } from './PurchaseDayDivider.tsx';
 
 export function PurchaseEntryGroup({
   entry,
   showSeparator,
-  showClosing,
   balanceBeforeUnits,
   runningBalanceUnits,
   partialOpening,
@@ -28,7 +27,6 @@ export function PurchaseEntryGroup({
 }: {
   entry: PurchaseEntry;
   showSeparator: boolean;
-  showClosing: boolean;
   balanceBeforeUnits: number | null;
   runningBalanceUnits: number | null;
   partialOpening: boolean;
@@ -49,19 +47,10 @@ export function PurchaseEntryGroup({
   const historicalEditing = entry.dayStatus === 'finalized' && entry.correctionOpen;
   return (
     <div className={`purchase-day-entry purchase-day-tone-${entry.dayNumber % 5}`}>
-      {showSeparator && (
-        <div className="purchase-day-separator">
-          <span>{uiText("يوم #")}{entry.dayNumber}</span>
-          <b>{entry.businessDate}</b>
-          <em>{entry.dayStatus === 'finalized' ? entry.correctionOpen ? uiText("مفتوح للتعديل") : uiText("مُرحّل") : uiText("اليوم الحالي")}</em>
-          {canFinalize && entry.dayStatus === 'finalized' && (
-            <button onClick={() => onToggleCorrection(!entry.correctionOpen)}>
-              {entry.correctionOpen ? uiText("إنهاء تعديل اليوم") : uiText("تعديل اليوم")}
-            </button>
-          )}
-        </div>
-      )}
-      {showSeparator && <PurchaseCarryRow balance={balanceBeforeUnits} partial={partialOpening} />}
+      {showSeparator && <PurchaseDayDivider
+        dayNumber={entry.dayNumber} businessDate={entry.businessDate} status={entry.dayStatus}
+        correctionOpen={entry.correctionOpen} balance={balanceBeforeUnits} partial={partialOpening}
+        busy={busy} onToggleCorrection={canFinalize ? onToggleCorrection : undefined} />}
       {historicalEditing || editing ? (
         <PurchaseInlineEditor entry={entry} dayVersion={entry.dayVersion} balanceBeforeUnits={balanceBeforeUnits} busy={busy}
           markDirty={onMarkDirty} cancel={onCancelEditing} saved={onSaved} merchant={merchant}
@@ -89,14 +78,6 @@ export function PurchaseEntryGroup({
               <button className="danger" aria-label={uiText("حذف")} onClick={onRemove}><Trash2 size={13} /></button>
             </>}
           </span>
-        </div>
-      )}
-      {showClosing && Number.isFinite(entry.dayClosingDebtUnits) && (
-        <div className="purchase-grid purchase-day-closing" data-day-id={entry.dayId}>
-          <span className="purchase-day-closing-label">{uiText("الباقي المُرحّل لليوم التالي — يوم #")}{entry.dayNumber}</span>
-          <strong className="purchase-day-closing-value" dir="ltr" aria-label={uiText("الباقي المرحل لليوم {0}", [entry.dayNumber])}>
-            {purchaseNumber.format(entry.dayClosingDebtUnits)}
-          </strong>
         </div>
       )}
     </div>

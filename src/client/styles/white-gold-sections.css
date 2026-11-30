@@ -48,6 +48,8 @@
   background:var(--wg-soft)!important; color:var(--wg-ink)!important; border-color:var(--wg-line)!important; box-shadow:none!important;
 }
 :root[data-theme]:is([data-royal-shell='03'],[data-royal-shell='cockpit']) .workspace[class] .purchase-row-draft { background:var(--wg-paper)!important; color:var(--wg-ink)!important; }
+/* Keep balance text readable when the older gold gradient is present. */
+:root[data-theme][data-royal-shell='03'] body .workspace[class] .purchase-row>.purchase-running-balance { background:var(--wg-soft)!important; color:var(--wg-ink)!important; }
 :root[data-theme]:is([data-royal-shell='03'],[data-royal-shell='cockpit']) .workspace[class] .purchase-row :is(.purchase-type-badge,.purchase-operation-badge) { color:#fff!important; }
 :root[data-theme]:is([data-royal-shell='03'],[data-royal-shell='cockpit']) .workspace[class] .purchase-day-separator :is(time,em,button) { background:var(--wg-paper)!important; color:var(--wg-ink)!important; border-color:var(--wg-line)!important; box-shadow:none!important; }
 :root[data-theme]:is([data-royal-shell='03'],[data-royal-shell='cockpit']) .workspace[class] .masraweya-panel :is(.panel-title h2,.summary-card>header) { background:var(--wg-soft)!important; color:var(--wg-ink)!important; border-color:var(--wg-line)!important; box-shadow:none!important; }

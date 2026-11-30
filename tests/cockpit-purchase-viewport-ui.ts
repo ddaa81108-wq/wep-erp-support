@@ -105,6 +105,13 @@ try {
           Math.abs(regBox.y + regBox.height - viewport.height) <= 22,
           `Register reaches the bottom: ${JSON.stringify(regBox)}`,
         );
+        if (viewport.height >= 900) {
+          const rail = await page.locator('.purchase-workbar').boundingBox();
+          const cards = await page.locator('.purchase-metrics>article').all();
+          const last = await cards[cards.length - 1].boundingBox();
+          assert.ok(rail && last && Math.abs(rail.y + rail.height - last.y - last.height) <= 20,
+            'Summary cards fill the left rail without changing their values or heights');
+        }
         const buttons = await page
           .locator('.purchase-workbar .purchase-head-actions button')
           .evaluateAll((nodes) =>

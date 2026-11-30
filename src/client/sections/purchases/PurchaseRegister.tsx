@@ -9,7 +9,7 @@ import type { usePurchasesPage } from './usePurchasesPage.ts';
 import { PurchaseRegisterHeader } from './PurchaseRegisterHeader.tsx';
 import { PurchaseEntryGroup } from './PurchaseEntryGroup.tsx';
 import { PurchaseRegisterTotals } from './PurchaseRegisterTotals.tsx';
-import { PurchaseCarryRow } from './PurchaseCarryRow.tsx';
+import { PurchaseDayDivider } from './PurchaseDayDivider.tsx';
 import { purchaseRunningBalances } from './purchaseRunningBalance.ts';
 
 type PurchaseRegisterProps = {
@@ -56,7 +56,6 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
         return (
           <PurchaseEntryGroup key={entry.id}
             entry={entry} showSeparator={index === 0 || entries[index - 1].dayNumber !== entry.dayNumber}
-            showClosing={entry.dayStatus === 'finalized' && entries[index + 1]?.dayId !== entry.dayId}
             balanceBeforeUnits={runningBalances.get(entry.id)?.before ?? null}
             runningBalanceUnits={runningBalances.get(entry.id)?.after ?? null}
             partialOpening={index === 0 && page.nextBefore !== null}
@@ -72,14 +71,8 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
       })}
       {(canWrite || emptyCurrentDay) && (
         <div className={`purchase-day-entry purchase-day-tone-${page.day.dayNumber % 5}`}>
-          {emptyCurrentDay && <>
-            <div className="purchase-day-separator">
-              <span>{uiText('يوم #')}{page.day.dayNumber}</span>
-              <b>{page.day.businessDate}</b>
-              <em>{uiText('اليوم الحالي')}</em>
-            </div>
-            <PurchaseCarryRow balance={page.day.previousDebtUnits} />
-          </>}
+          {emptyCurrentDay && <PurchaseDayDivider dayNumber={page.day.dayNumber}
+            businessDate={page.day.businessDate} status="draft" balance={page.day.previousDebtUnits} />}
           {canWrite && <PurchaseInlineEditor
             key={`${merchant}:${page.day.dayNumber}`}
             dayVersion={page.day.version}

@@ -1,0 +1,33 @@
+/* Reuse the register's own columns. No financial values are computed in CSS. */
+html:root[data-theme] body .workspace.workspace[class] .purchase-register .purchase-day-divider {
+  display:grid!important; align-items:center; gap:0!important; margin:0!important; padding:5px 0!important; box-sizing:border-box;
+  min-height:42px; border-block:1px solid var(--line); border-inline:0!important; border-radius:0!important;
+  background:var(--paper)!important; color:var(--ink)!important;
+  .purchase-divider-info { grid-column:1 / 7; display:flex; align-items:center; flex-wrap:wrap; gap:9px; padding-inline:12px; min-width:0; }
+  .purchase-divider-info b { font-size:13px; font-weight:800; }
+  .purchase-divider-info em { font-size:11px; font-style:normal; margin:0; padding:3px 7px; border:1px solid var(--line); border-radius:4px; }
+  .purchase-divider-info span { font-size:10px; opacity:.7; }
+  .purchase-divider-label { grid-column:7; font-size:11px; text-align:center; padding:0 3px; background:transparent!important; color:inherit!important; border:0!important; }
+  .purchase-divider-value { grid-column:8; text-align:center; padding:0!important; font:800 17px/1.5 Arial,sans-serif; font-variant-numeric:tabular-nums; color:inherit!important; background:transparent!important; border:0!important; overflow-wrap:anywhere; }
+  .purchase-divider-actions { grid-column:9 / -1; display:flex; justify-content:center; padding:0 4px; }
+  :is(.purchase-divider-info,.purchase-divider-actions) { border:0!important; border-radius:0!important; background:transparent!important; }
+  button { min-height:30px; margin:0; padding:4px 8px; font-size:11px; border-radius:4px; background:var(--paper)!important; color:var(--ink)!important; border:1px solid var(--line); }
+}
+html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] .purchase-register .purchase-day-divider {
+  grid-template-columns:var(--purchase-columns)!important; min-width:1020px!important; gap:7px!important; padding-inline:12px!important;
+  background:var(--cp-soft)!important; color:var(--cp-ink)!important; border-color:var(--cp-line)!important;
+  .purchase-divider-info { padding-inline:0; }
+  .purchase-divider-info :is(b,em,span) { color:var(--cp-ink)!important; background:transparent!important; }
+}
+@media(max-width:900px) {
+  html:root[data-theme]:not([data-royal-shell='cockpit']) body .workspace.workspace[class] .purchase-register .purchase-day-divider {
+    min-width:0; width:100%; box-sizing:border-box; grid-template-columns:minmax(0,1fr) auto auto; gap:5px; padding:7px!important;
+    .purchase-divider-info { grid-column:1; grid-row:1; padding:0; gap:4px; }
+    .purchase-divider-info b { font-size:11px; }
+    .purchase-divider-info :is(em,span) { font-size:9px; }
+    .purchase-divider-label { grid-column:2; grid-row:1; max-width:70px; font-size:9px; }
+    .purchase-divider-value { grid-column:3; grid-row:1; max-width:120px; font-size:15px; }
+    .purchase-divider-actions { grid-column:1 / -1; padding:0; justify-content:flex-end; }
+    .purchase-divider-actions:empty { display:none; }
+  }
+}

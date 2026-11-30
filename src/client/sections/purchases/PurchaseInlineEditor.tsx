@@ -1,7 +1,7 @@
 import { uiText } from '../../i18n/language.ts';
 import { Check, X } from 'lucide-react';
 import type { PurchaseEntry, PurchaseMerchantKey } from '../../api.ts';
-import { PURCHASE_TYPES, purchaseNumber } from './purchaseEditorModel.ts';
+import { PURCHASE_TYPES, purchaseNumber, purchaseDraftIsBlank } from './purchaseEditorModel.ts';
 import { usePurchaseEditor } from './usePurchaseEditor.ts';
 import { purchasePreviewBalance } from './purchaseRunningBalance.ts';
 
@@ -40,7 +40,7 @@ export function PurchaseInlineEditor({
     setMessage,
   });
 
-  const runningBalance = purchasePreviewBalance(balanceBeforeUnits, remaining);
+  const runningBalance = !entry && purchaseDraftIsBlank(draft) ? null : purchasePreviewBalance(balanceBeforeUnits, remaining);
   return (
     <div className="purchase-grid purchase-inline-editor">
       <span className="purchase-sequence" data-label={uiText("التسلسل")}>{entry ? entry.sequence : uiText("جديد")}</span>

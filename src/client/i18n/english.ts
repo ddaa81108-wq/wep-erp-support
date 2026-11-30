@@ -177,6 +177,7 @@ export const english: Readonly<Record<string, string>> = {
   'أعد التحقق بنفس الطلب؛ لن يُنشأ استلام آخر إذا كان محفوظًا من قبل.': 'Verify using the same request. An already saved collection will not be created again.',
   'إعادة التحقق من الاستلام السابق': 'Verify previous collection',
   'الباقي المرحّل من اليوم السابق': 'Balance carried forward from the previous day',
+  'الباقي المرحّل': 'Carried balance',
   'الرصيد السابق للمعاملات المعروضة': 'Balance before the displayed transactions',
   'الرصيد التراكمي بعد المعاملة': 'Running balance after this transaction',
   'توجد بيانات غير محفوظة. هل تريد المغادرة دون اعتمادها؟ اضغط إلغاء للرجوع للمراجعة.':

@@ -166,16 +166,16 @@ try {
   )
     await appearance.click();
   await page.locator('.sidebar nav').getByRole('button', { name: 'قسم المشتريات', exact: true }).click();
-  await expect(page.locator('.purchase-day-separator>em').first()).toHaveText('مُرحّل');
+  await expect(page.locator('.purchase-divider-info em').first()).toHaveText('مُرحّل');
   for (const theme of ['light', 'dark']) {
     if ((await page.locator('html').getAttribute('data-theme')) !== theme)
       await page.locator('.header-preference-controls .theme-toggle:not(.shell-appearance-toggle)').click();
     await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-    await expect(page.locator('.purchase-day-separator>b').first()).toHaveCSS(
+    await expect(page.locator('.purchase-divider-info b').first()).toHaveCSS(
       'color',
       theme === 'light' ? 'rgb(23, 38, 59)' : 'rgb(242, 240, 232)',
     );
-    await expect(page.locator('.purchase-day-separator>em').first()).toHaveCSS('color', 'rgb(255, 244, 220)');
+    await expect(page.locator('.purchase-divider-info em').first()).toHaveCSS('color', theme === 'light' ? 'rgb(23, 38, 59)' : 'rgb(242, 240, 232)');
     await page.locator('.purchase-register').evaluate((el) => {
       el.scrollTop = 0;
     });

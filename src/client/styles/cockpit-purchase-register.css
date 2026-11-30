@@ -71,6 +71,11 @@ html:root[data-theme='dark'][data-royal-shell='cockpit'] body .workspace.workspa
   .purchases-page .purchase-register { grid-column:1; grid-row:1 / span 3; height:100%!important; min-height:0; max-height:none!important; }
   .purchase-workbar { grid-column:2!important; grid-row:1!important; align-self:stretch; min-height:0; position:static; top:auto; overflow:auto; flex-direction:column-reverse!important; justify-content:flex-end; }
   .purchase-workbar .purchase-metrics { grid-template-columns:minmax(0,1fr)!important; }
+  /* Spread the existing summary cards over the available rail height. */
+  .purchase-workbar { gap:14px!important; }
+  .purchase-workbar .purchase-action-dock { flex-shrink:0; }
+  .purchase-workbar .purchase-metrics { flex:1; display:flex!important; flex-direction:column; justify-content:space-between; gap:8px; }
+  .purchase-workbar .purchase-metrics>article { flex-shrink:0; }
   .purchase-opening { grid-column:2; grid-row:2; margin-top:7px; max-height:230px; overflow:auto; }
   .purchase-message { grid-column:2; grid-row:3; }
  }
