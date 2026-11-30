@@ -1,0 +1,133 @@
+.personal-vault-overlay .pv-totals td {
+  position: sticky;
+  bottom: 0;
+  z-index: 2;
+  background: var(--pv-panel);
+  border-top: 2px solid var(--pv-accent);
+  border-bottom: 0;
+  padding: 9px 10px;
+  box-shadow: 0 -3px 8px #00000008;
+}
+.personal-vault-overlay .pv-total-cell {
+  text-align: right;
+}
+.personal-vault-overlay .pv-total-cell strong {
+  display: block;
+  font-size: 19px;
+  font-weight: 850;
+  line-height: 1.5;
+  color: var(--pv-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.personal-vault-overlay .pv-total-cell small {
+  display: block;
+  font-size: 10px;
+  white-space: nowrap;
+}
+.personal-vault-overlay .pv-total-egp strong {
+  color: #9b5520;
+}
+.personal-vault-overlay .pv-total-lyd strong {
+  color: #1c6c86;
+}
+:root[data-theme='dark'] .personal-vault-overlay .pv-total-egp strong {
+  color: #f4c78b;
+}
+:root[data-theme='dark'] .personal-vault-overlay .pv-total-lyd strong {
+  color: #80d6eb;
+}
+.personal-vault-overlay .pv-totals .pv-footer-action {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 3;
+}
+.personal-vault-overlay .pv-footer-action button {
+  background: var(--pv-ink);
+  color: var(--pv-panel);
+  font-weight: 800;
+}
+.personal-vault-overlay .pv-footer-label {
+  font-size: 12px;
+  font-weight: 800;
+}
+.personal-vault-overlay .pv-rate-total {
+  color: var(--pv-muted);
+}
+.pv-expense-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 6;
+  padding: 16px;
+  display: grid;
+  place-items: center;
+  background: #050c16a6;
+  backdrop-filter: blur(3px);
+}
+.pv-expense-dialog {
+  position: relative;
+  width: min(620px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow: auto;
+  background: var(--pv-panel);
+  border: 1px solid var(--pv-accent);
+  border-radius: 12px;
+  box-shadow: 0 18px 80px #0006;
+}
+.personal-vault-overlay .pv-expense-close {
+  position: absolute;
+  inset-inline-end: 10px;
+  top: 10px;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  min-height: 32px;
+  padding: 4px;
+}
+.personal-vault-overlay .pv-expense-dialog .pv-entry-form {
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 13px;
+  border: 0;
+  padding: 20px;
+  background: var(--pv-panel);
+}
+.personal-vault-overlay .pv-expense-dialog .pv-entry-form h3 {
+  font-size: 16px;
+  margin-bottom: 5px;
+  padding-inline-end: 35px;
+}
+.personal-vault-overlay .pv-expense-dialog label:first-of-type,
+.personal-vault-overlay .pv-expense-dialog .pv-reason {
+  grid-column: 1/-1;
+}
+.personal-vault-overlay .pv-expense-dialog label {
+  font-size: 12px;
+}
+.personal-vault-overlay .pv-expense-dialog input {
+  height: 42px;
+  font-size: 15px;
+}
+.personal-vault-overlay .pv-expense-dialog .pv-actions {
+  grid-column: 1/-1;
+  margin-top: 4px;
+}
+.personal-vault-overlay .pv-expense-dialog .pv-actions button {
+  min-height: 40px;
+  flex: 1;
+}
+.personal-vault-overlay .pv-retry-save {
+  position: fixed;
+  bottom: 80px;
+  inset-inline-end: 18px;
+  z-index: 10;
+  border: 2px solid var(--pv-accent);
+  box-shadow: 0 4px 20px #0004;
+}
+@media (max-width: 600px) {
+  .personal-vault-overlay .pv-total-cell strong {
+    font-size: 17px;
+  }
+  .personal-vault-overlay .pv-expense-dialog .pv-entry-form {
+    padding: 15px;
+  }
+}

@@ -20,6 +20,8 @@ export class ApiError extends Error {
 }
 
 let csrfToken = '';
+/** Use the current session CSRF value for isolated, non-financial transports. */
+export function currentCsrfToken() { return csrfToken; }
 const pendingReads = new PendingReads();
 // Application-memory conditional snapshots only; never persist across sessions.
 let conditionalGeneration = 0;

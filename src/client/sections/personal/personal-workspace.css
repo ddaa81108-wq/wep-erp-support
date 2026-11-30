@@ -1,0 +1,249 @@
+.pv-workspace {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+  gap: 12px;
+  align-items: start;
+}
+.pv-panel {
+  background: var(--pv-panel);
+  border: 1px solid var(--pv-line);
+  border-radius: 10px;
+  padding: 12px;
+  min-width: 0;
+}
+.pv-ledger-panel {
+  grid-column: 1/-1;
+  padding: 0;
+  overflow: hidden;
+}
+.pv-ledger-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--pv-line);
+}
+.pv-ledger-heading {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.pv-ledger-heading > small {
+  border: 1px solid var(--pv-line);
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 10px;
+  white-space: nowrap;
+}
+
+.pv-table-wrap {
+  overflow: auto;
+  max-height: 250px;
+  border: 1px solid var(--pv-line);
+  border-radius: 6px;
+  margin-top: 9px;
+}
+.pv-ledger-panel > .pv-table-wrap {
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  max-height: clamp(280px, 65dvh, 650px);
+}
+.personal-vault-overlay table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--pv-ink);
+  font-size: 12px;
+}
+.personal-vault-overlay th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--pv-bg);
+  font-size: 11px;
+  font-weight: 800;
+  border-bottom: 1px solid var(--pv-line);
+}
+.personal-vault-overlay th,
+.personal-vault-overlay td {
+  padding: 7px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--pv-line);
+  height: 35px;
+}
+.personal-vault-overlay tbody tr:last-child td {
+  border-bottom: 0;
+}
+.personal-vault-overlay tbody tr:nth-child(even) {
+  background: color-mix(in srgb, var(--pv-bg) 60%, var(--pv-panel));
+}
+.personal-vault-overlay tbody tr:hover {
+  background: color-mix(in srgb, var(--pv-accent) 8%, var(--pv-panel));
+}
+.personal-vault-overlay .pv-text {
+  white-space: normal;
+  min-width: 140px;
+  max-width: 350px;
+  overflow-wrap: anywhere;
+}
+.personal-vault-overlay .pv-row-action {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  min-height: 30px;
+  padding: 4px;
+  border-color: var(--pv-line);
+  color: #2978a5;
+}
+:root[data-theme='dark'] .personal-vault-overlay .pv-row-action {
+  color: #8ccfff;
+}
+.personal-vault-overlay .pv-row-delete {
+  color: #b34444;
+}
+:root[data-theme='dark'] .personal-vault-overlay .pv-row-delete {
+  color: #ffa2a2;
+}
+.pv-entry-form {
+  display: grid;
+  grid-template-columns:
+    minmax(155px, 1fr) minmax(170px, 1.9fr) minmax(110px, 0.8fr) minmax(110px, 0.8fr)
+    auto;
+  gap: 7px 10px;
+  align-items: end;
+  padding: 10px 14px 12px;
+  border-top: 1px solid var(--pv-line);
+  background: var(--pv-bg);
+}
+.personal-vault-overlay .pv-entry-form h3 {
+  grid-column: 1/-1;
+  font-size: 12px;
+  line-height: 1.6;
+  margin: 0;
+}
+.pv-workspace label {
+  font-size: 10px;
+  gap: 4px;
+}
+.pv-workspace input,
+.pv-workspace select {
+  min-height: 36px;
+  height: 36px;
+  padding: 5px 7px;
+  font-size: 12px;
+}
+.pv-entry-form .pv-actions {
+  flex-wrap: nowrap;
+}
+.pv-entry-form .pv-actions > button:first-child {
+  background: var(--pv-ink);
+  color: var(--pv-panel);
+  border-color: var(--pv-ink);
+}
+.pv-months > p,
+.pv-doc-panel > p {
+  font-size: 10px;
+  margin: 5px 0 9px;
+  line-height: 1.7;
+}
+.pv-doc-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr) auto;
+  gap: 8px;
+  align-items: end;
+  margin: 8px 0;
+}
+.pv-documents {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 7px;
+  max-height: 170px;
+  overflow: auto;
+}
+.pv-documents article {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 9px;
+  border: 1px solid var(--pv-line);
+  border-radius: 6px;
+  min-width: 0;
+}
+.pv-documents article > div:first-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.pv-documents strong {
+  font-size: 11px;
+}
+.pv-documents small {
+  display: block;
+  font-size: 9px;
+}
+.pv-documents button {
+  font-size: 11px;
+  padding: 4px 8px;
+  min-height: 30px;
+}
+@media (max-width: 1100px) {
+  .pv-entry-form {
+    grid-template-columns: minmax(150px, 1fr) minmax(170px, 1.4fr) minmax(100px, 1fr) minmax(100px, 1fr);
+  }
+  .pv-entry-form .pv-actions {
+    grid-column: 1/-1;
+    justify-content: flex-end;
+  }
+
+  .pv-doc-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .pv-doc-form > button {
+    grid-column: 1/-1;
+    justify-self: end;
+  }
+}
+@media (max-width: 800px) {
+  .pv-workspace {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 8px;
+  }
+  .pv-ledger-toolbar {
+    flex-wrap: wrap;
+    gap: 7px;
+    padding: 9px;
+  }
+
+  .pv-entry-form {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    padding: 9px;
+    gap: 7px;
+  }
+  .pv-entry-form label:first-of-type,
+  .pv-entry-form .pv-reason {
+    grid-column: 1/-1;
+  }
+  .pv-entry-form .pv-actions {
+    justify-content: stretch;
+  }
+  .pv-entry-form .pv-actions button {
+    flex: 1;
+  }
+  .pv-ledger-panel > .pv-table-wrap {
+    max-height: clamp(260px, 60dvh, 540px);
+  }
+  .pv-panel:not(.pv-ledger-panel) {
+    padding: 10px;
+  }
+  .pv-documents {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

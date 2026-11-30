@@ -1,0 +1,195 @@
+.personal-vault-overlay {
+  --pv-bg: #f2f4f7;
+  --pv-panel: #fff;
+  --pv-ink: #142234;
+  --pv-muted: #596678;
+  --pv-line: #d7dee7;
+  --pv-accent: #946c24;
+  position: fixed;
+  inset: 0;
+  z-index: 100000;
+  overflow: auto;
+  background: var(--pv-bg);
+  color: var(--pv-ink);
+  font:
+    13px Cairo,
+    sans-serif;
+  color-scheme: light;
+}
+:root[data-theme='dark'] .personal-vault-overlay {
+  --pv-bg: #101720;
+  --pv-panel: #182330;
+  --pv-ink: #f0f4fa;
+  --pv-muted: #b9c6d5;
+  --pv-line: #38485a;
+  --pv-accent: #e2bd75;
+  color-scheme: dark;
+}
+.personal-vault-overlay * {
+  box-sizing: border-box;
+}
+.personal-vault-overlay .pv-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 20px;
+  background: var(--pv-panel);
+  border-bottom: 1px solid var(--pv-accent);
+}
+.personal-vault-overlay h2,
+.personal-vault-overlay h3 {
+  margin: 0;
+  color: var(--pv-ink);
+}
+.personal-vault-overlay h2 {
+  font-size: 18px;
+  line-height: 1.5;
+}
+.personal-vault-overlay h3 {
+  font-size: 14px;
+}
+.personal-vault-overlay p,
+.personal-vault-overlay small {
+  color: var(--pv-muted);
+}
+.personal-vault-overlay button {
+  border: 1px solid var(--pv-accent);
+  background: var(--pv-panel);
+  color: var(--pv-ink);
+  padding: 6px 11px;
+  border-radius: 6px;
+  min-height: 36px;
+  cursor: pointer;
+  font: inherit;
+  box-shadow: none;
+  transform: none;
+  white-space: nowrap;
+}
+.personal-vault-overlay button:hover {
+  background: var(--pv-bg);
+}
+.personal-vault-overlay button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.personal-vault-overlay :focus-visible {
+  outline: 2px solid var(--pv-accent);
+  outline-offset: 2px;
+}
+.personal-vault-overlay input,
+.personal-vault-overlay select {
+  width: 100%;
+  min-width: 0;
+  min-height: 42px;
+  border: 1px solid var(--pv-line);
+  border-radius: 6px;
+  background: var(--pv-panel);
+  color: var(--pv-ink);
+  padding: 7px;
+  font: inherit;
+  box-shadow: none;
+}
+.personal-vault-overlay label {
+  display: grid;
+  gap: 5px;
+  font-weight: 700;
+}
+.pv-content {
+  max-width: 1680px;
+  margin: auto;
+  padding: 12px 18px;
+  display: grid;
+  gap: 10px;
+}
+.pv-gate {
+  width: min(100%, 480px);
+  margin: 25px auto;
+  background: var(--pv-panel);
+  padding: 26px;
+  border: 1px solid var(--pv-line);
+  border-radius: 12px;
+}
+.pv-gate h2 {
+  margin-bottom: 12px;
+}
+.pv-gate form {
+  display: grid;
+  gap: 16px;
+  margin: 20px 0;
+}
+.pv-gate small {
+  display: block;
+  margin-top: 15px;
+}
+.pv-actions {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.pv-notice {
+  position: fixed;
+  bottom: 14px;
+  inset-inline: 14px;
+  z-index: 8;
+  width: fit-content;
+  max-width: calc(100vw - 28px);
+  margin: 0 auto;
+  padding: 9px 14px;
+  border: 1px solid var(--pv-accent);
+  border-radius: 8px;
+  background: var(--pv-panel);
+  box-shadow: 0 4px 22px #0002;
+}
+.pv-backup,
+.pv-isolation {
+  margin: 0;
+  padding: 0 3px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+.pv-recovery {
+  background: var(--pv-panel);
+  border: 2px solid var(--pv-accent);
+  border-radius: 8px;
+  padding: 14px;
+}
+.pv-recovery button {
+  margin: 5px;
+}
+.pv-image {
+  position: fixed;
+  inset: 12px;
+  background: var(--pv-bg);
+  z-index: 6;
+  padding: 16px;
+  display: grid;
+  grid-template-rows: auto 1fr;
+  gap: 12px;
+}
+.pv-image img {
+  max-width: 100%;
+  max-height: 80vh;
+  margin: auto;
+  object-fit: contain;
+  min-height: 0;
+}
+@media (max-width: 700px) {
+  .personal-vault-overlay .pv-header {
+    padding: 7px 10px;
+  }
+  .personal-vault-overlay h2 {
+    font-size: 16px;
+  }
+  .pv-content {
+    padding: 8px;
+    gap: 8px;
+  }
+  .pv-gate {
+    margin: 0 auto;
+    padding: 18px;
+  }
+}

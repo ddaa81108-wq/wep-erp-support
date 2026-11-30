@@ -1,7 +1,9 @@
 import { reportEnglish } from '../sections/reports/reportEnglish.ts';
+import { personalEnglish } from '../sections/personal/personalEnglish.ts';
 /** Application UI catalog. Customer names, notes and stored data are never translated. */
 export const english: Readonly<Record<string, string>> = {
   ...reportEnglish,
+  ...personalEnglish,
   'إعدادات العرض': 'Display settings',
   'مراحل كروت التوجيه': 'Assigned card stages',
   'بانتظار التحصيل': 'Awaiting collection',

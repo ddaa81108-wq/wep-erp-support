@@ -1,0 +1,35 @@
+html:root[data-theme] body .workspace.workspace[class] .utility-search-group .personal-vault-launcher {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  min-width: 58px;
+  height: 36px;
+  min-height: 36px;
+  padding: 5px 8px;
+  margin: 0;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--paper);
+  color: var(--ink);
+  font:
+    700 12px Cairo,
+    sans-serif;
+  box-shadow: none;
+  transform: none;
+  white-space: nowrap;
+  cursor: pointer;
+}
+html:root[data-theme] body .workspace.workspace[class] .personal-vault-launcher svg {
+  flex: none;
+}
+html:root[data-theme] body .workspace.workspace[class] .personal-vault-launcher:focus-visible {
+  outline: 2px solid #b89245;
+  outline-offset: 2px;
+}
+html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] .personal-vault-launcher {
+  background: var(--cp-nav);
+  color: #fff4dc;
+  border-color: #ffffff40;
+}

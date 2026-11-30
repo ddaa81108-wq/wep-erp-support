@@ -36,6 +36,7 @@ import { routeAccountSearch } from './routes/accountSearchRoutes.ts';
 import { startReportScheduler } from './domain/reports/reportScheduler.ts';
 import { recordTechnicalError } from './domain/operationsCenter.ts';
 import { authenticate } from './security/sessions.ts';
+import { createPersonalVaultRouter, type PersonalVaultRouter } from './personalVault/routes.ts';
 
 const MUTATING_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
 async function route(
@@ -45,6 +46,7 @@ async function route(
   request: IncomingMessage,
   response: ServerResponse,
   correlationId: string,
+  personalVault: PersonalVaultRouter,
 ) {
   const method = request.method ?? 'GET';
   const url = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`);
@@ -125,6 +127,7 @@ async function route(
       'يجب تغيير كلمة المرور المؤقتة قبل استخدام المنظومة.',
     );
   }
+  if (await personalVault.route({ user, request, response, url })) return;
 
   if (method === 'GET' && ['/api/operations/database-activity/live','/api/operations/database-activity/daily'].includes(url.pathname)) {
     requireBackupOwner(database, user);
@@ -298,6 +301,7 @@ export function createApp(
   options: { internetCheck?: () => Promise<boolean>; pushSend?: PushTransport } = {},
 ) {
   const activity = startDatabaseActivity(database);
+  const personalVault = createPersonalVaultRouter(database, config);
   const events = new EventHub(database);
   const stopReports = startReportScheduler(database);
   const pushDispatcher = createPushDispatcher(database, config, options.pushSend);
@@ -318,8 +322,8 @@ export function createApp(
       response.setHeader('X-Correlation-Id', correlationId);
       const monitoring = (request.url ?? '').split('?')[0];
       if (monitoring === '/api/operations/database-monitor' || monitoring.startsWith('/api/operations/database-activity/')) {
-        await withoutDatabaseMeasurement(() => route(database, config, events, request, response, correlationId));
-      } else await route(database, config, events, request, response, correlationId);
+        await withoutDatabaseMeasurement(() => route(database, config, events, request, response, correlationId, personalVault));
+      } else await route(database, config, events, request, response, correlationId, personalVault);
     } catch (error) {
       if (response.headersSent) {
         response.end();
@@ -356,6 +360,7 @@ export function createApp(
     activity.stop();
   };
   server.on('close', server.closeRealtimeConnections);
+  server.on('close', () => personalVault.close());
   return server;
 }
 

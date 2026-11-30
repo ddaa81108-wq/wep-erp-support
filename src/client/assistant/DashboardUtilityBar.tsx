@@ -10,6 +10,8 @@ import { SyncStatus } from './SyncStatus.tsx';
 import { Readability } from '../components/Readability.tsx';
 import { Menu } from 'lucide-react';
 import { SECTION_CONTRACTS } from '../../shared/sections.ts';
+import { PersonalVaultLauncher } from '../sections/personal/PersonalVaultLauncher.tsx';
+import '../styles/personal-vault-launcher.css';
 
 export function DashboardUtilityBar({
   user,
@@ -45,6 +47,7 @@ export function DashboardUtilityBar({
       <div className="utility-search-group">
         <GlobalAccountSearch onSelect={onOpenAccount} desktopLabel={(activeSection === 'companies' || activeSection === 'treasury') ? uiText("البحث الموحد") : undefined} />
         <Readability toolbar />
+        <PersonalVaultLauncher key={`${user.id}:${activeSection}`} user={user} />
       </div>
       <div className="dashboard-section-title" aria-label={uiText("القسم الحالي: {0}", [uiText(SECTION_CONTRACTS[activeSection].title)])}>
         <div className="dashboard-section-heading" role={isUtilityHeading ? 'heading' : undefined} aria-level={isUtilityHeading ? 1 : undefined}>{uiText(SECTION_CONTRACTS[activeSection].title)}</div>

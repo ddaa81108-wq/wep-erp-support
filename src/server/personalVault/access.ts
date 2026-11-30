@@ -1,0 +1,163 @@
+import { randomBytes } from 'node:crypto';
+import { HttpError, forbidden, conflict } from '../http/errors.ts';
+import type { AuthenticatedUser } from '../security/sessions.ts';
+import { PersonalVaultStore } from './store.ts';
+import { wrapPrivateKey, unwrapPrivateKey } from './crypto.ts';
+
+export const PRIVATE_IDLE_MS = 120_000;
+const ABSOLUTE_MS = 30 * 60_000;
+export const personalScope = (user: AuthenticatedUser) => JSON.stringify([user.organizationId, user.id]);
+type Grant = { scope: string; session: string; key: Buffer; touched: number; created: number };
+export function requirePersonalOwner(user: AuthenticatedUser) {
+  if (user.role !== 'admin' || !user.isOwner) throw forbidden('personal.owner');
+}
+export function privatePassword(value: unknown) {
+  if (
+    typeof value !== 'string' ||
+    value.length < 12 ||
+    value.length > 256 ||
+    !/\p{L}/u.test(value) ||
+    !/\d/.test(value)
+  )
+    throw new HttpError(
+      400,
+      'PRIVATE_PASSWORD_POLICY',
+      'اختر كلمة مرور خاصة بين 12 و256 محرفًا، بها حروف وأرقام.',
+    );
+  return value;
+}
+
+export class PersonalVaultAccess {
+  private grants = new Map<string, Grant>();
+  private checking = new Set<string>();
+  private sweeper: ReturnType<typeof setInterval>;
+  readonly store: PersonalVaultStore;
+  private clock: () => number;
+  constructor(store: PersonalVaultStore, clock = Date.now) {
+    this.store = store;
+    this.clock = clock;
+    this.sweeper = setInterval(() => {
+      for (const [token, grant] of this.grants) if (this.expired(grant)) this.lock(token);
+    }, 15_000);
+    this.sweeper.unref();
+  }
+  private expired(grant: Grant) {
+    return this.clock() - grant.touched >= PRIVATE_IDLE_MS || this.clock() - grant.created >= ABSOLUTE_MS;
+  }
+  owner(user: AuthenticatedUser) {
+    requirePersonalOwner(user);
+    return this.store.db.prepare('SELECT * FROM vault_owners WHERE scope=?').get(personalScope(user));
+  }
+  async check<T>(user: AuthenticatedUser, work: () => Promise<T>) {
+    requirePersonalOwner(user);
+    const scope = personalScope(user),
+      now = this.clock();
+    const failures = Number(
+      this.store.db
+        .prepare('SELECT COUNT(*) n FROM vault_failures WHERE scope=? AND at>?')
+        .get(scope, now - 15 * 60_000)!.n,
+    );
+    if (failures >= 5) throw new HttpError(429, 'PRIVATE_RATE_LIMITED', 'محاولات كثيرة. انتظر 15 دقيقة.');
+    if (this.checking.has(scope) || this.checking.size >= 2)
+      throw conflict('PRIVATE_CHECK_BUSY', 'انتظر اكتمال التحقق الحالي.');
+    this.checking.add(scope);
+    try {
+      return await work();
+    } finally {
+      this.checking.delete(scope);
+    }
+  }
+  failure(user: AuthenticatedUser): never {
+    this.store.db.prepare('DELETE FROM vault_failures WHERE at<?').run(this.clock() - 86400000);
+    this.store.db
+      .prepare('INSERT INTO vault_failures(scope,at) VALUES(?,?)')
+      .run(personalScope(user), this.clock());
+    throw new HttpError(403, 'PRIVATE_UNLOCK_FAILED', 'بيانات فتح المساحة غير صحيحة.');
+  }
+  private issue(user: AuthenticatedUser, key: Buffer) {
+    const scope = personalScope(user);
+    for (const [token, grant] of this.grants)
+      if (grant.scope === scope && grant.session === user.sessionTokenHash) this.lock(token);
+    const token = randomBytes(32).toString('base64url'),
+      now = this.clock();
+    this.grants.set(token, { scope, session: user.sessionTokenHash, key, touched: now, created: now });
+    this.store.db.prepare('DELETE FROM vault_failures WHERE scope=?').run(scope);
+    return { token, idleMs: PRIVATE_IDLE_MS };
+  }
+  async setup(user: AuthenticatedUser, password: string) {
+    if (this.owner(user)) throw conflict('PRIVATE_ALREADY_CONFIGURED', 'تم إعداد المساحة الخاصة بالفعل.');
+    const scope = personalScope(user),
+      key = randomBytes(32),
+      recoveryKey = randomBytes(32).toString('base64url');
+    try {
+      const passwordBox = await wrapPrivateKey(key, privatePassword(password), scope + ':password');
+      const recoveryBox = await wrapPrivateKey(key, recoveryKey, scope + ':recovery');
+      await this.store.write(() =>
+        this.store.db
+          .prepare('INSERT INTO vault_owners(scope,password_box,recovery_box) VALUES(?,?,?)')
+          .run(scope, passwordBox, recoveryBox),
+      );
+      return { ...this.issue(user, Buffer.from(key)), recoveryKey };
+    } finally {
+      key.fill(0);
+    }
+  }
+  async unlock(user: AuthenticatedUser, password: string) {
+    const row = this.owner(user);
+    if (!row) throw conflict('PRIVATE_NOT_CONFIGURED', 'أعدّ كلمة المرور الخاصة أولًا.');
+    let key: Buffer;
+    try {
+      key = await unwrapPrivateKey(String(row.password_box), password, personalScope(user) + ':password');
+    } catch {
+      return this.failure(user);
+    }
+    return this.issue(user, key);
+  }
+  async recover(user: AuthenticatedUser, recoveryKey: string, password: string) {
+    const row = this.owner(user),
+      scope = personalScope(user);
+    let key: Buffer;
+    try {
+      key = await unwrapPrivateKey(String(row?.recovery_box ?? ''), recoveryKey, scope + ':recovery');
+    } catch {
+      return this.failure(user);
+    }
+    try {
+      const nextRecovery = randomBytes(32).toString('base64url');
+      const passwordBox = await wrapPrivateKey(key, privatePassword(password), scope + ':password');
+      const recoveryBox = await wrapPrivateKey(key, nextRecovery, scope + ':recovery');
+      await this.store.write(() =>
+        this.store.db
+          .prepare('UPDATE vault_owners SET password_box=?,recovery_box=? WHERE scope=?')
+          .run(passwordBox, recoveryBox, scope),
+      );
+      for (const [token, grant] of this.grants) if (grant.scope === scope) this.lock(token);
+      return { ...this.issue(user, Buffer.from(key)), recoveryKey: nextRecovery };
+    } finally {
+      key.fill(0);
+    }
+  }
+  require(user: AuthenticatedUser, token: unknown) {
+    requirePersonalOwner(user);
+    const grant = typeof token === 'string' ? this.grants.get(token) : undefined;
+    if (
+      !grant ||
+      this.expired(grant) ||
+      grant.scope !== personalScope(user) ||
+      grant.session !== user.sessionTokenHash
+    ) {
+      if (typeof token === 'string' && grant && this.expired(grant)) this.lock(token);
+      throw new HttpError(423, 'PRIVATE_LOCKED', 'المساحة مقفلة. أدخل كلمة المرور الخاصة.');
+    }
+    grant.touched = this.clock();
+    return grant;
+  }
+  lock(token: string) {
+    this.grants.get(token)?.key.fill(0);
+    this.grants.delete(token);
+  }
+  close() {
+    clearInterval(this.sweeper);
+    for (const token of this.grants.keys()) this.lock(token);
+  }
+}

@@ -32,6 +32,7 @@ export type ServerConfig = {
   internetProbeTimeoutMs: number;
   internetProbeCacheMs: number;
   backupDirectory?: string;
+  personalVaultDirectory?: string;
   publicOrigin?: string;
   pushPublicKey?: string;
   pushPrivateKey?: string;
@@ -56,6 +57,7 @@ export function loadConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
       overrides.internetProbeTimeoutMs ?? intFromEnv('ABDO_INTERNET_PROBE_TIMEOUT_MS', 5_000),
     internetProbeCacheMs: overrides.internetProbeCacheMs ?? intFromEnv('ABDO_INTERNET_PROBE_CACHE_MS', 2_000),
     backupDirectory: overrides.backupDirectory ?? process.env.ABDO_BACKUP_DIRECTORY,
+    personalVaultDirectory: overrides.personalVaultDirectory ?? process.env.ABDO_PERSONAL_VAULT_DIRECTORY,
     publicOrigin: overrides.publicOrigin ?? process.env.ABDO_PUBLIC_ORIGIN,
     pushPublicKey: overrides.pushPublicKey ?? process.env.ABDO_PUSH_PUBLIC_KEY,
     pushPrivateKey: overrides.pushPrivateKey ?? process.env.ABDO_PUSH_PRIVATE_KEY,
