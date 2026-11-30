@@ -1,0 +1,197 @@
+/* Directed debt-collection accounts now share the compact vivid card language
+   used by customer and company accounts. No actions or permissions change. */
+@media (min-width: 901px) {
+  .workspace.active-section-collections .collections-page > .topbar > div:first-child {
+    display: none;
+  }
+  .workspace.active-section-collections .collections-page > .topbar {
+    min-height: 0;
+    margin: 2px 0 5px;
+    padding: 0;
+  }
+  .collection-grid {
+    grid-template-columns: repeat(auto-fill, minmax(175px, 1fr));
+    gap: 7px;
+  }
+  .admin-collection-grid {
+    grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+  }
+  .collection-card,
+  .admin-customer-collection-card {
+    min-width: 0;
+    min-height: 108px;
+    gap: 3px;
+    padding: 8px 9px;
+    border: 1px solid #19bfd0;
+    border-radius: 11px;
+    box-shadow: inset 0 1px 0 #ffffff45, 0 5px 14px #0000002e;
+  }
+  .collection-card {
+    justify-items: center;
+    text-align: center;
+  }
+  .collection-card > div { width: 100%; }
+  .collection-card > b { font-size: 17px; }
+  .admin-customer-collection-card > header b { font-size: 15px; }
+}
+
+.collection-card.collection-rejected,
+.admin-customer-collection-card.collection-rejected {
+  background: linear-gradient(145deg, #35405b, #19263c);
+  color: #fff;
+  border-color: #f0bf69;
+}
+.collection-card .collection-card-amounts,
+.admin-customer-collection-card .collection-card-amounts {
+  display: grid;
+  grid-template-columns: minmax(0,1fr) minmax(0,1fr);
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin-top: 0;
+}
+.collection-card-amounts > div { min-width: 0; display: grid; gap: 2px; }
+.collection-card-amounts small { font-size: 9px; color: inherit; opacity: .9; }
+.collection-card-amounts b { display: flex; gap: 4px; align-items: baseline; font-size: 15px; white-space: nowrap; }
+.collection-card-amounts bdi { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.collection-card-amounts b span { font-size: 9px; }
+
+.collection-card.collection-base,
+.admin-customer-collection-card.collection-base {
+  background: linear-gradient(145deg, #3548ff 0%, #211caf 52%, #15126f 100%);
+}
+.collection-card.collection-yellow,
+.admin-customer-collection-card.collection-yellow {
+  background: linear-gradient(145deg, #ffe477 0%, #f1c232 52%, #d4a514 100%);
+  color: #241c00;
+}
+.collection-yellow > small,
+.collection-yellow > span,
+.collection-yellow > header span,
+.collection-yellow .admin-card-history > small {
+  color: #493900;
+}
+.collection-card.collection-red,
+.admin-customer-collection-card.collection-red {
+  background: linear-gradient(145deg, #ff164e 0%, #d30036 52%, #870021 100%);
+}
+.collection-card.collection-green,
+.admin-customer-collection-card.collection-green {
+  background: linear-gradient(145deg, #00c77b 0%, #00965e 52%, #00603e 100%);
+}
+.collection-card.zero-collection-card,
+.admin-customer-collection-card.zero-collection-card {
+  border-color: #737373;
+  background: linear-gradient(145deg, #151515 0%, #050505 58%, #000 100%);
+}
+
+
+@media (max-width: 560px) {
+  .collection-card,
+  .admin-customer-collection-card {
+    border: 1px solid #19bfd0;
+    border-radius: 11px;
+    box-shadow: inset 0 1px 0 #ffffff45, 0 4px 12px #00000030;
+  }
+}
+.collection-desktop-batch-actions { display: none; }
+
+@media (min-width: 901px) {
+  .collections-page:not(:has(> .payroll-workspace)) {
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: start;
+  }
+  .collections-page > * { grid-column: 1 / -1; }
+  .collections-page > .collection-overview-header {
+    grid-column: 2;
+    grid-row: 1;
+    margin: 0 !important;
+    align-self: stretch;
+  }
+  .collections-page > .collection-metrics {
+    grid-column: 1;
+    grid-row: 1;
+    display: grid;
+    grid-template-columns: minmax(160px, 2.2fr) repeat(4, minmax(64px, 1fr));
+    gap: 5px;
+    padding: 5px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--paper);
+    min-height: 48px;
+  }
+  .collection-metrics article {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 7px;
+    height: 36px;
+    padding: 3px 9px;
+    border-radius: 999px;
+    box-shadow: none;
+    background: var(--panel-soft);
+    min-width: 0;
+  }
+  .collection-metrics article:not(:first-child) { flex-direction: column; gap: 0; padding: 2px 5px; }
+  .collection-metrics span { font-size: 8px; white-space: nowrap; }
+  .collection-metrics strong { font-size: 14px; white-space: nowrap; line-height: 1.4; }
+  .collection-metrics article:first-child { background: var(--green); color: #fff; }
+  .collection-metrics article:first-child span { color: #fff; }
+  .collection-toolbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px;
+    border: 1px solid #8b79c2;
+    border-radius: 10px;
+    background: color-mix(in srgb, var(--paper) 90%, #8061c8);
+    min-height: 48px;
+  }
+  .collection-desktop-batch-actions { display: contents; }
+  .collection-toolbar-actions .compact-action {
+    display: inline-flex;
+    justify-content: center;
+    align-items: center;
+    gap: 4px;
+    width: 116px;
+    height: 36px;
+    min-height: 36px;
+    padding: 3px 6px;
+    border: 1px solid #7960ba;
+    border-radius: 999px;
+    background: #5c438e;
+    color: #fff;
+    font-size: 10px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .collection-toolbar-actions .compact-action:disabled { opacity: .5; }
+  .collection-desktop-batch-actions select { max-width: 130px; height: 36px; border-radius: 999px; background: var(--paper); color: var(--ink); border: 1px solid var(--line); font-size: 9px; }
+  .admin-collections-page > .day-actions { display: none; }
+}
+@media (min-width: 901px) and (max-width: 1250px) {
+  .collections-page > .collection-metrics { grid-column: 1 / -1; }
+  .collections-page > .collection-overview-header { grid-column: 1 / -1; grid-row: 2; }
+  .collection-toolbar-actions { width: 100%; justify-content: flex-start; }
+}
+.outstanding-cash-row { display: flex; align-items: center; flex-wrap: wrap; gap: 10px; padding: 8px 0; }
+.outstanding-cash-row > span { flex: 1 1 180px; }
+.outstanding-cash-row > strong { white-space: nowrap; }
+
+.collections-page button.batch-close-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  color: #fff;
+  border-radius: 999px;
+}
+:root[data-theme] .collections-page button.batch-close-button.batch-empty {
+  background: #087443;
+  border: 1px solid #35bc7e;
+  opacity: 1;
+}
+:root[data-theme] .collections-page button.batch-close-button.batch-occupied {
+  background: #bb252d;
+  border: 1px solid #ff7178;
+}

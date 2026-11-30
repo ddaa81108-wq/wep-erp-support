@@ -1,0 +1,263 @@
+/* تنسيق سطح المكتب فقط. قواعد الهاتف السابقة تظل كما هي دون أي تغيير. */
+@media (min-width: 901px) {
+  .workspace {
+    display: flex;
+    flex-direction: column;
+  }
+  .workspace > * { width: 100%; }
+  .workspace > .debt-ticker { order: -2; }
+  .workspace > .dashboard-utility-bar { order: -1; }
+
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) > .admin-page {
+    display: contents;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) > .admin-page > .debt-ticker {
+    order: -2;
+  }
+
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) > .topbar,
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) > .admin-page > .topbar {
+    display: none;
+  }
+
+  .debt-ticker {
+    height: 46px;
+    min-height: 46px;
+    border-radius: 10px;
+  }
+  .debt-ticker.empty-ticker { font-size: 11px; font-weight: 700; }
+  .debt-ticker-track { gap: 9px; padding-inline: 10px; }
+  .debt-ticker-track button {
+    height: 32px;
+    gap: 8px;
+    padding: 3px 12px;
+    border-radius: 10px;
+    font-size: 10px;
+    line-height: 1.3;
+  }
+  .debt-ticker-track button strong,
+  .debt-ticker-track button span { font-weight: 800; }
+  .debt-ticker-track button em { font-size: 9px; font-weight: 700; }
+
+  .workspace.section-customers {
+    --desktop-card-bg: #176c59;
+    --desktop-card-border: #0e5b49;
+    --desktop-card-text: #effffb;
+    --desktop-card-muted: #ccebe3;
+  }
+  .workspace.section-companies {
+    --desktop-card-bg: #315f8d;
+    --desktop-card-border: #244b72;
+    --desktop-card-text: #f2f8ff;
+    --desktop-card-muted: #d0e2f3;
+  }
+  .workspace.section-libyan-deposits {
+    --desktop-card-bg: #0f766e;
+    --desktop-card-border: #0b5e58;
+    --desktop-card-text: #effffd;
+    --desktop-card-muted: #c9efeb;
+  }
+  .workspace.section-egyptian-deposits {
+    --desktop-card-bg: #6b3b80;
+    --desktop-card-border: #522d64;
+    --desktop-card-text: #fff6ff;
+    --desktop-card-muted: #ead5f2;
+  }
+  :root[data-theme='dark'] .workspace.section-customers {
+    --desktop-card-bg: #174f43;
+    --desktop-card-border: #2e806d;
+  }
+  :root[data-theme='dark'] .workspace.section-companies {
+    --desktop-card-bg: #294968;
+    --desktop-card-border: #47759f;
+  }
+  :root[data-theme='dark'] .workspace.section-libyan-deposits {
+    --desktop-card-bg: #155b57;
+    --desktop-card-border: #2a8981;
+  }
+  :root[data-theme='dark'] .workspace.section-egyptian-deposits {
+    --desktop-card-bg: #4b3158;
+    --desktop-card-border: #805497;
+  }
+
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .debts-toolbar {
+    gap: 6px;
+    margin: 9px 0 7px;
+    grid-template-columns: minmax(160px, .9fr) 88px minmax(290px, 1.45fr) minmax(185px, 1fr);
+    align-items: stretch;
+  }
+  .workspace:is(.section-customers, .section-companies) .debts-toolbar.admin-debts-toolbar {
+    grid-template-columns: minmax(160px, .9fr) 88px 88px minmax(290px, 1.45fr) minmax(185px, 1fr);
+  }
+  .workspace.section-egyptian-deposits .debts-toolbar {
+    grid-template-columns: minmax(150px, .82fr) 86px minmax(250px, 1.28fr) minmax(175px, .94fr) minmax(225px, 1.12fr);
+  }
+
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) :is(
+    .debt-total-card,
+    .add-customer-card,
+    .routing-card,
+    .active-cards-card,
+    .dashboard-search,
+    .exchange-rate-card
+  ) {
+    min-height: 48px;
+    max-height: 48px;
+    color: var(--desktop-card-text);
+    background: var(--desktop-card-bg);
+    border-color: var(--desktop-card-border);
+    border-radius: 9px;
+    box-shadow: 0 2px 8px var(--shadow);
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .debt-total-card {
+    padding: 4px 8px;
+    grid-template-columns: 28px 1fr;
+    column-gap: 7px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .debt-total-card .summary-icon {
+    width: 28px;
+    height: 28px;
+    color: var(--desktop-card-text);
+    background: #ffffff1c;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .debt-total-card > span,
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .debt-total-card small,
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .active-cards-count span,
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .dashboard-search > span {
+    color: var(--desktop-card-muted);
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .debt-total-card > strong {
+    color: var(--desktop-card-text);
+    font-size: 15px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) :is(.add-customer-card, .routing-card) {
+    padding: 5px;
+    gap: 1px;
+    font-size: 9px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) :is(.add-customer-card, .routing-card):hover {
+    background: color-mix(in srgb, var(--desktop-card-bg) 88%, white 12%);
+  }
+  .workspace:is(.section-customers, .section-companies) .routing-card.active {
+    background: color-mix(in srgb, var(--desktop-card-bg) 82%, white 18%);
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) :is(.add-customer-card, .routing-card) svg {
+    width: 16px;
+    height: 16px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .active-cards-card {
+    padding: 4px 6px;
+    gap: 6px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .active-cards-count strong {
+    color: var(--desktop-card-text);
+    font-size: 17px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .compact-filters button {
+    min-height: 24px;
+    padding: 3px;
+    color: var(--desktop-card-muted);
+    background: #ffffff12;
+    border-color: #ffffff24;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .compact-filters button.active {
+    color: #fff;
+    background: #ffffff2b;
+    border-color: #ffffff55;
+  }
+  .workspace.section-customers .admin-debts-toolbar .active-cards-card {
+    min-height: 64px;
+    max-height: none;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .dashboard-search {
+    padding: 4px 6px;
+    gap: 1px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .dashboard-search .search {
+    color: var(--desktop-card-text);
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .dashboard-search input {
+    height: 25px;
+    padding-block: 2px;
+    color: var(--desktop-card-text);
+    background: #ffffff12;
+    border-color: #ffffff2e;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .dashboard-search input::placeholder {
+    color: var(--desktop-card-muted);
+    opacity: 1;
+  }
+  .workspace.section-egyptian-deposits .exchange-rate-card {
+    padding: 5px 7px;
+    color: var(--desktop-card-text);
+  }
+
+  /* بطاقات الحسابات على سطح المكتب: ألوان حالة صريحة ومساحة أكبر لعدد الكروت. */
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card-grid {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 7px;
+    padding: 7px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card-grid .customer-card {
+    contain-intrinsic-size: 106px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card {
+    min-height: 106px;
+    border-color: #19bfd0;
+    border-radius: 11px;
+    box-shadow: inset 0 1px 0 #ffffff45, 0 5px 14px #0000002e;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card.new-debt {
+    --card-bg: linear-gradient(145deg, #3548ff 0%, #211caf 52%, #15126f 100%);
+    --card-accent: #e4e7ff;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card.warning-debt {
+    --card-bg: linear-gradient(145deg, #ff9a00 0%, #e36d00 52%, #9f3f00 100%);
+    --card-accent: #fff0ce;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card.overdue-debt {
+    --card-bg: linear-gradient(145deg, #ff164e 0%, #d30036 52%, #870021 100%);
+    --card-accent: #ffe2e9;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card.credit-balance {
+    --card-bg: linear-gradient(145deg, #00c77b 0%, #00965e 52%, #00603e 100%);
+    --card-accent: #ddfff1;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card.zero-balance {
+    --card-bg: linear-gradient(145deg, #151515 0%, #050505 58%, #000 100%);
+    --card-accent: #e5e5e5;
+    border-color: #737373;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card-main {
+    min-height: 106px;
+    gap: 2px;
+    padding: 8px 9px 7px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-name-line {
+    max-width: 100%;
+    font-size: 12px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card-main > b {
+    font-size: 17px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-last-movement {
+    margin-top: 3px;
+    padding-top: 4px;
+    font-size: 7px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card.has-assignee,
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card.has-assignee .customer-card-main {
+    min-height: 122px;
+  }
+  .workspace:is(.section-customers, .section-companies, .section-libyan-deposits, .section-egyptian-deposits) .customer-card.has-assignee .customer-card-main {
+    padding-top: 27px;
+  }
+  .workspace:is(.section-customers, .section-companies) .customer-assignee-badge {
+    top: 5px;
+    right: 6px;
+    max-width: calc(100% - 42px);
+    padding: 2px 7px;
+    font-size: 7px;
+  }
+}
+

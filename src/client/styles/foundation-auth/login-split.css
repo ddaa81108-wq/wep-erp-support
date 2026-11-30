@@ -1,0 +1,164 @@
+/* شاشة الدخول المطابقة للمرجع المرفق: الصورة للنصف البصري فقط والنموذج مبرمج بالكامل. */
+.auth-page.auth-split-reference {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: 55.5% 44.5%;
+  overflow: hidden;
+  color: #101443;
+  background: #fdfdff;
+}
+.auth-split-reference .auth-showcase {
+  min-width: 0;
+  min-height: 100vh;
+  background-image: url('/assets/login-reference-split.png');
+  background-repeat: no-repeat;
+  background-position: left center;
+  background-size: 180.2% 100%;
+}
+.auth-split-reference .auth-panel {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 100vh;
+  padding: 28px clamp(34px, 6vw, 106px);
+  background:
+    radial-gradient(circle at 100% 0, #eeedff 0 5%, transparent 18%),
+    radial-gradient(circle at 10% 100%, #f0eeff 0 3%, transparent 23%), #fdfdff;
+}
+.auth-split-reference .auth-card {
+  width: min(495px, 100%);
+}
+.auth-reference-brand {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-bottom: 48px;
+  color: #141847;
+  text-align: center;
+}
+.auth-reference-brand strong {
+  font-size: clamp(32px, 4vw, 51px);
+  font-weight: 800;
+  letter-spacing: -0.045em;
+}
+.auth-reference-brand strong b {
+  color: #5856e9;
+}
+.auth-reference-brand span {
+  color: #898ca9;
+  font-size: 13px;
+  font-weight: 600;
+}
+.auth-split-reference .auth-card h2 {
+  position: relative;
+  margin: 0 0 42px;
+  color: #111542;
+  font-size: clamp(27px, 3vw, 39px);
+  text-align: center;
+}
+.auth-split-reference .auth-card h2::after {
+  content: '';
+  position: absolute;
+  right: 50%;
+  bottom: -18px;
+  width: 45px;
+  height: 3px;
+  background: linear-gradient(90deg, #3d34d1, #8b7cff);
+  border-radius: 99px;
+  transform: translateX(50%);
+}
+.auth-split-reference .auth-card > p {
+  margin: -28px 0 25px;
+  text-align: center;
+}
+.auth-split-reference .stack {
+  gap: 14px;
+}
+.auth-split-reference label {
+  gap: 7px;
+  color: #464965;
+  font-size: 12px;
+  font-weight: 700;
+}
+.auth-split-reference input {
+  height: 55px;
+  padding: 11px 16px;
+  color: #171a45;
+  background: #fff;
+  border: 1px solid #d8daeb;
+  border-radius: 11px;
+  box-shadow: 0 3px 12px #26236308;
+}
+.auth-split-reference input:focus {
+  border-color: #6964e7;
+  box-shadow: 0 0 0 4px #5e58e719;
+}
+.auth-split-reference .primary {
+  min-height: 56px;
+  color: #fff;
+  background: linear-gradient(90deg, #5d47e7, #2f2cba);
+  border-radius: 11px;
+  box-shadow: 0 12px 24px #4b3bd231;
+  font-size: 14px;
+}
+.auth-split-reference .primary:hover:not(:disabled) {
+  background: linear-gradient(90deg, #6b56ef, #3a36ca);
+}
+.auth-split-reference .auth-divider {
+  margin-top: 10px;
+  border-color: #d9daea;
+}
+.auth-split-reference .auth-divider span {
+  color: #6f728e;
+  background: #fdfdff;
+  font-size: 12px;
+}
+.auth-split-reference .google-button {
+  min-height: 56px;
+  color: #151733;
+  background: #fff;
+  border-color: #e1e2eb;
+  border-radius: 11px;
+  box-shadow: 0 10px 25px #29245e12;
+  font-size: 13px;
+}
+.auth-split-reference .google-button:hover:not(:disabled) {
+  border-color: #7772e9;
+  box-shadow: 0 10px 26px #4a42c21b;
+}
+.auth-split-reference .create-account-button {
+  min-height: 34px;
+  color: #5553d9;
+  background: transparent;
+  border: 0;
+  font-size: 10px;
+}
+.auth-split-reference .local-note {
+  display: none;
+}
+.auth-split-reference .approval-steps {
+  background: #f7f7ff;
+  border-color: #dedff0;
+}
+.auth-split-reference .approval-steps > span {
+  background: #5550dc;
+}
+.auth-split-reference .secondary {
+  color: #3e3d8e;
+  background: #eeeeff;
+}
+.auth-split-reference .alert {
+  font-size: 10px;
+}
+.auth-theme-position .theme-toggle {
+  top: auto;
+  right: 16px;
+  bottom: 16px;
+  left: auto;
+}
+
+.stack {
+  display: grid;
+  gap: 17px;
+}

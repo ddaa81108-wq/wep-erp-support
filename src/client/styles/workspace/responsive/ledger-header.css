@@ -1,0 +1,79 @@
+/* Explicit three-zone ledger header: close | edit | owner, independent of
+   RTL flex ordering so the controls never collapse beside the owner card. */
+.permanent-ledger > header {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 150px minmax(0, 1fr);
+  align-items: center;
+  direction: ltr;
+}
+.permanent-ledger > header > div {
+  order: initial;
+}
+.permanent-ledger .ledger-customer-title {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  width: 150px;
+  min-width: 150px;
+  max-width: 150px;
+  height: 52px;
+  direction: rtl;
+  text-align: center;
+}
+.permanent-ledger > header .ledger-edit-details {
+  grid-column: 2;
+  grid-row: 1;
+  position: static;
+  transform: none;
+  width: 150px;
+  min-width: 150px;
+  height: 52px;
+  margin: 0;
+  direction: rtl;
+}
+.permanent-ledger:is(.section-customers, .section-companies) .ledger-customer-title {
+  border-radius: 26px;
+  padding: 5px 12px;
+  gap: 2px;
+  overflow: hidden;
+}
+.permanent-ledger:is(.section-customers, .section-companies) .ledger-customer-title h2 {
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.permanent-ledger > header .icon-button {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
+  order: initial;
+  width: 52px;
+  min-width: 52px;
+  height: 52px;
+  margin: 0;
+}
+@media (max-width: 760px) {
+  .permanent-ledger > header {
+    grid-template-columns: minmax(0, 1fr) minmax(120px, 32vw) minmax(0, 1fr);
+    gap: 6px;
+    flex-wrap: nowrap;
+  }
+  .permanent-ledger .ledger-customer-title,
+  .permanent-ledger > header .ledger-edit-details {
+    width: min(150px, 32vw);
+    min-width: 120px;
+    max-width: 150px;
+    height: 52px;
+  }
+  .permanent-ledger > header .icon-button {
+    width: 52px;
+    min-width: 52px;
+    height: 52px;
+  }
+}
+

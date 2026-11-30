@@ -1,0 +1,224 @@
+label {
+  display: grid;
+  gap: 7px;
+  color: var(--label);
+  font-size: 13px;
+  font-weight: 700;
+}
+input,
+select,
+textarea {
+  width: 100%;
+  border: 1px solid var(--line);
+  background: var(--field-bg);
+  color: var(--ink);
+  border-radius: 11px;
+  padding: 12px 13px;
+  outline: none;
+  transition:
+    border 0.2s,
+    box-shadow 0.2s,
+    background-color 0.2s;
+}
+textarea {
+  resize: vertical;
+}
+input:focus,
+select:focus,
+textarea:focus {
+  border-color: #3c8a78;
+  box-shadow: 0 0 0 4px #2c806d18;
+}
+.primary,
+.secondary {
+  border: 0;
+  border-radius: 11px;
+  min-height: 44px;
+  padding: 10px 18px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.primary {
+  background: var(--green);
+  color: white;
+  box-shadow: 0 7px 18px #175f5028;
+}
+.primary:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+.secondary {
+  background: var(--surface-muted);
+  color: var(--ink);
+}
+.wide {
+  width: 100%;
+}
+.local-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  background: var(--note-bg);
+  border: 1px solid var(--note-line);
+  color: var(--note-text);
+  padding: 12px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.7;
+}
+.local-note svg {
+  flex: none;
+  margin-top: 2px;
+}
+.auth-divider {
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-top: 1px solid var(--line);
+  margin-top: 7px;
+}
+.auth-divider span {
+  padding: 0 10px;
+  color: var(--muted);
+  background: var(--panel);
+  font-size: 10px;
+  transform: translateY(-50%);
+}
+.google-button {
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+  padding: 10px 16px;
+  color: var(--text);
+  background: var(--panel);
+  border: 1px solid var(--line-strong);
+  border-radius: 10px;
+  font: inherit;
+  font-size: 12px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.google-button b {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  color: #4285f4;
+  background: #fff;
+  border: 1px solid #d9dce1;
+  border-radius: 50%;
+  font:
+    800 14px Arial,
+    sans-serif;
+}
+.google-button:hover:not(:disabled) {
+  border-color: #4285f4;
+  box-shadow: 0 4px 14px #4285f420;
+}
+.google-button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+.create-account-button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.external-register {
+  gap: 10px;
+}
+.approval-steps {
+  display: grid;
+  grid-template-columns: 28px 1fr;
+  align-items: start;
+  gap: 10px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel-soft);
+}
+.approval-steps > span {
+  width: 25px;
+  height: 25px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 800;
+}
+.approval-steps p {
+  margin: 0;
+}
+.approval-steps strong,
+.approval-steps small {
+  display: block;
+}
+.approval-steps strong {
+  font-size: 11px;
+}
+.approval-steps small {
+  margin-top: 2px;
+  color: var(--muted);
+  font-size: 9px;
+  line-height: 1.6;
+}
+.alert {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 11px 13px;
+  border-radius: 10px;
+  font-size: 13px;
+  line-height: 1.7;
+}
+.alert.error {
+  color: var(--danger);
+  background: var(--danger-bg);
+  border: 1px solid var(--danger-line);
+}
+.alert.success {
+  color: var(--success);
+  background: var(--success-bg);
+  border: 1px solid var(--success-line);
+}
+.alert.warning {
+  color: #8a5d00;
+  background: #fff8d8;
+  border: 1px solid #eadb8a;
+}
+:root[data-theme='dark'] .alert.warning {
+  color: #ffe698;
+  background: #342d14;
+  border-color: #63551f;
+}
+.connection-notice {
+  position: fixed;
+  inset: auto 12px 12px;
+  z-index: 1000;
+  max-width: 620px;
+  margin-inline: auto;
+  padding: 10px 16px;
+  border: 1px solid #b47a19;
+  border-radius: 10px;
+  background: #fff4d6;
+  color: #49310a;
+  font-size: 12px;
+  line-height: 1.8;
+  box-shadow: 0 3px 12px #0002;
+  pointer-events: none;
+}
+.alert button {
+  border: 0;
+  background: transparent;
+  color: inherit;
+  display: grid;
+  place-items: center;
+}

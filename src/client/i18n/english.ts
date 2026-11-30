@@ -178,6 +178,8 @@ export const english: Readonly<Record<string, string>> = {
   'إعادة التحقق من الاستلام السابق': 'Verify previous collection',
   'الباقي المرحّل من اليوم السابق': 'Balance carried forward from the previous day',
   'الباقي المرحّل': 'Carried balance',
+  'تم تحديث العرض بعد الحفظ.': 'The view has refreshed after saving.',
+  'تم تأكيد العملية. تعذر تحديث العرض؛ نعيد المحاولة تلقائيًا. لا تُعد إدخالها.': 'The operation is confirmed. The view could not refresh; retrying automatically. Do not enter it again.',
   'الرصيد السابق للمعاملات المعروضة': 'Balance before the displayed transactions',
   'الرصيد التراكمي بعد المعاملة': 'Running balance after this transaction',
   'توجد بيانات غير محفوظة. هل تريد المغادرة دون اعتمادها؟ اضغط إلغاء للرجوع للمراجعة.':

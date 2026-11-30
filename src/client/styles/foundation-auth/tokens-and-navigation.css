@@ -1,0 +1,231 @@
+@import '@fontsource/cairo/400.css';
+@import '@fontsource/cairo/500.css';
+@import '@fontsource/cairo/600.css';
+@import '@fontsource/cairo/700.css';
+@import '@fontsource/cairo/800.css';
+
+:root {
+  font-family: Cairo, system-ui, sans-serif;
+  color: var(--ink);
+  background: var(--app-bg);
+  font-synthesis: none;
+  color-scheme: light;
+  --ink: #172723;
+  --muted: #6d7c77;
+  --green: #175f50;
+  --green-dark: #0f453a;
+  --pale: #e6f2ed;
+  --gold: #c79232;
+  --line: #d5dee9;
+  --line-soft: #e8edf3;
+  --paper: #fff;
+  --surface: var(--paper);
+  --app-bg: #e5edf6;
+  --panel-soft: #f6f8fb;
+  --surface-soft: var(--panel-soft);
+  --surface-muted: #e7edf4;
+  --field-bg: #fff;
+  --label: #344640;
+  --hover: #f7faff;
+  --sidebar-bg: #102a26;
+  --sidebar-muted: #a9c0b8;
+  --note-bg: #edf5f1;
+  --note-line: #d4e6de;
+  --note-text: #4c675f;
+  --danger: #8d2c2c;
+  --danger-bg: #fff0f0;
+  --danger-line: #f3cccc;
+  --success: #17624d;
+  --success-bg: #edf9f4;
+  --success-line: #c6e9dc;
+  --debt: #a54339;
+  --credit: #23705d;
+  --overlay: #0d211e8f;
+  --shadow: #17272312;
+  direction: rtl;
+}
+
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --ink: #edf2fa;
+  --muted: #acbbce;
+  --green: #247763;
+  --green-dark: #1b6052;
+  --pale: #193b37;
+  --gold: #d8bc7e;
+  --line: #36465b;
+  --line-soft: #27364a;
+  --paper: #172333;
+  --app-bg: #0d1522;
+  --panel-soft: #1c2a3d;
+  --surface-muted: #25354a;
+  --field-bg: #111d2c;
+  --label: #dce5f2;
+  --hover: #24364c;
+  --sidebar-bg: #101b2a;
+  --sidebar-muted: #b1c0d3;
+  --note-bg: #182f39;
+  --note-line: #345263;
+  --note-text: #c1dce4;
+  --danger: #ffb1b7;
+  --danger-bg: #3a2430;
+  --danger-line: #79505e;
+  --success: #92dfc2;
+  --success-bg: #19392f;
+  --success-line: #386d59;
+  --debt: #ffb1b7;
+  --credit: #92dfc2;
+  --overlay: #050b16cc;
+  --shadow: #00000040;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+  color: var(--ink);
+  background: var(--app-bg);
+  font-weight: 500;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
+}
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+/* Keep figures equally spaced and readable across every financial section. */
+[dir='ltr'],
+input[type='number'],
+input[inputmode='numeric'],
+input[inputmode='decimal'] {
+  font-variant-numeric: tabular-nums lining-nums;
+  font-feature-settings:
+    'tnum' 1,
+    'lnum' 1;
+}
+
+input,
+select,
+textarea,
+button {
+  font-weight: 600;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+input[type='number'] {
+  appearance: textfield;
+  -moz-appearance: textfield;
+}
+input[type='number']::-webkit-inner-spin-button,
+input[type='number']::-webkit-outer-spin-button {
+  margin: 0;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.theme-toggle {
+  position: fixed;
+  z-index: 90;
+  top: 17px;
+  left: 17px;
+  min-height: 40px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  box-shadow: 0 8px 24px var(--shadow);
+  font-size: 11px;
+  font-weight: 700;
+}
+.theme-toggle:hover {
+  background: var(--hover);
+}
+.theme-toggle svg {
+  color: var(--gold);
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.brand strong,
+.brand small {
+  display: block;
+}
+.brand strong {
+  font-size: 18px;
+}
+.brand small {
+  color: #9db7ae;
+  font-size: 11px;
+  margin-top: -2px;
+}
+.brand-mark {
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  background: #d6a84b;
+  color: #102a26;
+  border-radius: 14px;
+  font-size: 25px;
+  font-weight: 800;
+  box-shadow: 0 7px 20px #0002;
+}
+.muted {
+  color: var(--muted);
+}
+.eyebrow {
+  color: #e2bd73;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.loading-page {
+  min-height: 100vh;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 18px;
+  background: var(--sidebar-bg);
+  color: #d7e6e0;
+}
+.spinner {
+  width: 27px;
+  height: 27px;
+  border: 3px solid #cddbd6;
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+.loading-page .spinner {
+  border-color: #ffffff35;
+  border-top-color: #e2bd73;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+

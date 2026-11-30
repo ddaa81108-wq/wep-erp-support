@@ -1,0 +1,103 @@
+/* معاينة 4: زجاج أزرق حديث. البرمجة الداخلية لحقول الدخول ثابتة. */
+.auth-concept-4 {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: 1fr;
+  place-items: center;
+  overflow: hidden;
+  padding: 55px 24px 30px;
+  background:
+    radial-gradient(circle at 18% 18%, #ffffffb8 0 6%, transparent 26%),
+    linear-gradient(135deg, #dcecf7 0%, #9fc5df 48%, #cfe4f0 100%);
+}
+.auth-concept-4::before,
+.auth-concept-4::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  border: 1px solid #ffffff75;
+  background: #ffffff18;
+  transform: rotate(18deg);
+}
+.auth-concept-4::before {
+  width: 58vw;
+  height: 58vw;
+  top: -37vw;
+  right: -12vw;
+}
+.auth-concept-4::after {
+  width: 34vw;
+  height: 34vw;
+  bottom: -22vw;
+  left: -6vw;
+}
+.auth-concept-4 .auth-aside {
+  position: absolute;
+  inset: 0;
+  padding: 36px 5vw;
+  color: #183a56;
+  background: transparent;
+  pointer-events: none;
+}
+.auth-concept-4 .auth-aside .brand {
+  align-self: start;
+}
+.auth-concept-4 .auth-aside .brand-mark {
+  color: #fff;
+  background: linear-gradient(145deg, #16bde2, #1972c8);
+}
+.auth-concept-4 .auth-aside .brand small,
+.auth-concept-4 .auth-promise p,
+.auth-concept-4 .trust-row,
+.auth-concept-4 .auth-feature-row {
+  color: #47677d;
+}
+.auth-concept-4 .auth-promise {
+  display: none;
+}
+.auth-concept-4 .auth-feature-row {
+  position: absolute;
+  bottom: 36px;
+  right: 5vw;
+  margin: 0;
+}
+.auth-concept-4 .trust-row {
+  position: absolute;
+  bottom: 34px;
+  left: 5vw;
+}
+.auth-concept-4 .auth-panel {
+  width: min(630px, 94vw);
+  padding: 30px clamp(24px, 5vw, 62px);
+  background: #edf7fbbd;
+  border: 1px solid #ffffffd9;
+  border-radius: 28px;
+  box-shadow:
+    0 30px 80px #22496535,
+    inset 0 1px 0 #fff;
+  backdrop-filter: blur(24px);
+}
+.auth-concept-4 .auth-card {
+  width: min(430px, 100%);
+}
+.auth-concept-4 .auth-card h2 {
+  color: #163b5b;
+  text-align: center;
+}
+.auth-concept-4 .auth-card > p {
+  text-align: center;
+}
+.auth-concept-4 .auth-card-brand .mobile-logo {
+  display: grid;
+  color: #fff;
+  background: linear-gradient(145deg, #14c0e0, #1978d0);
+}
+.auth-concept-4 input {
+  background: #ffffffbd;
+  border-color: #b8ccda;
+}
+.auth-concept-4 .primary {
+  background: linear-gradient(90deg, #087bd3, #12b8dc);
+  box-shadow: 0 10px 25px #0b8acb35;
+}
+

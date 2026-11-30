@@ -13,7 +13,7 @@ type Props = {
   merchant: PurchaseMerchantKey;
   markDirty: () => void;
   cancel: () => void;
-  saved: () => Promise<void>;
+  saved: () => Promise<boolean>;
   setBusy: (value: boolean) => void;
   setMessage: import('../../components/useSuccessFeedback.ts').OperationMessageSetter;
 };
@@ -40,11 +40,14 @@ export function PurchaseInlineEditor({
     setMessage,
   });
 
-  const runningBalance = !entry && purchaseDraftIsBlank(draft) ? null : purchasePreviewBalance(balanceBeforeUnits, remaining);
+  const runningBalance =
+    !entry && purchaseDraftIsBlank(draft) ? null : purchasePreviewBalance(balanceBeforeUnits, remaining);
   return (
     <div className="purchase-grid purchase-inline-editor">
-      <span className="purchase-sequence" data-label={uiText("التسلسل")}>{entry ? entry.sequence : uiText("جديد")}</span>
-      <span className="inline-types" data-label={uiText("النوع")}>
+      <span className="purchase-sequence" data-label={uiText('التسلسل')}>
+        {entry ? entry.sequence : uiText('جديد')}
+      </span>
+      <span className="inline-types" data-label={uiText('النوع')}>
         {PURCHASE_TYPES.map(([code, label]) => (
           <button
             type="button"
@@ -58,15 +61,15 @@ export function PurchaseInlineEditor({
           </button>
         ))}
         <input
-          aria-label={uiText("نوع آخر")}
+          aria-label={uiText('نوع آخر')}
           value={draft.itemCode === 'custom' ? draft.itemLabel : ''}
-          placeholder={uiText("آخر")}
+          placeholder={uiText('آخر')}
           onChange={(event) => choose('custom', event.target.value)}
         />
       </span>
-      <span data-label={uiText("القيمة ج.م")}>
+      <span data-label={uiText('القيمة ج.م')}>
         <input
-          aria-label={uiText("القيمة ج.م")}
+          aria-label={uiText('القيمة ج.م')}
           data-new-value={!entry || undefined}
           inputMode="numeric"
           value={draft.value}
@@ -74,7 +77,7 @@ export function PurchaseInlineEditor({
           onKeyDown={keys}
         />
       </span>
-      <span className="operation-buttons" data-label={uiText("العملية")}>
+      <span className="operation-buttons" data-label={uiText('العملية')}>
         <button
           type="button"
           className={draft.mode === 'multiply' ? 'active' : ''}
@@ -94,33 +97,38 @@ export function PurchaseInlineEditor({
           ÷
         </button>
       </span>
-      <span data-label={uiText("السعر")}>
+      <span data-label={uiText('السعر')}>
         <input
-          aria-label={uiText("سعر الصرف")}
+          aria-label={uiText('سعر الصرف')}
           inputMode="decimal"
           value={draft.rate}
           onChange={(event) => set('rate', event.target.value)}
           onKeyDown={keys}
         />
       </span>
-      <span className="calculated" dir="ltr" data-label={uiText("الناتج")}>
+      <span className="calculated" dir="ltr" data-label={uiText('الناتج')}>
         {purchaseNumber.format(result)}
       </span>
-      <span data-label={uiText("المسدد")}>
+      <span data-label={uiText('المسدد')}>
         <input
-          aria-label={uiText("المسدد")}
+          aria-label={uiText('المسدد')}
           inputMode="numeric"
           value={draft.paid}
           onChange={(event) => set('paid', event.target.value)}
           onKeyDown={keys}
         />
       </span>
-      <span className="calculated purchase-running-balance" dir="ltr" data-label={uiText("الباقي")} title={uiText('الرصيد التراكمي بعد المعاملة')}>
+      <span
+        className="calculated purchase-running-balance"
+        dir="ltr"
+        data-label={uiText('الباقي')}
+        title={uiText('الرصيد التراكمي بعد المعاملة')}
+      >
         {runningBalance === null ? '—' : purchaseNumber.format(runningBalance)}
       </span>
-      <span data-label={uiText("مستهلك فودافون")}>
+      <span data-label={uiText('مستهلك فودافون')}>
         <input
-          aria-label={uiText("مستهلك فودافون")}
+          aria-label={uiText('مستهلك فودافون')}
           inputMode="numeric"
           value={draft.consumed}
           onChange={(event) => set('consumed', event.target.value)}
@@ -128,11 +136,16 @@ export function PurchaseInlineEditor({
         />
       </span>
       <span className="purchase-actions">
-        <button aria-label={uiText("اعتماد الصف")} disabled={busy} onClick={() => void commit()}>
+        <button aria-label={uiText('اعتماد الصف')} disabled={busy} onClick={() => void commit()}>
           <Check size={14} />
         </button>
         {entry && (
-          <button aria-label={uiText("إلغاء التعديل")} onClick={() => { if (confirmLeave()) cancel(); }}>
+          <button
+            aria-label={uiText('إلغاء التعديل')}
+            onClick={() => {
+              if (confirmLeave()) cancel();
+            }}
+          >
             <X size={14} />
           </button>
         )}

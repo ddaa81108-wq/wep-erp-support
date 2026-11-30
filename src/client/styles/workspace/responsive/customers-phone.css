@@ -1,0 +1,186 @@
+/* Customer-debt phone layout: keep the compact controls readable without
+   changing the desktop register or any financial behaviour. */
+@media (max-width: 560px) {
+  .workspace.section-customers .debts-toolbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "add total"
+      "filters filters"
+      "search search";
+    gap: 7px;
+    direction: ltr;
+    align-items: stretch;
+  }
+
+  .workspace.section-customers .debts-toolbar.admin-debts-toolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "add route total"
+      "filters filters filters"
+      "search search search";
+  }
+
+  .workspace.section-customers .debt-total-card,
+  .workspace.section-customers .add-customer-card,
+  .workspace.section-customers .routing-card,
+  .workspace.section-customers .active-cards-card,
+  .workspace.section-customers .dashboard-search {
+    min-width: 0;
+    min-height: 68px;
+    max-height: none;
+    direction: rtl;
+  }
+
+  .workspace.section-customers .debt-total-card {
+    grid-area: total;
+    padding: 8px 9px;
+    grid-template-columns: 31px minmax(0, 1fr);
+    column-gap: 7px;
+  }
+
+  .workspace.section-customers .debt-total-card .summary-icon {
+    width: 31px;
+    height: 31px;
+  }
+
+  .workspace.section-customers .debt-total-card > span {
+    font-size: 9px;
+    white-space: nowrap;
+  }
+
+  .workspace.section-customers .debt-total-card > strong {
+    min-width: 0;
+    overflow: hidden;
+    font-size: 13px;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .workspace.section-customers .add-customer-card {
+    grid-area: add;
+    padding: 7px 4px;
+    gap: 2px;
+    font-size: 10px;
+  }
+
+  .workspace.section-customers .routing-card {
+    grid-area: route;
+    min-height: 68px;
+    padding: 7px 4px;
+    gap: 2px;
+    font-size: 10px;
+  }
+
+  .workspace.section-customers .add-customer-card svg,
+  .workspace.section-customers .routing-card svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .workspace.section-customers .active-cards-card {
+    grid-area: filters;
+    min-height: 77px;
+    padding: 8px 9px;
+    gap: 7px;
+  }
+
+  .workspace.section-customers .active-cards-count {
+    min-width: 0;
+  }
+
+  .workspace.section-customers .active-cards-count span {
+    font-size: 9px;
+  }
+
+  .workspace.section-customers .active-cards-count strong {
+    font-size: 18px;
+  }
+
+  .workspace.section-customers .compact-filters {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 4px;
+  }
+
+  .workspace.section-customers .compact-filters button {
+    min-height: 34px;
+    padding: 5px 2px;
+    font-size: 8px;
+    white-space: nowrap;
+  }
+
+  .workspace.section-customers .dashboard-search {
+    grid-area: search;
+    min-height: 58px;
+    padding: 7px 9px;
+    background: color-mix(in srgb, var(--paper) 72%, transparent);
+    border: 1px solid color-mix(in srgb, var(--green) 24%, var(--line));
+    box-shadow: 0 5px 16px color-mix(in srgb, var(--shadow) 72%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(125%);
+    backdrop-filter: blur(14px) saturate(125%);
+  }
+
+  .workspace.section-customers .dashboard-search > span {
+    font-size: 9px;
+  }
+
+  .workspace.section-customers .dashboard-search .search {
+    width: 100%;
+    max-width: none;
+  }
+
+  .workspace.section-customers .dashboard-search input {
+    width: 100%;
+    height: 42px;
+    padding-inline: 39px 10px;
+    background: color-mix(in srgb, var(--panel-soft) 78%, transparent);
+    border: 1px solid color-mix(in srgb, var(--green) 18%, var(--line));
+    border-radius: 12px;
+    font-size: 11px;
+  }
+
+  .workspace.section-customers .customer-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+    padding: 8px;
+  }
+
+  .workspace.section-customers .customer-card,
+  .workspace.section-customers .customer-card-main {
+    min-height: 116px;
+  }
+
+  .workspace.section-customers .customer-card-main {
+    padding: 9px 7px 7px;
+    gap: 2px;
+  }
+
+  .workspace.section-customers .customer-card-main > b {
+    font-size: 15px;
+  }
+
+  .workspace.section-customers .customer-name-line {
+    max-width: 100%;
+    font-size: 12px;
+  }
+
+  .workspace.section-customers .customer-last-movement {
+    margin-top: 3px;
+    padding-top: 4px;
+    font-size: 8px;
+  }
+
+  .workspace.section-customers .customer-card.has-assignee,
+  .workspace.section-customers .customer-card.has-assignee .customer-card-main {
+    min-height: 132px;
+  }
+
+  .workspace.section-customers .customer-assignee-badge {
+    top: 5px;
+    right: 6px;
+    max-width: calc(100% - 42px);
+    padding: 2px 6px;
+    font-size: 7px;
+  }
+}
+

@@ -1,0 +1,118 @@
+.modal-backdrop,
+.ledger-shade {
+  position: fixed;
+  z-index: 50;
+  inset: 0;
+  background: var(--overlay);
+  backdrop-filter: blur(2px);
+  display: grid;
+  place-items: center;
+  padding: 18px;
+}
+.ledger-shade {
+  z-index: 100;
+}
+.modal-backdrop {
+  z-index: 120;
+}
+.modal {
+  width: min(540px, 100%);
+  max-height: calc(100vh - 36px);
+  overflow: auto;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 17px;
+  box-shadow: 0 25px 80px var(--shadow);
+}
+.modal > header {
+  display: flex;
+  align-items: center;
+  padding: 17px 20px;
+  border-bottom: 1px solid var(--line);
+}
+.modal h3 {
+  margin: 0;
+  font-size: 18px;
+}
+.modal > header .icon-button {
+  margin-right: auto;
+}
+.modal > form {
+  padding: 20px;
+}
+.two-cols {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12px;
+}
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 9px;
+  margin-top: 4px;
+}
+.segment {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: var(--surface-muted);
+  border-radius: 11px;
+  padding: 4px;
+  gap: 4px;
+}
+.segment button {
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  padding: 9px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  font-weight: 700;
+}
+.segment button.active {
+  background: var(--paper);
+  box-shadow: 0 2px 7px var(--shadow);
+}
+.segment button.active.debt {
+  color: #d9655b;
+}
+.segment button.active.payment {
+  color: #49ae90;
+}
+.check {
+  display: flex;
+  grid-template-columns: 19px 1fr;
+  align-items: center;
+  padding: 11px;
+  background: var(--note-bg);
+  border-radius: 10px;
+}
+.check input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--green);
+}
+.calculation {
+  padding: 13px 15px;
+  background: #102a26;
+  color: white;
+  border-radius: 11px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+.calculation span {
+  font-size: 11px;
+  color: #adc4bc;
+}
+.calculation strong {
+  font-size: 21px;
+}
+.calculation small {
+  font-size: 11px;
+  color: #e2bd73;
+}
+

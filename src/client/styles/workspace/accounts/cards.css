@@ -1,0 +1,270 @@
+.customer-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
+  align-content: start;
+  gap: 8px;
+  padding: 9px;
+}
+.customer-card-grid .customer-card {
+  content-visibility: auto;
+  contain-intrinsic-size: 118px;
+}
+.load-more-cards {
+  display: block;
+  min-width: 230px;
+  min-height: 39px;
+  margin: 8px auto 13px;
+  padding: 8px 18px;
+  color: var(--ink);
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  box-shadow: 0 4px 14px var(--shadow);
+  font-size: 10px;
+  font-weight: 800;
+}
+.load-more-cards:hover:not(:disabled) {
+  border-color: var(--green);
+  background: var(--hover);
+}
+.section-customers .compact-filters .pending-review-filter { grid-column: 1 / -1; }
+.zero-review-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  width: calc(100% - 12px);
+  min-height: 30px;
+  margin: 0 6px 6px;
+  padding: 3px 6px;
+  border: 1px solid #ffffff70;
+  border-radius: 7px;
+  color: #fff;
+  font-size: 10px;
+  font-weight: 800;
+}
+.zero-review-status svg { flex: none; }
+.zero-review-status.pending { background: #ac202f; }
+.zero-review-status.pending svg { animation: zero-review-pulse 2.5s ease-in-out infinite; }
+.zero-review-status.pending:disabled svg { animation: none; }
+.zero-review-status.reviewed { background: #07643e; }
+@keyframes zero-review-pulse { 50% { opacity: .4; } }
+@media (prefers-reduced-motion: reduce) { .zero-review-status.pending svg { animation: none; } }
+.customer-card {
+  --card-bg: #174d43;
+  --card-accent: #88d4bd;
+  position: relative;
+  min-height: 118px;
+  overflow: hidden;
+  border: 1px solid #ffffff20;
+  border-radius: 13px;
+  background: var(--card-bg);
+  box-shadow: 0 7px 18px #07130f20;
+}
+.customer-card::after {
+  display: none;
+}
+.customer-card.new-debt {
+  --card-bg: #1769aa;
+  --card-accent: #d6ecff;
+}
+.customer-card.warning-debt {
+  --card-bg: #c08a08;
+  --card-accent: #fff6cf;
+}
+.customer-card.overdue-debt {
+  --card-bg: #b52835;
+  --card-accent: #ffe0e3;
+}
+.customer-card.zero-balance {
+  --card-bg: #5b3a29;
+  --card-accent: #f1d8c7;
+}
+.customer-card.credit-balance {
+  --card-bg: #178447;
+  --card-accent: #d9f8e5;
+}
+.customer-card-main {
+  width: 100%;
+  min-height: 118px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: auto auto auto auto;
+  justify-items: center;
+  align-items: center;
+  gap: 3px;
+  padding: 10px 12px 8px;
+  color: #f5fbf8;
+  background: transparent;
+  border: 0;
+  text-align: center;
+}
+.customer-card-main:hover {
+  background: #ffffff08;
+}
+.customer-card-label {
+  grid-column: 1;
+  color: var(--card-accent);
+  font-size: 8px;
+  font-weight: 700;
+}
+.customer-name-line {
+  grid-column: 1;
+  max-width: 100%;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  font-size: 14px;
+}
+.customer-name-line > span {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.customer-card.system-linked-card .customer-name-line {
+  font-size: 11px;
+}
+.customer-card.system-linked-card .customer-name-line > span {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  line-height: 1.35;
+}
+.customer-card.has-assignee .customer-card-main {
+  min-height: 136px;
+  padding-top: 30px;
+}
+.customer-assignee-badge {
+  position: absolute;
+  z-index: 3;
+  top: 6px;
+  right: 8px;
+  max-width: calc(100% - 50px);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 3px 9px;
+  color: #fff;
+  background: #101214;
+  border: 1px solid #000;
+  border-radius: 6px;
+  font-size: 8px;
+  font-weight: 800;
+  line-height: 1.4;
+  box-shadow: 0 2px 6px #0004;
+  pointer-events: none;
+}
+.customer-card-main > b {
+  grid-column: 1;
+  grid-row: auto;
+  margin: 0;
+  color: #fff;
+  font-size: 20px;
+  line-height: 1.2;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.customer-card-main > b small {
+  color: var(--card-accent);
+  font-size: 8px;
+}
+.pin-customer {
+  position: absolute;
+  z-index: 2;
+  top: 7px;
+  left: 7px;
+  width: 27px;
+  height: 27px;
+  display: grid;
+  place-items: center;
+  color: var(--card-accent);
+  background: #00000020;
+  border: 1px solid #ffffff18;
+  border-radius: 8px;
+}
+.pin-customer svg {
+  width: 14px;
+}
+.pin-customer:hover {
+  background: #00000038;
+}
+.customer-list {
+  display: grid;
+}
+.customer-row {
+  border: 0;
+  border-bottom: 1px solid var(--line-soft);
+  background: var(--paper);
+  color: inherit;
+  padding: 15px 18px;
+  display: grid;
+  grid-template-columns: 42px 1fr auto;
+  gap: 12px;
+  align-items: center;
+  text-align: right;
+  transition: background 0.15s;
+}
+.customer-row:hover {
+  background: var(--hover);
+}
+.customer-avatar {
+  background: var(--pale);
+  color: var(--green);
+  width: 42px;
+  height: 42px;
+}
+.customer-main strong,
+.customer-main span,
+.balance strong,
+.balance span {
+  display: block;
+}
+.customer-main strong {
+  font-size: 14px;
+}
+.customer-main span {
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.balance {
+  text-align: left;
+  min-width: 105px;
+}
+.balance strong {
+  font-size: 14px;
+}
+.balance span {
+  font-size: 9px;
+  color: var(--muted);
+}
+.balance.due strong {
+  color: var(--debt);
+}
+.balance.credit strong {
+  color: var(--credit);
+}
+.empty {
+  min-height: 330px;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  color: var(--muted);
+  text-align: center;
+  padding: 30px;
+}
+.empty h3 {
+  color: var(--label);
+  margin: 13px 0 3px;
+}
+.empty p {
+  font-size: 12px;
+  margin: 4px;
+}
+.empty.compact {
+  min-height: 140px;
+}
+

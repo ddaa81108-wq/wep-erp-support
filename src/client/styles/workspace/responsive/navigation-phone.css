@@ -1,0 +1,142 @@
+
+@media (max-width: 900px) {
+  html, body, #root { width: 100%; min-width: 0; min-height: 100%; overflow-x: hidden; }
+  html, body, #root, .app-shell, .workspace {
+    touch-action: auto;
+    overscroll-behavior-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  button, a, input, select, textarea { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+  .sidebar nav,
+  .modal,
+  .audit-list,
+  .operations-list,
+  .technical-events,
+  .notification-list {
+    touch-action: pan-y;
+    -webkit-overflow-scrolling: touch;
+  }
+  .settings-operations-page { padding: 0 10px 12px; }
+  .operations-center { min-width: 0; padding: 4px 0; }
+  .operations-health-grid { grid-template-columns: 1fr 1fr; }
+  .operations-list article { grid-template-columns: 1fr 1fr; }
+  .session-identity { grid-column: 1 / -1; }
+  .operations-list article button { grid-column: 1 / -1; }
+  .settings-backup-page { padding: 0 10px 12px; }
+  .backup-status-grid { grid-template-columns: 1fr 1fr; }
+  .backup-details-grid { grid-template-columns: 1fr; }
+  .user-access-grid { grid-template-columns: 1fr; }
+  .auth-page {
+    grid-template-columns: 1fr;
+  }
+  .auth-aside {
+    display: none;
+  }
+  .mobile-logo {
+    display: grid;
+  }
+  .auth-page.auth-split-reference {
+    grid-template-columns: 1fr;
+  }
+  .auth-split-reference .auth-showcase {
+    display: none;
+  }
+  .auth-split-reference .auth-panel {
+    min-height: 100vh;
+    padding: 62px clamp(24px, 8vw, 70px) 28px;
+  }
+  .auth-reference-brand {
+    margin-bottom: 34px;
+  }
+  .auth-concept-4,
+  .auth-concept-5 {
+    grid-template-columns: 1fr;
+    padding: 58px 18px 24px;
+    place-items: center;
+  }
+  .auth-concept-4 .auth-aside,
+  .auth-concept-5 .auth-aside {
+    display: none;
+  }
+  .auth-concept-4 .auth-panel,
+  .auth-concept-5 .auth-panel {
+    width: min(560px, 100%);
+    border: 1px solid #ffffffb8;
+    border-radius: 22px;
+  }
+  .auth-concept-5 .auth-panel {
+    border-color: #ae824a;
+  }
+  .app-shell,
+  .app-shell.sidebar-hidden {
+    width: 100%;
+    min-height: 100dvh;
+    padding-right: 0;
+  }
+  .sidebar {
+    transform: translateX(110%);
+    z-index: 70;
+    width: min(280px, 86vw);
+    height: 100dvh;
+    padding-top: calc(9px + env(safe-area-inset-top));
+    padding-bottom: calc(9px + env(safe-area-inset-bottom));
+    overflow: hidden;
+  }
+  .sidebar nav { min-height: 0; overflow-y: auto; overscroll-behavior: contain; }
+  .sidebar.open {
+    transform: translateX(0);
+  }
+  .sidebar-hide-button { display: none; }
+  .sidebar-mobile-close {
+    width: 31px;
+    height: 31px;
+    display: grid;
+    place-items: center;
+    color: var(--sidebar-muted);
+    background: #ffffff08;
+    border: 1px solid #ffffff1d;
+    border-radius: 8px;
+  }
+  .sidebar-reveal {
+    display: none;
+  }
+  .drawer-shade {
+    display: block;
+    position: fixed;
+    z-index: 60;
+    inset: 0;
+    border: 0;
+    background: #0b211d8c;
+  }
+  .menu-button {
+    display: grid;
+  }
+  .workspace {
+    width: 100%;
+    min-width: 0;
+    padding: 0 6px calc(12px + env(safe-area-inset-bottom));
+    overflow-x: clip;
+  }
+  .topbar .menu-button { display: none; }
+  .summary-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+  .summary-grid article:last-child {
+    display: none;
+  }
+  .debts-toolbar,
+  .workspace.section-customers .debts-toolbar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .active-cards-card,
+  .dashboard-search {
+    grid-column: span 1;
+  }
+  .workspace.section-customers .active-cards-card {
+    grid-column: 1 / -1;
+  }
+  .customer-card-grid {
+    grid-template-columns: repeat(2, minmax(190px, 1fr));
+  }
+}
+

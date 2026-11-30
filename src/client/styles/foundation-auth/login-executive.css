@@ -1,0 +1,101 @@
+/* معاينة 5: أسود وذهبي تنفيذي. */
+.auth-concept-5 {
+  position: relative;
+  isolation: isolate;
+  grid-template-columns: minmax(370px, 48%) 1fr;
+  overflow: hidden;
+  padding: clamp(42px, 6vw, 92px);
+  background:
+    radial-gradient(circle at 10% 15%, #6c522548 0, transparent 24%),
+    radial-gradient(circle at 86% 82%, #8c622634 0, transparent 23%),
+    linear-gradient(135deg, #0b0b0b, #211d17 52%, #080808);
+}
+.auth-concept-5::before {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  opacity: 0.28;
+  background: repeating-linear-gradient(118deg, transparent 0 48px, #c69a4c12 49px 50px);
+}
+.auth-concept-5 .auth-aside {
+  padding: clamp(28px, 4vw, 58px);
+  color: #f4e7ce;
+  background: linear-gradient(145deg, #171614e8, #080808d9);
+  border: 1px solid #ae824a;
+  border-left: 0;
+  border-radius: 0 24px 24px 0;
+}
+.auth-concept-5 .brand-mark {
+  color: #15120d;
+  background: linear-gradient(145deg, #f0d49b, #9f6d2d);
+}
+.auth-concept-5 .brand small,
+.auth-concept-5 .auth-promise p,
+.auth-concept-5 .trust-row,
+.auth-concept-5 .auth-feature-row {
+  color: #bda77d;
+}
+.auth-concept-5 .eyebrow {
+  color: #d8b570;
+}
+.auth-concept-5 .auth-promise h1 {
+  color: #f7ead1;
+}
+.auth-concept-5 .auth-panel {
+  padding: clamp(28px, 4vw, 58px);
+  background: #fbf7ef;
+  border: 1px solid #ae824a;
+  border-right: 0;
+  border-radius: 24px 0 0 24px;
+}
+.auth-concept-5 .auth-card {
+  width: min(430px, 100%);
+}
+.auth-concept-5 .auth-card h2,
+.auth-concept-5 .auth-card-brand > strong {
+  color: #19150f;
+}
+.auth-concept-5 .auth-card-brand .mobile-logo {
+  display: grid;
+  color: #17120c;
+  background: linear-gradient(145deg, #f0d49b, #a87533);
+}
+.auth-concept-5 input {
+  color: #211a12;
+  background: #fffdfa;
+  border-color: #d6c6a9;
+}
+.auth-concept-5 label,
+.auth-concept-5 .local-note {
+  color: #5a4933;
+}
+.auth-concept-5 .primary {
+  color: #17120b;
+  background: linear-gradient(90deg, #a97838, #e4c68d, #b17b36);
+  box-shadow: 0 9px 24px #90632232;
+}
+.auth-concept-5 .primary:hover:not(:disabled) {
+  background: linear-gradient(90deg, #bd8d4c, #edd6a8, #c08a43);
+}
+.auth-concept-5 .google-button {
+  color: #2a2117;
+  background: #fffdfa;
+  border-color: #d7c7aa;
+}
+.auth-concept-5 .secondary {
+  color: #382b1c;
+  background: #eee5d7;
+}
+.auth-concept-5 .auth-divider span {
+  background: #fbf7ef;
+}
+.auth-concept-5 .local-note {
+  background: #f2eadc;
+  border-color: #d8c6a7;
+}
+.auth-concept-5 .auth-concept-switch button.active {
+  color: #17120b;
+  background: linear-gradient(145deg, #ebce94, #a87533);
+}
+

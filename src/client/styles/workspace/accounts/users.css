@@ -1,0 +1,132 @@
+.drawer-shade {
+  display: none;
+}
+.users-manager {
+  padding: 20px;
+  display: grid;
+  gap: 15px;
+}
+.users-manager.embedded { width: 100%; min-width: 0; padding: 4px 0; }
+.users-manager > .primary {
+  justify-self: start;
+}
+.account-requests {
+  display: grid;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-soft);
+}
+.account-requests h4 {
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.account-requests h4 span {
+  min-width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  color: #fff;
+  background: var(--accent);
+  border-radius: 999px;
+  font-size: 9px;
+}
+.account-requests p {
+  margin: 0;
+  font-size: 10px;
+}
+.account-requests article {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 8px;
+  padding: 9px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+}
+.account-requests strong,
+.account-requests span,
+.account-requests small {
+  display: block;
+}
+.account-requests span,
+.account-requests small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.user-form {
+  padding: 15px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--panel-soft);
+}
+.user-form h4 {
+  margin: 0;
+}
+.user-form fieldset {
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 11px;
+  display: grid;
+  gap: 8px;
+}
+.user-form legend {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 700;
+  padding-inline: 6px;
+}
+.active-check {
+  background: var(--surface-muted);
+}
+.managed-users {
+  display: grid;
+  gap: 8px;
+}
+.managed-users article {
+  display: grid;
+  grid-template-columns: 42px 1fr auto auto;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+}
+.managed-user-actions { display: flex; gap: 5px; }
+.managed-users strong,
+.managed-users span,
+.managed-users small {
+  display: block;
+}
+.managed-users strong {
+  font-size: 13px;
+}
+.managed-users span {
+  color: var(--muted);
+  font-size: 10px;
+  text-align: right;
+}
+.managed-users small {
+  color: var(--label);
+  font-size: 10px;
+  margin-top: 2px;
+}
+.managed-users em {
+  font-style: normal;
+  font-size: 9px;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 5px 8px;
+}
+.managed-users em.active {
+  color: var(--success);
+  background: var(--success-bg);
+}
+.managed-users em.disabled {
+  color: var(--danger);
+  background: var(--danger-bg);
+}

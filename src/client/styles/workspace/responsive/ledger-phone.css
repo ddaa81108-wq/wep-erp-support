@@ -1,0 +1,132 @@
+/* Final mobile ledger contract: the phone uses the exact desktop register.
+   The register owns horizontal scrolling; no transaction becomes a card. */
+@media (max-width: 760px) {
+  .permanent-ledger .ledger-table-wrap {
+    overflow-x: auto;
+    overflow-y: auto;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+  }
+  .permanent-ledger .ledger-grid,
+  .permanent-ledger .ledger-record,
+  .permanent-ledger .ledger-draft-row,
+  .permanent-ledger .ledger-footer-grid {
+    min-width: 1240px;
+    grid-template-columns: 62px 158px 112px minmax(150px, 1fr) 90px 90px 78px 94px 88px 100px 52px 52px;
+  }
+  .permanent-ledger .ledger-grid-head {
+    display: grid;
+  }
+  .permanent-ledger .ledger-record,
+  .permanent-ledger .ledger-draft-row {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    gap: 0;
+    border: 0;
+    border-bottom: 1px solid #ffffff45;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .permanent-ledger .ledger-record > [data-label],
+  .permanent-ledger .ledger-draft-row > :not(.row-action) {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 6px;
+    background: transparent;
+    border: 0;
+    border-inline-start: 1px solid #ffffff4a;
+    border-radius: 0;
+  }
+  .permanent-ledger .ledger-record > [data-label]::before,
+  .permanent-ledger .ledger-draft-field > span {
+    content: none;
+    display: none;
+  }
+  .permanent-ledger .ledger-record > .row-action,
+  .permanent-ledger .ledger-record > .row-action-placeholder,
+  .permanent-ledger .ledger-draft-row > .row-action {
+    width: 27px;
+    height: 27px;
+    justify-self: center;
+    align-self: center;
+  }
+  .permanent-ledger .ledger-footer-grid {
+    display: grid;
+    min-height: 104px;
+    padding-top: 10px;
+    background: var(--paper);
+  }
+  .permanent-ledger .ledger-footer-grid > .ledger-total {
+    grid-column: 10;
+    min-width: 230px;
+    min-height: 88px;
+    margin: 0;
+    justify-self: center;
+  }
+}
+
+/* Ledger tables stay tables on phones as well; horizontal scrolling preserves
+   the same columns, editing flow, and keyboard layout as desktop. */
+@media (max-width: 760px) {
+  .permanent-ledger .ledger-table-wrap {
+    overflow-x: auto;
+    overflow-y: auto;
+    background: var(--paper);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+  }
+  .permanent-ledger .ledger-grid,
+  .permanent-ledger .ledger-draft-row {
+    min-width: 1240px;
+  }
+  .permanent-ledger .ledger-grid-head {
+    display: grid;
+  }
+  .permanent-ledger .ledger-record {
+    display: grid;
+    min-width: 1240px;
+    margin-bottom: 0;
+    padding: 0;
+    grid-template-columns: 62px 158px 112px minmax(150px, 1fr) 90px 90px 78px 94px 88px 100px 52px 52px;
+    gap: 0;
+    border: 0;
+    border-bottom: 1px solid #ffffff45;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  .permanent-ledger .ledger-record > [data-label] {
+    min-height: 38px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 5px 6px;
+    background: transparent;
+    border: 0;
+    border-inline-start: 1px solid #ffffff4a;
+    border-radius: 0;
+  }
+  .permanent-ledger .ledger-record > [data-label]::before {
+    content: none;
+  }
+  .permanent-ledger .ledger-record > .row-action,
+  .permanent-ledger .ledger-record > .row-action-placeholder {
+    width: 27px;
+    height: 27px;
+    justify-self: center;
+    align-self: center;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+

@@ -17,7 +17,7 @@ export function usePurchaseRegisterScroll(
       if (disposed || !following) return;
       window.cancelAnimationFrame(frame);
       frame = window.requestAnimationFrame(() => {
-        node.scrollTop = node.scrollHeight;
+        if (!disposed && following) node.scrollTop = node.scrollHeight;
       });
     };
     bottom();
@@ -28,6 +28,7 @@ export function usePurchaseRegisterScroll(
       };
     const remember = () => {
       following = node.scrollHeight - node.clientHeight - node.scrollTop < 28;
+      if (!following) window.cancelAnimationFrame(frame);
     };
     node.addEventListener('scroll', remember, { passive: true });
     const sizes = new ResizeObserver(bottom);

@@ -1,0 +1,265 @@
+.collections-page {
+  display: grid;
+  gap: 8px;
+}
+.payroll-open-button { white-space: nowrap; }
+.payroll-workspace { display: grid; gap: 10px; }
+.payroll-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.payroll-heading h2 { margin: 0; font-size: 18px; }
+.payroll-heading p { margin: 2px 0 0; color: var(--muted); font-size: 10px; }
+.payroll-back { display: inline-flex; align-items: center; gap: 5px; }
+.payroll-employee-picker, .payroll-entry-form label, .payroll-salary-form label { display: grid; gap: 4px; color: var(--muted); font-size: 10px; font-weight: 800; }
+.payroll-employee-picker select, .payroll-entry-form input, .payroll-salary-form input { min-height: 34px; border: 1px solid var(--line); border-radius: 7px; padding: 6px 8px; background: var(--surface); color: var(--ink); font: inherit; }
+.payroll-metrics { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px; }
+.payroll-metrics article { display: grid; gap: 3px; padding: 9px; background: var(--paper); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 3px 12px var(--shadow); }
+.payroll-metrics span { color: var(--muted); font-size: 9px; font-weight: 800; }
+.payroll-metrics strong { font-size: 15px; }
+.payroll-metrics .positive { border-color: #1c9560; }
+.payroll-metrics .negative { border-color: #b52835; color: #b52835; }
+.payroll-carry-visible { background: #fff8e2 !important; }
+.payroll-admin-actions h3, .payroll-ledger-panel h3 { margin: 0 0 8px; font-size: 13px; }
+.payroll-kind-tabs { display: flex; gap: 6px; margin-bottom: 8px; }
+.payroll-kind-tabs button { display: inline-flex; align-items: center; gap: 5px; border: 1px solid var(--line); border-radius: 7px; padding: 7px 9px; background: var(--surface); color: var(--ink); font: inherit; font-size: 10px; font-weight: 800; }
+.payroll-kind-tabs button.active { background: #1769aa; color: #fff; border-color: #1769aa; }
+.payroll-entry-form { display: grid; grid-template-columns: 150px minmax(180px, 1fr) auto; align-items: end; gap: 7px; }
+.payroll-entry-form button, .payroll-salary-form button { min-height: 34px; }
+.payroll-salary-form { display: flex; align-items: end; gap: 7px; margin-top: 8px; }
+.payroll-salary-form input { width: 150px; }
+.payroll-ledger { display: grid; gap: 6px; }
+.payroll-ledger article { display: grid; grid-template-columns: minmax(130px, 1fr) auto minmax(135px, auto) auto; align-items: center; gap: 7px; padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--surface); }
+.payroll-ledger article > div { display: grid; gap: 2px; }
+.payroll-ledger article strong { font-size: 11px; }
+.payroll-ledger article span, .payroll-ledger article small { color: var(--muted); font-size: 9px; }
+.payroll-ledger article b { font-size: 13px; }
+.payroll-withdrawal { border-inline-start: 4px solid #b52835 !important; }
+.payroll-commission { border-inline-start: 4px solid #178447 !important; }
+.payroll-ledger article em { display: inline-flex; align-items: center; gap: 3px; color: #178447; font-size: 9px; font-style: normal; font-weight: 800; }
+.payroll-ledger article .pending-confirmation { color: #b87900; }
+.confirm-payroll { display: inline-flex; align-items: center; gap: 4px; border: 0; border-radius: 6px; padding: 6px 8px; background: #178447; color: #fff; font: inherit; font-size: 9px; font-weight: 800; }
+@media (max-width: 700px) {
+  .payroll-heading { align-items: stretch; flex-direction: column; }
+  .payroll-back { justify-content: center; }
+  .payroll-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .payroll-metrics article:last-child { grid-column: 1 / -1; }
+  .payroll-entry-form { grid-template-columns: 1fr 1fr; }
+  .payroll-entry-form button { grid-column: 1 / -1; }
+  .payroll-salary-form { flex-wrap: wrap; }
+  .payroll-ledger { overflow-x: auto; }
+  .payroll-ledger article { min-width: 560px; }
+}
+.collection-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+  gap: 7px;
+}
+.collection-metrics article,
+.collection-panel {
+  background: var(--paper);
+  border: 1px solid var(--line);
+  border-radius: 11px;
+  padding: 10px;
+  box-shadow: 0 3px 12px var(--shadow);
+}
+.collection-metrics article {
+  display: grid;
+  gap: 3px;
+}
+.collection-metrics span {
+  font-size: 9px;
+  color: var(--muted);
+  font-weight: 800;
+}
+.collection-metrics strong {
+  font-size: 17px;
+}
+.collection-panel h2 {
+  font-size: 13px;
+  margin: 0 0 8px;
+}
+
+.employee-totals-panel {
+  border-inline-start: 3px solid var(--accent, #d6a84f);
+  padding: 8px 12px;
+}
+.employee-totals-row {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  margin-inline-end: 10px;
+  vertical-align: middle;
+}
+.employee-totals-row h2,
+.employee-totals-row p {
+  margin: 0;
+}
+.employee-totals-grid {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+  vertical-align: middle;
+}
+.employee-total-card {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 30px;
+  padding: 5px 12px;
+  border: 1px solid color-mix(in srgb, var(--accent, #d6a84f) 45%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--surface, #fff) 88%, var(--accent, #d6a84f));
+  white-space: nowrap;
+}
+.employee-total-card b { font-size: .95rem; }
+.employee-total-card span { font-size: .72rem; opacity: .78; }
+.collection-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+  gap: 8px;
+}
+.collection-card {
+  display: grid;
+  gap: 4px;
+  padding: 11px;
+  border: 1px solid #ffffff22;
+  border-radius: 12px;
+  background: #1769aa;
+  color: #fff;
+}
+.collection-card > span,
+.collection-card > small {
+  font-size: 9px;
+  color: #d6ecff;
+}
+.collection-card > b {
+  font-size: 20px;
+}
+.collection-card > div {
+  display: flex;
+  gap: 5px;
+  margin-top: 5px;
+}
+.collection-card button,
+.collection-card a,
+.review-list button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 7px;
+  border: 0;
+  border-radius: 7px;
+  background: #fff;
+  color: #174d43;
+  font-size: 9px;
+  font-weight: 800;
+  text-decoration: none;
+}
+.collection-card .disabled {
+  opacity: 0.45;
+  pointer-events: none;
+}
+.collection-card em {
+  font-size: 9px;
+  color: #ffe29c;
+}
+.review-list {
+  display: grid;
+  gap: 6px;
+  margin-bottom: 12px;
+}
+.review-list article {
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 6px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 9px;
+}
+.review-list article > div {
+  display: grid;
+  gap: 2px;
+}
+.review-list span,
+.review-list small {
+  font-size: 9px;
+  color: var(--muted);
+}
+.review-list .approve {
+  background: #178447;
+  color: #fff;
+}
+.review-list .reject {
+  background: #b52835;
+  color: #fff;
+}
+.review-list em {
+  font-size: 9px;
+  color: var(--green);
+}
+.partial-collection-details {
+  position: relative;
+}
+.partial-collection-details summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 7px;
+  border-radius: 7px;
+  background: #fff;
+  color: #174d43;
+  font-size: 9px;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.partial-collection-details summary::-webkit-details-marker {
+  display: none;
+}
+.collection-card .partial-collection-details[open] {
+  position: static;
+  flex: 1 0 100%;
+  order: 5;
+  padding: 5px;
+  background: #ffffff18;
+  border: 1px solid #ffffff40;
+  border-radius: 7px;
+  box-shadow: none;
+}
+.partial-collection-details[open] summary {
+  display: none;
+}
+.collection-card .partial-collection-form {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 5px;
+  padding: 0;
+  background: transparent;
+}
+.partial-collection-form label {
+  display: grid;
+  gap: 2px;
+  font-size: 7px;
+}
+.partial-collection-form input {
+  width: 100%;
+  min-width: 0;
+  /* Focus magnification must not move Save between pointer-down and click. */
+  height: 44px;
+  box-sizing: border-box;
+  line-height: 1;
+  padding: 6px 7px;
+  border: 1px solid #ffffff55;
+  border-radius: 5px;
+  background: #fff;
+  color: #122;
+  font-weight: 800;
+}
+.collector-actions {
+  flex-wrap: wrap;
+}
+.zero-collection-card .collector-actions button,
+.zero-collection-card .collector-actions a {
+  opacity: 0.42;
+  pointer-events: none;
+}

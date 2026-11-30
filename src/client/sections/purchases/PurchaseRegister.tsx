@@ -29,7 +29,7 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
     busy,
     setBusy,
     setMessage,
-    load,
+    refreshAfterCommit,
     markDirty,
     cancelEditing,
     remove,
@@ -42,52 +42,80 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
 
   if (!page) return null;
   const runningBalances = purchaseRunningBalances(entries, page.day.totalDebtUnits);
-  const emptyCurrentDay = !entries.some(entry => entry.dayId === page.day.id);
+  const emptyCurrentDay = !entries.some((entry) => entry.dayId === page.day.id);
 
   return (
     <div className="purchase-register" ref={registerRef}>
       {page.nextBefore && (
         <button className="purchase-older" onClick={() => void older()} disabled={busy}>
           <ChevronDown size={14} />
-          {uiText("تحميل معاملات أقدم")}</button>
+          {uiText('تحميل معاملات أقدم')}
+        </button>
       )}
       <PurchaseRegisterHeader />
       {entries.map((entry, index) => {
         return (
-          <PurchaseEntryGroup key={entry.id}
-            entry={entry} showSeparator={index === 0 || entries[index - 1].dayNumber !== entry.dayNumber}
+          <PurchaseEntryGroup
+            key={entry.id}
+            entry={entry}
+            showSeparator={index === 0 || entries[index - 1].dayNumber !== entry.dayNumber}
             balanceBeforeUnits={runningBalances.get(entry.id)?.before ?? null}
             runningBalanceUnits={runningBalances.get(entry.id)?.after ?? null}
             partialOpening={index === 0 && page.nextBefore !== null}
-            editing={editingId === entry.id} busy={busy} canWrite={canWrite} canFinalize={canFinalize}
-            merchant={merchant} onEdit={async () => {
+            editing={editingId === entry.id}
+            busy={busy}
+            canWrite={canWrite}
+            canFinalize={canFinalize}
+            merchant={merchant}
+            onEdit={async () => {
               if (editingId && editingId !== entry.id && !(await flushBeforeNavigation())) return;
               setEditingId(entry.id);
-            }} onRemove={() => void remove(entry)}
-            onToggleCorrection={(open) => void toggleCorrection(entry, open)} onMarkDirty={() => markDirty(entry.id)}
-            onCancelEditing={cancelEditing} onSaved={async () => { setEditingId(null); await load(merchant, true); }}
-            onBusyChange={setBusy} onMessage={setMessage} />
+            }}
+            onRemove={() => void remove(entry)}
+            onToggleCorrection={(open) => void toggleCorrection(entry, open)}
+            onMarkDirty={() => markDirty(entry.id)}
+            onCancelEditing={cancelEditing}
+            onSaved={async () => {
+              setEditingId(null);
+              return refreshAfterCommit();
+            }}
+            onBusyChange={setBusy}
+            onMessage={setMessage}
+          />
         );
       })}
       {(canWrite || emptyCurrentDay) && (
         <div className={`purchase-day-entry purchase-day-tone-${page.day.dayNumber % 5}`}>
-          {emptyCurrentDay && <PurchaseDayDivider dayNumber={page.day.dayNumber}
-            businessDate={page.day.businessDate} status="draft" balance={page.day.previousDebtUnits} />}
-          {canWrite && <PurchaseInlineEditor
-            key={`${merchant}:${page.day.dayNumber}`}
-            dayVersion={page.day.version}
-            balanceBeforeUnits={page.day.totalDebtUnits}
-            busy={busy}
-            markDirty={markDirty}
-            cancel={() => {}}
-            saved={async () => {
-              await load(merchant, true);
-              window.setTimeout(() => document.querySelector<HTMLInputElement>('[data-new-value]')?.focus(), 0);
-            }}
-            merchant={merchant}
-            setBusy={setBusy}
-            setMessage={setMessage}
-          />}
+          {emptyCurrentDay && (
+            <PurchaseDayDivider
+              dayNumber={page.day.dayNumber}
+              businessDate={page.day.businessDate}
+              status="draft"
+              balance={page.day.previousDebtUnits}
+            />
+          )}
+          {canWrite && (
+            <PurchaseInlineEditor
+              key={`${merchant}:${page.day.dayNumber}`}
+              dayVersion={page.day.version}
+              balanceBeforeUnits={page.day.totalDebtUnits}
+              busy={busy}
+              markDirty={markDirty}
+              cancel={() => {}}
+              saved={async () => {
+                const refreshed = await refreshAfterCommit();
+                if (refreshed)
+                  window.setTimeout(
+                    () => document.querySelector<HTMLInputElement>('[data-new-value]')?.focus(),
+                    0,
+                  );
+                return refreshed;
+              }}
+              merchant={merchant}
+              setBusy={setBusy}
+              setMessage={setMessage}
+            />
+          )}
         </div>
       )}
       <PurchaseRegisterTotals totals={page.registerTotals} />

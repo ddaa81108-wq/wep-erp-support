@@ -21,7 +21,7 @@ type UsePurchaseEditorOptions = {
   dayVersion: number;
   merchant: PurchaseMerchantKey;
   markDirty: () => void;
-  saved: () => Promise<void>;
+  saved: () => Promise<boolean>;
   setBusy: (value: boolean) => void;
   setMessage: OperationMessageSetter;
 };
@@ -41,7 +41,7 @@ export function usePurchaseEditor({
   const saving = useRef(false);
   const [busy, setSavingBusy] = useState(false);
   const requestId = useRef(crypto.randomUUID());
-  const [editingVersion] = useState(() => entry ? { entry: entry.version, day: dayVersion } : null);
+  const [editingVersion] = useState(() => (entry ? { entry: entry.version, day: dayVersion } : null));
   const [baseline, setBaseline] = useState(() => JSON.stringify(draft));
   const signature = JSON.stringify(draft);
   const { confirmLeave, markSaved } = useUnsavedDraft(signature !== baseline, busy, signature);
@@ -74,14 +74,22 @@ export function usePurchaseEditor({
     setBusy(true);
     try {
       const body = purchaseEntryInput(draft, requestId.current, editingVersion?.day ?? dayVersion);
-      if (entry) await api.updatePurchase(merchant, entry.id, { ...body, expectedVersion: editingVersion?.entry ?? entry.version });
+      if (entry)
+        await api.updatePurchase(merchant, entry.id, {
+          ...body,
+          expectedVersion: editingVersion?.entry ?? entry.version,
+        });
       else await api.createPurchase(merchant, body);
       markSaved(JSON.stringify(blankPurchaseDraft()));
       setBaseline(JSON.stringify(blankPurchaseDraft()));
       requestId.current = crypto.randomUUID();
       setDraft(blankPurchaseDraft());
-      await saved();
-      setMessage(entry ? uiText("تم تعديل المعاملة في مكانها.") : uiText("تم الحفظ وفتح صف جديد."), 'success');
+      const refreshed = await saved();
+      if (refreshed)
+        setMessage(
+          entry ? uiText('تم تعديل المعاملة في مكانها.') : uiText('تم الحفظ وفتح صف جديد.'),
+          'success',
+        );
       return true;
     } catch (error) {
       setMessage(purchaseErrorText(error));

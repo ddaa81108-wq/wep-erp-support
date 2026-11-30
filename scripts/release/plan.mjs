@@ -1,5 +1,5 @@
 // All checks run against synthetic databases; no production URL or credentials.
-export const RELEASE_PLAN_VERSION = 6;
+export const RELEASE_PLAN_VERSION = 7;
 export const releaseChecks = [
   { id: 'build', npm: 'build' },
   { id: 'lint', npm: 'lint' },
@@ -16,6 +16,8 @@ export const releaseChecks = [
   { id: 'purchase-viewport', npm: 'test:cockpit-purchase-viewport-ui' },
   { id: 'purchase-carry-balances', node: ['tests/purchase-running-ui.ts'] },
   { id: 'purchase-presentation', node: ['tests/purchases-presentation-ui.ts'] },
+  { id: 'purchase-read-isolation', node: ['tests/purchase-read-isolation-ui.ts'] },
+  { id: 'purchase-refresh-recovery', node: ['tests/purchase-refresh-recovery-ui.ts'] },
   { id: 'header-preferences', npm: 'test:header-preferences-ui' },
   { id: 'report-columns', npm: 'test:cockpit-report-columns-ui' },
   { id: 'original-appearance-regression', npm: 'test:white-gold-ui' },

@@ -1,0 +1,130 @@
+.auth-page {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(360px, 43%) 1fr;
+}
+.auth-aside {
+  padding: 44px clamp(34px, 5vw, 76px);
+  color: #f2f8f5;
+  background:
+    radial-gradient(circle at 20% 85%, #286b5b 0, transparent 38%), linear-gradient(145deg, #0e2924, #163f36);
+  display: flex;
+  flex-direction: column;
+}
+.auth-promise {
+  margin: auto 0;
+  max-width: 580px;
+}
+.auth-promise h1 {
+  font-size: clamp(34px, 4vw, 58px);
+  line-height: 1.45;
+  margin: 13px 0 20px;
+  letter-spacing: -0.035em;
+}
+.auth-promise p {
+  max-width: 510px;
+  color: #b8cec6;
+  line-height: 2;
+  font-size: 16px;
+}
+.trust-row {
+  display: flex;
+  gap: 9px;
+  align-items: center;
+  color: #b8cec6;
+  font-size: 13px;
+}
+.auth-panel {
+  display: grid;
+  place-items: center;
+  padding: 40px 24px;
+  background: var(--panel-soft);
+}
+.auth-card {
+  width: min(430px, 100%);
+}
+.auth-card h2 {
+  font-size: 30px;
+  margin: 0 0 6px;
+}
+.auth-card > p {
+  margin: 0 0 28px;
+  line-height: 1.8;
+}
+.mobile-logo {
+  display: none;
+  margin-bottom: 28px;
+}
+.auth-theme-position .theme-toggle {
+  top: 16px;
+  right: 16px;
+  left: auto;
+}
+.auth-concept-switch {
+  position: fixed;
+  z-index: 100;
+  top: 16px;
+  left: 16px;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px;
+  color: #243b4b;
+  background: #ffffffdc;
+  border: 1px solid #ffffff;
+  border-radius: 999px;
+  box-shadow: 0 8px 28px #10253d24;
+  backdrop-filter: blur(14px);
+}
+.auth-concept-switch span {
+  padding-inline: 7px 4px;
+  font-size: 9px;
+  font-weight: 800;
+}
+.auth-concept-switch button {
+  width: 29px;
+  height: 29px;
+  padding: 0;
+  color: #536875;
+  background: transparent;
+  border: 0;
+  border-radius: 50%;
+  font-size: 10px;
+  font-weight: 800;
+}
+.auth-concept-switch button.active {
+  color: #fff;
+  background: #138ed0;
+}
+.auth-card-brand {
+  display: grid;
+  justify-items: center;
+  gap: 2px;
+  margin-bottom: 18px;
+}
+.auth-card-brand > strong {
+  font-size: 18px;
+}
+.auth-card-brand > small {
+  color: var(--muted);
+  font-size: 9px;
+}
+.auth-card-brand .mobile-logo {
+  margin: 0 0 6px;
+}
+.auth-feature-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 20px;
+  color: #bed0db;
+  font-size: 9px;
+  font-weight: 700;
+}
+.auth-feature-row i {
+  width: 3px;
+  height: 3px;
+  background: currentColor;
+  border-radius: 50%;
+}
+

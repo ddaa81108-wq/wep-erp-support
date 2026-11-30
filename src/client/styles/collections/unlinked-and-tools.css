@@ -1,0 +1,224 @@
+.collection-close-exception { display: flex; align-items: center; gap: 8px; font-size: 12px; }
+.collection-close-exception input { width: 18px; height: 18px; flex: 0 0 auto; }
+.collection-close-reason { display: grid; gap: 6px; margin-block: 12px; font-size: 12px; }
+.collection-close-reason textarea { width: 100%; box-sizing: border-box; resize: vertical; min-height: 65px; border: 1px solid var(--line); border-radius: 8px; padding: 8px; background: var(--paper); color: var(--ink); font: inherit; }
+.compact-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 34px;
+  padding: 7px 11px;
+  border-radius: 8px;
+  font-size: 9px;
+  font-weight: 800;
+  touch-action: manipulation;
+}
+.unlinked-create-panel > header h2,
+.unlinked-create-panel > header p {
+  margin: 0;
+}
+.unlinked-create-panel > header p {
+  margin-top: 3px;
+  color: var(--muted);
+  font-size: 9px;
+}
+.unlinked-create-panel form {
+  display: grid;
+  grid-template-columns: minmax(180px, 1fr) minmax(120px, 0.45fr) auto;
+  align-items: end;
+  gap: 7px;
+  margin-top: 8px;
+}
+.unlinked-create-panel label,
+.collection-link-dialog > label,
+.collection-candidate-search label {
+  display: grid;
+  gap: 3px;
+  color: var(--muted);
+  font-size: 8px;
+  font-weight: 800;
+}
+.unlinked-create-panel input,
+.collection-link-dialog input,
+.collection-link-dialog select {
+  width: 100%;
+  min-width: 0;
+  padding: 7px 8px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: var(--surface);
+  color: var(--ink);
+  font: inherit;
+  font-size: 10px;
+}
+.unlinked-receipt-card,
+.unlinked-admin-card.status-pending {
+  background: #4f5f73;
+}
+.unlinked-receipt-card.status-approved,
+.unlinked-admin-card.status-approved {
+  background: #178447;
+}
+.collection-link-dialog {
+  display: grid;
+  gap: 9px;
+  width: min(560px, 100%) !important;
+}
+.collection-link-dialog > header {
+  display: flex;
+  align-items: start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.collection-link-dialog > header p {
+  margin: 2px 0 0;
+}
+.collection-link-dialog .icon-button {
+  padding: 6px;
+}
+.collection-link-mode {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px !important;
+}
+.collection-link-mode button {
+  min-height: 38px;
+  background: var(--surface);
+  color: var(--ink);
+}
+.collection-link-mode button.selected {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #fff;
+}
+.collection-new-account-choice {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px !important;
+}
+.collection-new-account-choice > strong,
+.collection-new-account-choice > p {
+  grid-column: 1 / -1;
+}
+.collection-new-account-choice > label {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  min-height: 42px;
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  color: var(--ink);
+  font-size: 10px;
+  font-weight: 800;
+}
+.collection-new-account-choice > label.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.collection-new-account-choice input {
+  width: auto;
+}
+.collection-candidate-search {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+}
+.collection-link-candidates {
+  display: grid !important;
+  gap: 4px !important;
+  max-height: 210px;
+  overflow: auto;
+}
+.collection-link-candidates > label {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  cursor: pointer;
+}
+.collection-link-candidates > label.selected {
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 10%, var(--surface));
+}
+.collection-link-candidates span {
+  display: grid;
+}
+.collection-link-candidates strong {
+  font-size: 10px;
+}
+.collection-link-candidates small {
+  color: var(--muted);
+  font-size: 8px;
+}
+.collection-link-candidates b {
+  font-size: 10px;
+}
+.collection-link-dialog .dialog-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+@media (max-width: 700px) {
+  .collection-metrics {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .review-list article {
+    grid-template-columns: 1fr auto;
+  }
+  .review-list article > div {
+    grid-column: 1/-1;
+  }
+  .unlinked-create-panel form {
+    grid-template-columns: 1fr;
+  }
+  .employee-collections-page .topbar {
+    gap: 7px;
+  }
+  .employee-collections-page .topbar > div {
+    min-width: 0;
+  }
+  .employee-collections-page .compact-action {
+    flex: 0 0 auto;
+    min-height: 40px;
+    padding-inline: 12px;
+    white-space: nowrap;
+  }
+  .unlinked-create-panel {
+    min-width: 0;
+    overflow: hidden;
+  }
+  .unlinked-create-panel input,
+  .unlinked-create-panel button {
+    min-height: 44px;
+    font-size: 12px;
+    touch-action: manipulation;
+  }
+  .unlinked-create-panel > header p {
+    font-size: 10px;
+    line-height: 1.7;
+  }
+  .collection-link-dialog {
+    max-height: calc(100dvh - 24px);
+    overflow-y: auto;
+  }
+  .collection-link-mode,
+  .collection-new-account-choice {
+    grid-template-columns: 1fr;
+  }
+  .collection-link-mode button,
+  .collection-new-account-choice > label,
+  .collection-link-dialog .dialog-actions button {
+    min-height: 44px;
+    font-size: 11px;
+    touch-action: manipulation;
+  }
+  .collection-new-account-choice > strong,
+  .collection-new-account-choice > p {
+    grid-column: auto;
+  }
+}
+
