@@ -14,10 +14,12 @@ html:root[data-theme] body .workspace.workspace[class] .purchase-register .purch
   button { min-height:30px; margin:0; padding:4px 8px; font-size:11px; border-radius:4px; background:var(--paper)!important; color:var(--ink)!important; border:1px solid var(--line); }
 }
 html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] .purchase-register .purchase-day-divider {
-  grid-template-columns:var(--purchase-columns)!important; min-width:1020px!important; gap:7px!important; padding-inline:12px!important;
+  grid-template-columns:var(--purchase-columns)!important; min-width:1176px!important; gap:7px!important; padding-inline:12px!important; min-height:30px!important; padding-block:2px!important;
   background:var(--cp-soft)!important; color:var(--cp-ink)!important; border-color:var(--cp-line)!important;
   .purchase-divider-info { padding-inline:0; }
   .purchase-divider-info :is(b,em,span) { color:var(--cp-ink)!important; background:transparent!important; }
+  .purchase-divider-info em { padding:1px 5px; line-height:16px; }
+  .purchase-divider-value { font-size:16px!important; line-height:1.3; }
 }
 @media(max-width:900px) {
   html:root[data-theme]:not([data-royal-shell='cockpit']) body .workspace.workspace[class] .purchase-register .purchase-day-divider {

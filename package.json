@@ -73,7 +73,7 @@
     "test:cockpit-workspaces-ui": "node tests/cockpit-workspace-layouts-ui.ts",
     "test:cockpit-entry-forms-ui": "node tests/cockpit-entry-forms-ui.ts",
     "test:cockpit-report-columns-ui": "node tests/cockpit-report-columns-ui.ts",
-    "test:cockpit-purchase-viewport-ui": "node tests/cockpit-purchase-viewport-ui.ts",
+    "test:cockpit-purchase-viewport-ui": "node tests/cockpit-purchase-viewport-ui.ts && node tests/purchase-compact-million-ui.ts",
     "test:header-preferences-ui": "node tests/header-preferences-ui.ts",
     "test:routing-card-surface-ui": "node tests/routing-card-surface-ui.ts",
     "test:personal-vault-ui": "node tests/personal-vault-ui.ts && node tests/personal-ledger-scroll-ui.ts"

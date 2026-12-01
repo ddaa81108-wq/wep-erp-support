@@ -123,7 +123,7 @@ try {
           );
         assert.ok(
           buttons.every(
-            (button) => Math.abs(button.w - buttons[0].w) < 2 && button.h === 36 && button.radius === '5px',
+            (button) => Math.abs(button.w - buttons[0].w) < 2 && button.h === 36 && button.radius === '6px',
           ),
           'Four sidebar buttons share dimensions and shape',
         );
