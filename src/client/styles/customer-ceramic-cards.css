@@ -8,6 +8,10 @@ html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-custome
 html:root[data-theme='dark'][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) {
   --ceramic-paper: linear-gradient(135deg,#fafbf8 20%,#f1f2ec 60%,#e4e3da);
 }
+/* Approved warm ivory, customers only; retain readable state colors in both themes. */
+html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers {
+  --ceramic-paper: linear-gradient(135deg,#faf7ef,#f3eee1 60%,#e8dfca);
+}
 html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-grid {
   grid-template-columns: repeat(auto-fill,minmax(min(180px,100%),1fr));
 }

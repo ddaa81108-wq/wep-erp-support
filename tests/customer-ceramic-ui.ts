@@ -79,6 +79,10 @@ try {
         await expect(card).toHaveCSS('border-top-color', 'rgb(20, 41, 67)');
         assert.ok((await card.evaluate(el => getComputedStyle(el).boxShadow)).includes('rgb(27, 48, 75)'), 'Same navy frame in day and night');
         assert.ok((await card.evaluate(el => getComputedStyle(el).backgroundImage)).includes('linear-gradient'));
+        const paper = await card.evaluate(el => getComputedStyle(el).backgroundImage);
+        if (section === 'customers') {
+          assert.ok(paper.includes('rgb(243, 238, 225)') && paper.includes('rgb(232, 223, 202)'), 'Approved warm ivory in day and night');
+        } else assert.ok(!paper.includes('rgb(243, 238, 225)'), 'Other sections retain their own card backgrounds');
         const state = card.locator('.customer-card-label');
         await expect(state).toBeVisible();
         await expect(state).toHaveCSS('color', 'rgb(255, 255, 255)');
