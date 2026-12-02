@@ -83,7 +83,10 @@ try {
         await expect(page.locator('.readability-control')).toHaveCount(1);
         if (width > 900) {
           const rail = await page.locator('.sidebar').boundingBox();
-          assert.ok(rail && rail.width === 104, 'Single compact navigation rail with visible section names');
+          assert.ok(rail && rail.width === 82, 'Approved compact right navigation rail');
+          const labelsFit = await page.locator('.sidebar nav .navigation-section-label').evaluateAll(labels =>
+            labels.length > 0 && labels.every(label => label.clientWidth > 0 && label.scrollWidth <= label.clientWidth + 1));
+          assert.ok(labelsFit, 'Section names remain visible inside the approved rail');
           const upper = await page.locator('.dashboard-section-title,.global-account-search,.readability-control,.sync-status,.notification-center').evaluateAll(nodes => nodes.map(el => ({ class: el.className, x: el.getBoundingClientRect().x })));
           const x = (selector: string) => upper.find(item => item.class.includes(selector))!.x;
           assert.ok(x('dashboard-section-title') > x('global-account-search') && x('global-account-search') > x('readability-control') && x('readability-control') > x('sync-status') && x('sync-status') > x('notification-center'), 'Requested first-row RTL order');
