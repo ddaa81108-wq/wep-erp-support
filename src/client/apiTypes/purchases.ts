@@ -1,3 +1,4 @@
+import type { PurchaseContinuousSummary } from '../../shared/purchaseContinuous.ts';
 export type PurchaseMerchantKey = 'al_bayan' | 'simsim';
 
 export type PurchaseEntry = {
@@ -28,8 +29,12 @@ export type PurchaseEntry = {
 };
 
 export type PurchasesPage = {
-  orderedEntryIds?:string[];
-  entryDays?:Record<string,Pick<PurchaseEntry,'dayVersion'|'dayStatus'|'dayClosingDebtUnits'|'correctionOpen'>>;
+  continuous?: PurchaseContinuousSummary;
+  orderedEntryIds?: string[];
+  entryDays?: Record<
+    string,
+    Pick<PurchaseEntry, 'dayVersion' | 'dayStatus' | 'dayClosingDebtUnits' | 'correctionOpen'>
+  >;
   merchant: { key: PurchaseMerchantKey; name: string };
   day: {
     id: string;

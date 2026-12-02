@@ -4,8 +4,14 @@ import type { PurchaseEntry, PurchaseMerchantKey } from '../../api.ts';
 import { PURCHASE_TYPES, purchaseNumber, purchaseDraftIsBlank } from './purchaseEditorModel.ts';
 import { usePurchaseEditor } from './usePurchaseEditor.ts';
 import { purchasePreviewBalance } from './purchaseRunningBalance.ts';
+import { PurchaseDateCell } from './PurchaseDateCell.tsx';
+import { PurchaseTypePicker } from './PurchaseTypePicker.tsx';
+import { purchaseTypeOptions, type PurchaseTypeOption } from './purchaseTypeOptions.ts';
+const defaultTypeOptions = purchaseTypeOptions([]);
 
 type Props = {
+  continuous?: boolean;
+  typeOptions?: readonly PurchaseTypeOption[];
   entry?: PurchaseEntry;
   dayVersion: number;
   balanceBeforeUnits: number | null;
@@ -29,6 +35,8 @@ export function PurchaseInlineEditor({
   saved,
   setBusy,
   setMessage,
+  continuous = false,
+  typeOptions = defaultTypeOptions,
 }: Props) {
   const { draft, result, remaining, set, choose, commit, keys, confirmLeave } = usePurchaseEditor({
     entry,
@@ -43,29 +51,42 @@ export function PurchaseInlineEditor({
   const runningBalance =
     !entry && purchaseDraftIsBlank(draft) ? null : purchasePreviewBalance(balanceBeforeUnits, remaining);
   return (
-    <div className="purchase-grid purchase-inline-editor">
+    <div className={`purchase-grid purchase-inline-editor${continuous ? ' purchase-continuous-editor' : ''}`}>
       <span className="purchase-sequence" data-label={uiText('التسلسل')}>
         {entry ? entry.sequence : uiText('جديد')}
       </span>
+      {continuous && <PurchaseDateCell iso={entry?.createdAt} automatic={!entry} />}
       <span className="inline-types" data-label={uiText('النوع')}>
-        {PURCHASE_TYPES.map(([code, label]) => (
-          <button
-            type="button"
-            key={code}
-            data-kind={code}
-            aria-pressed={draft.itemCode === code}
-            className={draft.itemCode === code ? 'active' : ''}
-            onClick={() => choose(code, code === 'vodafone_cash' ? 'فودافون كاش' : label)}
-          >
-            {uiText(label)}
-          </button>
-        ))}
-        <input
-          aria-label={uiText('نوع آخر')}
-          value={draft.itemCode === 'custom' ? draft.itemLabel : ''}
-          placeholder={uiText('آخر')}
-          onChange={(event) => choose('custom', event.target.value)}
-        />
+        {continuous ? (
+          <PurchaseTypePicker
+            value={draft.itemLabel}
+            code={draft.itemCode}
+            options={typeOptions}
+            choose={choose}
+            autoFocus={Boolean(entry)}
+          />
+        ) : (
+          <>
+            {PURCHASE_TYPES.map(([code, label]) => (
+              <button
+                type="button"
+                key={code}
+                data-kind={code}
+                aria-pressed={draft.itemCode === code}
+                className={draft.itemCode === code ? 'active' : ''}
+                onClick={() => choose(code, code === 'vodafone_cash' ? 'فودافون كاش' : label)}
+              >
+                {uiText(label)}
+              </button>
+            ))}
+            <input
+              aria-label={uiText('نوع آخر')}
+              value={draft.itemCode === 'custom' ? draft.itemLabel : ''}
+              placeholder={uiText('آخر')}
+              onChange={(event) => choose('custom', event.target.value)}
+            />
+          </>
+        )}
       </span>
       <span data-label={uiText('القيمة ج.م')}>
         <input
@@ -78,24 +99,38 @@ export function PurchaseInlineEditor({
         />
       </span>
       <span className="operation-buttons" data-label={uiText('العملية')}>
-        <button
-          type="button"
-          className={draft.mode === 'multiply' ? 'active' : ''}
-          data-mode="multiply"
-          aria-pressed={draft.mode === 'multiply'}
-          onClick={() => set('mode', 'multiply')}
-        >
-          ×
-        </button>
-        <button
-          type="button"
-          className={draft.mode === 'divide' ? 'active' : ''}
-          data-mode="divide"
-          aria-pressed={draft.mode === 'divide'}
-          onClick={() => set('mode', 'divide')}
-        >
-          ÷
-        </button>
+        {continuous ? (
+          <button
+            className="purchase-operation-switch"
+            type="button"
+            aria-label={uiText('تبديل عملية الحساب')}
+            title={uiText('اضغط لتبديل الضرب والقسمة')}
+            onClick={() => set('mode', draft.mode === 'multiply' ? 'divide' : 'multiply')}
+          >
+            {draft.mode === 'multiply' ? '×' : '÷'}
+          </button>
+        ) : (
+          <>
+            <button
+              type="button"
+              className={draft.mode === 'multiply' ? 'active' : ''}
+              data-mode="multiply"
+              aria-pressed={draft.mode === 'multiply'}
+              onClick={() => set('mode', 'multiply')}
+            >
+              ×
+            </button>
+            <button
+              type="button"
+              className={draft.mode === 'divide' ? 'active' : ''}
+              data-mode="divide"
+              aria-pressed={draft.mode === 'divide'}
+              onClick={() => set('mode', 'divide')}
+            >
+              ÷
+            </button>
+          </>
+        )}
       </span>
       <span data-label={uiText('السعر')}>
         <input

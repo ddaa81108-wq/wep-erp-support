@@ -7,6 +7,7 @@ import { usePurchaseRefreshRecovery } from './usePurchaseRefreshRecovery.ts';
 import { readPurchaseSnapshot } from './readPurchaseSnapshot.ts';
 import { purchaseErrorText } from './purchaseEditorModel.ts';
 import { flushBeforeNavigation } from '../../dashboard/navigationGuards.ts';
+import { usePurchasePeriodRefresh } from './usePurchasePeriodRefresh.ts';
 
 export function usePurchasesPage() {
   const [merchant, setMerchant] = useState<PurchaseMerchantKey>('al_bayan');
@@ -62,7 +63,7 @@ export function usePurchasesPage() {
           background &&
           [...dirtyEntryIds.current].some((id) => {
             const entry = next.entries.find((item) => item.id === id);
-            return !entry || (entry.dayStatus === 'finalized' && !entry.correctionOpen);
+            return !entry || (!next.continuous && entry.dayStatus === 'finalized' && !entry.correctionOpen);
           })
         )
           throw new Error('An edited purchase row was removed or locked remotely');
@@ -94,6 +95,8 @@ export function usePurchasesPage() {
     return invalidateReads;
   }, [merchant, load, invalidateReads]);
   const { refreshAfterCommit, refreshPending } = usePurchaseRefreshRecovery(merchant, load, setMessage);
+  const refreshPeriod = useCallback(() => load(merchant, true, true), [merchant, load]);
+  usePurchasePeriodRefresh(page?.continuous?.date, refreshPeriod);
   useRealtimeRefresh({
     enabled: Boolean(page),
     initialSnapshotProvided: true,

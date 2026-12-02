@@ -1,0 +1,81 @@
+/* Isolated approved continuous view; legacy layouts stay unlayered. */
+@layer purchase-continuous-view {
+  html:root[data-theme]
+    body
+    .workspace.workspace[class]
+    .purchases-page.purchase-continuous[data-register='continuous'] {
+    .purchase-continuous-editor {
+      background: var(--pc-soft) !important;
+      border-top: 1px solid var(--pc-gold) !important;
+    }
+    .purchase-continuous-editor > .inline-types {
+      display: block !important;
+      padding: 4px 5px !important;
+    }
+    .purchase-continuous-editor input {
+      width: 100% !important;
+      min-width: 0;
+      min-height: 33px !important;
+      height: 33px !important;
+      padding: 3px 4px !important;
+      border: 1px solid var(--pc-line) !important;
+      border-radius: 4px !important;
+      background: var(--pc-paper) !important;
+      color: var(--pc-ink) !important;
+      font:
+        600 16px Arial,
+        sans-serif !important;
+      text-align: center;
+    }
+    .purchase-continuous-editor .purchase-type-picker > input {
+      font:
+        700 12px Cairo,
+        sans-serif !important;
+      text-align: start;
+      padding-inline-end: 20px !important;
+    }
+    .purchase-continuous-editor .operation-buttons {
+      display: flex !important;
+      flex-direction: row !important;
+    }
+    .purchase-continuous-editor .purchase-operation-switch {
+      width: 28px !important;
+      min-width: 0 !important;
+      min-height: 30px !important;
+      height: 30px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      background: transparent !important;
+      color: var(--pc-ink) !important;
+      font:
+        700 20px Arial,
+        sans-serif !important;
+    }
+    .purchase-actions {
+      display: flex !important;
+      flex-direction: row !important;
+      gap: 4px !important;
+    }
+    .purchase-actions button {
+      display: grid;
+      place-items: center;
+      width: 25px !important;
+      height: 28px !important;
+      min-height: 28px !important;
+      padding: 0 !important;
+      border: 1px solid var(--pc-line) !important;
+      border-radius: 4px !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      color: #17815b !important;
+    }
+    .purchase-actions .danger {
+      color: #bc4053 !important;
+    }
+    .purchase-continuous-editor .purchase-actions > button:first-child {
+      background: #bd964c !important;
+      border-color: #af873c !important;
+      color: #10243b !important;
+    }
+  }
+}

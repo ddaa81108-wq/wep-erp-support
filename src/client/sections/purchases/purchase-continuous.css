@@ -1,0 +1,4 @@
+/* One entry point; presentation modules stay small and independently maintainable. */
+@import './purchase-continuous-register.css';
+@import './purchase-continuous-editor.css';
+@import './purchase-continuous-footer.css';

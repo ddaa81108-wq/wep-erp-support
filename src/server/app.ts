@@ -1,4 +1,9 @@
-import { startDatabaseActivity, databaseActivity, validActivityDay, activityToday } from './db/databaseActivity.ts';
+import {
+  startDatabaseActivity,
+  databaseActivity,
+  validActivityDay,
+  activityToday,
+} from './db/databaseActivity.ts';
 import { BUILD_INFO } from '../shared/buildInfo.ts';
 import { withoutDatabaseMeasurement } from './db/databaseInstrumentation.ts';
 import { databaseMonitor } from './domain/databaseMonitor.ts';
@@ -102,23 +107,43 @@ async function route(
         apiVersion: API_VERSION,
         schemaVersion: SCHEMA_VERSION,
         uiVersion: UI_VERSION,
+        purchaseRegisterMode: config.purchaseContinuous ? 'continuous' : 'daily',
         build: BUILD_INFO,
         time: nowIso(),
       },
     });
   }
 
-  if (await routePublicAccount({
-    database, config, request, response, url, method, correlationId,
-  })) return;
+  if (
+    await routePublicAccount({
+      database,
+      config,
+      request,
+      response,
+      url,
+      method,
+      correlationId,
+    })
+  )
+    return;
 
   const user = requireUser(database, request);
 
   if (MUTATING_METHODS.has(method)) requireMutationSafety(request, user);
 
-  if (await routeAuthenticatedAccount({
-    database, config, request, response, url, method, correlationId, user,
-  })) return;
+  if (
+    await routeAuthenticatedAccount({
+      database,
+      config,
+      request,
+      response,
+      url,
+      method,
+      correlationId,
+      user,
+    })
+  )
+    return;
 
   if (user.mustChangePassword) {
     throw new HttpError(
@@ -129,22 +154,31 @@ async function route(
   }
   if (await personalVault.route({ user, request, response, url })) return;
 
-  if (method === 'GET' && ['/api/operations/database-activity/live','/api/operations/database-activity/daily'].includes(url.pathname)) {
+  if (
+    method === 'GET' &&
+    ['/api/operations/database-activity/live', '/api/operations/database-activity/daily'].includes(
+      url.pathname,
+    )
+  ) {
     requireBackupOwner(database, user);
     const activity = databaseActivity(database);
     if (!activity) throw new HttpError(503, 'ACTIVITY_UNAVAILABLE', 'قياس النشاط غير متاح.');
     if (url.pathname.endsWith('/live')) return sendJson(response, 200, { ok: true, data: activity.live() });
     const day = url.searchParams.get('day') ?? activityToday();
-    if (!validActivityDay(day)) throw badRequest('INVALID_ACTIVITY_DAY', 'اختر يومًا من آخر 30 يومًا بتوقيت ليبيا.');
+    if (!validActivityDay(day))
+      throw badRequest('INVALID_ACTIVITY_DAY', 'اختر يومًا من آخر 30 يومًا بتوقيت ليبيا.');
     return sendJson(response, 200, { ok: true, data: activity.daily(day) });
   }
   if (method === 'GET' && url.pathname === '/api/operations/database-monitor') {
     requireBackupOwner(database, user);
     return sendJson(response, 200, { ok: true, data: await databaseMonitor(database, config) });
   }
-  if (await routeBrowserPush(database,config,user,request,response,url)) return;
+  if (await routeBrowserPush(database, config, user, request, response, url)) return;
   if (await routeMobilePush(database, user, request, response, url)) return;
-  if(method==='GET'&&url.pathname==='/api/account-search'){routeAccountSearch(database,user,url,response);return;}
+  if (method === 'GET' && url.pathname === '/api/account-search') {
+    routeAccountSearch(database, user, url, response);
+    return;
+  }
 
   if (method === 'GET' && url.pathname === '/api/events') {
     if (
@@ -156,13 +190,13 @@ async function route(
       !user.permissions.has('collections.read') &&
       !user.permissions.has('masraweya.read') &&
       !user.permissions.has('purchases.read') &&
-      !user.permissions.has('treasury.read')
-      && !user.permissions.has('reports.read')
+      !user.permissions.has('treasury.read') &&
+      !user.permissions.has('reports.read')
     ) {
       throw forbidden('events.read');
     }
-    const lastEventId=request.headers['last-event-id'];
-    const after = eventCursor(typeof lastEventId==='string'?lastEventId:url.searchParams.get('after'));
+    const lastEventId = request.headers['last-event-id'];
+    const after = eventCursor(typeof lastEventId === 'string' ? lastEventId : url.searchParams.get('after'));
     if (!events.attach(response, after, { userId: user.id, sessionTokenHash: user.sessionTokenHash })) {
       throw unauthorized();
     }
@@ -179,8 +213,8 @@ async function route(
       !user.permissions.has('collections.read') &&
       !user.permissions.has('masraweya.read') &&
       !user.permissions.has('purchases.read') &&
-      !user.permissions.has('treasury.read')
-      && !user.permissions.has('reports.read')
+      !user.permissions.has('treasury.read') &&
+      !user.permissions.has('reports.read')
     ) {
       throw forbidden('events.read');
     }
@@ -206,6 +240,7 @@ async function route(
 
   if (
     await routeFinancialWork({
+      purchaseContinuous: config.purchaseContinuous,
       database,
       events,
       request,
@@ -218,9 +253,7 @@ async function route(
   )
     return;
 
-  if (
-    await routeReports({ database, request, response, user, url, method })
-  ) return;
+  if (await routeReports({ database, request, response, user, url, method })) return;
 
   if (
     await routeTreasury({
@@ -321,8 +354,13 @@ export function createApp(
       if (enforcePublicHttps(request, response, config.publicOrigin)) return;
       response.setHeader('X-Correlation-Id', correlationId);
       const monitoring = (request.url ?? '').split('?')[0];
-      if (monitoring === '/api/operations/database-monitor' || monitoring.startsWith('/api/operations/database-activity/')) {
-        await withoutDatabaseMeasurement(() => route(database, config, events, request, response, correlationId, personalVault));
+      if (
+        monitoring === '/api/operations/database-monitor' ||
+        monitoring.startsWith('/api/operations/database-activity/')
+      ) {
+        await withoutDatabaseMeasurement(() =>
+          route(database, config, events, request, response, correlationId, personalVault),
+        );
       } else await route(database, config, events, request, response, correlationId, personalVault);
     } catch (error) {
       if (response.headersSent) {

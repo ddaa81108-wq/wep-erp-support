@@ -1,6 +1,6 @@
 import { uiText } from '../../i18n/language.ts';
 import { flushBeforeNavigation } from '../../dashboard/navigationGuards.ts';
-import { useRef } from 'react';
+import { useMemo, useRef } from 'react';
 import { useCockpitAppearance } from '../../components/useCockpitAppearance.ts';
 import { usePurchaseRegisterScroll } from './usePurchaseRegisterScroll.ts';
 import { ChevronDown } from 'lucide-react';
@@ -11,6 +11,8 @@ import { PurchaseEntryGroup } from './PurchaseEntryGroup.tsx';
 import { PurchaseRegisterTotals } from './PurchaseRegisterTotals.tsx';
 import { PurchaseDayDivider } from './PurchaseDayDivider.tsx';
 import { purchaseRunningBalances } from './purchaseRunningBalance.ts';
+import { purchaseTypeOptions } from './purchaseTypeOptions.ts';
+import { PurchaseContinuousFooter } from './PurchaseContinuousFooter.tsx';
 
 type PurchaseRegisterProps = {
   purchases: ReturnType<typeof usePurchasesPage>;
@@ -36,13 +38,21 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
     toggleCorrection,
     older,
   } = purchases;
+  const typeOptions = useMemo(() => purchaseTypeOptions(entries), [entries]);
   const hasPage = page !== null;
   const cockpit = useCockpitAppearance();
-  usePurchaseRegisterScroll(registerRef, hasPage, `${merchant}:${page?.day.dayNumber}`, cockpit);
+  usePurchaseRegisterScroll(
+    registerRef,
+    hasPage,
+    `${merchant}:${page?.day.dayNumber}`,
+    cockpit,
+    Boolean(page?.continuous),
+  );
 
   if (!page) return null;
   const runningBalances = purchaseRunningBalances(entries, page.day.totalDebtUnits);
   const emptyCurrentDay = !entries.some((entry) => entry.dayId === page.day.id);
+  const continuous = Boolean(page.continuous);
 
   return (
     <div className="purchase-register" ref={registerRef}>
@@ -52,13 +62,15 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
           {uiText('تحميل معاملات أقدم')}
         </button>
       )}
-      <PurchaseRegisterHeader />
+      <PurchaseRegisterHeader continuous={continuous} />
       {entries.map((entry, index) => {
         return (
           <PurchaseEntryGroup
             key={entry.id}
             entry={entry}
-            showSeparator={index === 0 || entries[index - 1].dayNumber !== entry.dayNumber}
+            showSeparator={!continuous && (index === 0 || entries[index - 1].dayNumber !== entry.dayNumber)}
+            continuous={continuous}
+            typeOptions={typeOptions}
             balanceBeforeUnits={runningBalances.get(entry.id)?.before ?? null}
             runningBalanceUnits={runningBalances.get(entry.id)?.after ?? null}
             partialOpening={index === 0 && page.nextBefore !== null}
@@ -86,7 +98,7 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
       })}
       {(canWrite || emptyCurrentDay) && (
         <div className={`purchase-day-entry purchase-day-tone-${page.day.dayNumber % 5}`}>
-          {emptyCurrentDay && (
+          {emptyCurrentDay && !continuous && (
             <PurchaseDayDivider
               dayNumber={page.day.dayNumber}
               businessDate={page.day.businessDate}
@@ -96,6 +108,8 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
           )}
           {canWrite && (
             <PurchaseInlineEditor
+              continuous={continuous}
+              typeOptions={typeOptions}
               key={`${merchant}:${page.day.dayNumber}`}
               dayVersion={page.day.version}
               balanceBeforeUnits={page.day.totalDebtUnits}
@@ -118,7 +132,11 @@ export function PurchaseRegister({ purchases, canWrite, canFinalize }: PurchaseR
           )}
         </div>
       )}
-      <PurchaseRegisterTotals totals={page.registerTotals} />
+      {continuous ? (
+        <PurchaseContinuousFooter page={page} />
+      ) : (
+        <PurchaseRegisterTotals totals={page.registerTotals} />
+      )}
     </div>
   );
 }

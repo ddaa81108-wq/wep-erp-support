@@ -6,6 +6,7 @@
 @import './cockpit-entry-forms.css';
 @import './cockpit-purchase-entry.css';
 @import './cockpit-purchase-register.css';
+@import './cockpit-approved-sidebar.css';
 /* Local third appearance: navy / ivory / muted gold. Account cards are excluded. */
 :root[data-royal-shell='cockpit'] { --cp-bg:#f5f3ee; --cp-paper:#fffefa; --cp-ink:#17263b; --cp-muted:#677080; --cp-line:#d8cbb1; --cp-gold:#a77e30; --cp-soft:#eee7d8; --cp-nav:#10233e; }
 :root[data-theme='dark'][data-royal-shell='cockpit'] { --cp-bg:#101722; --cp-paper:#1b2636; --cp-ink:#f2f0e8; --cp-muted:#bac3cf; --cp-line:#5b5548; --cp-gold:#dfbc73; --cp-soft:#2c3543; --cp-nav:#0b1729; }

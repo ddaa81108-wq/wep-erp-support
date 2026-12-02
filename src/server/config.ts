@@ -33,6 +33,7 @@ export type ServerConfig = {
   internetProbeCacheMs: number;
   backupDirectory?: string;
   personalVaultDirectory?: string;
+  purchaseContinuous?: boolean;
   publicOrigin?: string;
   pushPublicKey?: string;
   pushPrivateKey?: string;
@@ -58,6 +59,7 @@ export function loadConfig(overrides: Partial<ServerConfig> = {}): ServerConfig 
     internetProbeCacheMs: overrides.internetProbeCacheMs ?? intFromEnv('ABDO_INTERNET_PROBE_CACHE_MS', 2_000),
     backupDirectory: overrides.backupDirectory ?? process.env.ABDO_BACKUP_DIRECTORY,
     personalVaultDirectory: overrides.personalVaultDirectory ?? process.env.ABDO_PERSONAL_VAULT_DIRECTORY,
+    purchaseContinuous: overrides.purchaseContinuous ?? process.env.ABDO_PURCHASE_CONTINUOUS === 'true',
     publicOrigin: overrides.publicOrigin ?? process.env.ABDO_PUBLIC_ORIGIN,
     pushPublicKey: overrides.pushPublicKey ?? process.env.ABDO_PUSH_PUBLIC_KEY,
     pushPrivateKey: overrides.pushPrivateKey ?? process.env.ABDO_PUSH_PRIVATE_KEY,

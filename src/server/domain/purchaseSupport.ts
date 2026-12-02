@@ -173,11 +173,11 @@ export function ensureOpenDay(
   return db.prepare('SELECT * FROM purchase_days WHERE id=?').get(id) as Record<string, unknown>;
 }
 
-export function recalculate(db: AppDatabase, dayId: string, expectedVersion: number) {
+export function recalculate(db: AppDatabase, dayId: string, expectedVersion: number, continuous = false) {
   const day = db.prepare('SELECT * FROM purchase_days WHERE id=?').get(dayId) as
     Record<string, unknown> | undefined;
   if (!day) throw notFound('purchase_day');
-  if (String(day.status) !== 'draft' && Number(day.correction_open) !== 1)
+  if (!continuous && String(day.status) !== 'draft' && Number(day.correction_open) !== 1)
     throw conflict('PURCHASE_DAY_FINALIZED', 'افتح تعديل اليوم المرحّل أولًا.');
   if (Number(day.version) !== expectedVersion)
     throw conflict('VERSION_CONFLICT', 'تغير سجل المشتريات من جلسة أخرى. حدّث البيانات.');

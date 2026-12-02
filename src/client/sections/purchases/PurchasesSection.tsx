@@ -5,6 +5,7 @@ import { PurchaseOpening } from './PurchaseOpening.tsx';
 import { PurchaseMetrics } from './PurchaseMetrics.tsx';
 import { PurchaseRegister } from './PurchaseRegister.tsx';
 import { usePurchasesPage } from './usePurchasesPage.ts';
+import './purchase-continuous.css';
 
 export function PurchasesSection({ user }: { user: User }) {
   const canWrite = user.role === 'admin' || user.permissions?.includes('purchases.write') === true;
@@ -14,13 +15,17 @@ export function PurchasesSection({ user }: { user: User }) {
   if (!page)
     return (
       <section className="purchases-page">
-        <div className="empty">{busy ? uiText("جارٍ التحميل…") : message}</div>
+        <div className="empty">{busy ? uiText('جارٍ التحميل…') : message}</div>
       </section>
     );
   const firstDay = page.day.dayNumber === 1 && purchases.entries.length === 0;
   return (
-    <section className="purchases-page" dir={direction}>
-      <h1 className="purchase-section-title">{uiText("قسم المشتريات")}</h1>
+    <section
+      className={`purchases-page${page.continuous ? ' purchase-continuous' : ''}`}
+      data-register={page.continuous ? 'continuous' : undefined}
+      dir={direction}
+    >
+      <h1 className="purchase-section-title">{uiText('قسم المشتريات')}</h1>
       <PurchaseRegister purchases={purchases} canWrite={canWrite} canFinalize={canFinalize} />
       {message && <div className="purchase-message">{message}</div>}
       {firstDay && canWrite && (
@@ -32,18 +37,19 @@ export function PurchasesSection({ user }: { user: User }) {
           setMessage={setMessage}
         />
       )}
-      <div className="purchase-workbar"><PurchaseMetrics day={page.day} />
-      <PurchaseActionDock
-        merchant={merchant}
-        busy={busy}
-        canWrite={canWrite}
-        canFinalize={canFinalize}
-        dayNumber={page.day.dayNumber}
-        selectMerchant={setMerchant}
-        finalize={finalize}
-      />
+      <div className="purchase-workbar">
+        {!page.continuous && <PurchaseMetrics day={page.day} />}
+        <PurchaseActionDock
+          merchant={merchant}
+          busy={busy}
+          canWrite={canWrite}
+          canFinalize={canFinalize}
+          dayNumber={page.day.dayNumber}
+          selectMerchant={setMerchant}
+          finalize={finalize}
+          continuous={Boolean(page.continuous)}
+        />
       </div>
     </section>
   );
 }
-

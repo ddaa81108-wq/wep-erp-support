@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
-import { warnDuplicate } from './duplicateWarning.ts';
+import { warnDuplicate, todayRange } from './duplicateWarning.ts';
+import { requireContinuousHistoryPermission } from './purchaseContinuous.ts';
 import type { AppDatabase } from '../db/database.ts';
 import { inImmediateTransaction, nowIso } from '../db/database.ts';
 import { conflict, notFound } from '../http/errors.ts';
@@ -26,6 +27,7 @@ export function createPurchaseEntry(
   keyValue: unknown,
   input: Record<string, unknown>,
   correlationId: string,
+  continuous = false,
 ) {
   const key = merchantKey(keyValue);
   const idempotency = requestId(input.requestId);
@@ -39,11 +41,32 @@ export function createPurchaseEntry(
     const expectedDayVersion = integer(input.expectedDayVersion, 'إصدار اليوم');
     if (Number(day.version) !== expectedDayVersion)
       throw conflict('VERSION_CONFLICT', 'تغير سجل المشتريات من جلسة أخرى.');
-    warnDuplicate(input, () => Boolean(db.prepare(`SELECT 1 FROM purchase_entries
+    const range = todayRange();
+    warnDuplicate(input, () =>
+      Boolean(
+        db
+          .prepare(
+            `SELECT 1 FROM purchase_entries
       WHERE organization_id=? AND merchant_id=? AND day_id=? AND item_code=? AND item_label=?
         AND egp_value_units=? AND result_units=? AND paid_units=? AND vodafone_consumed_units=?
-        AND deleted_at IS NULL LIMIT 1`).get(actor.organizationId, String(merchant.id), String(day.id),
-      parsed.code, parsed.label, parsed.egpValueUnits, parsed.result, parsed.paidUnits, parsed.vodafoneConsumedUnits)));
+        AND deleted_at IS NULL AND (?=0 OR (created_at>=? AND created_at<?)) LIMIT 1`,
+          )
+          .get(
+            actor.organizationId,
+            String(merchant.id),
+            String(day.id),
+            parsed.code,
+            parsed.label,
+            parsed.egpValueUnits,
+            parsed.result,
+            parsed.paidUnits,
+            parsed.vodafoneConsumedUnits,
+            Number(continuous),
+            range.start,
+            range.end,
+          ),
+      ),
+    );
     const entryId = randomUUID();
     const at = nowIso();
     const sequence = Number(merchant.next_sequence);
@@ -101,6 +124,7 @@ export function updatePurchaseEntry(
   entryId: string,
   input: Record<string, unknown>,
   correlationId: string,
+  continuous = false,
 ) {
   const key = merchantKey(keyValue);
   const idempotency = requestId(input.requestId);
@@ -121,7 +145,8 @@ export function updatePurchaseEntry(
       )
       .get(entryId, actor.organizationId) as Record<string, unknown> | undefined;
     if (!row || String(row.merchant_key) !== key) throw notFound('purchase_entry');
-    if (String(row.day_status) !== 'draft' && Number(row.correction_open) !== 1)
+    requireContinuousHistoryPermission(actor, row.day_status, continuous);
+    if (!continuous && String(row.day_status) !== 'draft' && Number(row.correction_open) !== 1)
       throw conflict('PURCHASE_DAY_FINALIZED', 'افتح تعديل اليوم المرحّل أولًا.');
     const expectedVersion = integer(input.expectedVersion, 'إصدار المعاملة');
     const expectedDayVersion = integer(input.expectedDayVersion, 'إصدار اليوم');
@@ -149,7 +174,7 @@ export function updatePurchaseEntry(
         expectedVersion,
       );
     if (Number(changed.changes) !== 1) throw conflict('VERSION_CONFLICT', 'تغيرت المعاملة أثناء الحفظ.');
-    recalculate(db, String(row.day_id), expectedDayVersion);
+    recalculate(db, String(row.day_id), expectedDayVersion, continuous);
     const linked = syncEgyptianLinkedAccounts(db, actor.organizationId, actor.id);
     audit(db, actor, 'purchases.entry.update', entryId, correlationId, {
       merchant: key,
@@ -176,6 +201,7 @@ export function deletePurchaseEntry(
   entryId: string,
   input: Record<string, unknown>,
   correlationId: string,
+  continuous = false,
 ) {
   const key = merchantKey(keyValue);
   const idempotency = requestId(input.requestId);
@@ -195,7 +221,8 @@ export function deletePurchaseEntry(
       )
       .get(entryId, actor.organizationId) as Record<string, unknown> | undefined;
     if (!row || String(row.merchant_key) !== key) throw notFound('purchase_entry');
-    if (String(row.day_status) !== 'draft' && Number(row.correction_open) !== 1)
+    requireContinuousHistoryPermission(actor, row.day_status, continuous);
+    if (!continuous && String(row.day_status) !== 'draft' && Number(row.correction_open) !== 1)
       throw conflict('PURCHASE_DAY_FINALIZED', 'افتح تعديل اليوم المرحّل أولًا.');
     const expectedVersion = integer(input.expectedVersion, 'إصدار المعاملة');
     const expectedDayVersion = integer(input.expectedDayVersion, 'إصدار اليوم');
@@ -204,7 +231,7 @@ export function deletePurchaseEntry(
     db.prepare(
       'UPDATE purchase_entries SET deleted_at=?,deleted_by_user_id=?,version=version+1 WHERE id=? AND version=?',
     ).run(nowIso(), actor.id, entryId, expectedVersion);
-    recalculate(db, String(row.day_id), expectedDayVersion);
+    recalculate(db, String(row.day_id), expectedDayVersion, continuous);
     const linked = syncEgyptianLinkedAccounts(db, actor.organizationId, actor.id);
     audit(db, actor, 'purchases.entry.delete', entryId, correlationId, {
       merchant: key,

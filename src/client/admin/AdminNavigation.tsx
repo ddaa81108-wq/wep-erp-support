@@ -19,40 +19,40 @@ export function AdminNavigation({ active, open }: Props) {
     <nav>
       <button className={active === 'customers' ? 'active' : ''} onPointerEnter={() => preloadSection('customers')} onFocus={() => preloadSection('customers')} onPointerDown={() => preloadSection('customers')} title={uiText("قسم ديون العملاء")} onClick={() => open('customers')}>
         <Users size={20} />
-        {uiText("قسم ديون العملاء")}</button>
+        <span className="navigation-section-label">{uiText("قسم ديون العملاء")}</span></button>
       <button className={active === 'collections' ? 'active' : ''} onPointerEnter={() => preloadSection('collections')} onFocus={() => preloadSection('collections')} onPointerDown={() => preloadSection('collections')} title={uiText("قسم استلامات الديون")} onClick={() => open('collections')}>
         <ClipboardCheck size={20} />
-        {uiText("قسم استلامات الديون")}</button>
+        <span className="navigation-section-label">{uiText("قسم استلامات الديون")}</span></button>
       <button className={active === 'companies' ? 'active' : ''} onPointerEnter={() => preloadSection('companies')} onFocus={() => preloadSection('companies')} onPointerDown={() => preloadSection('companies')} title={uiText("قسم ديون الشركات")} onClick={() => open('companies')}>
         <Building2 size={20} />
-        {uiText("قسم ديون الشركات")}</button>
+        <span className="navigation-section-label">{uiText("قسم ديون الشركات")}</span></button>
       <button
         className={active === 'libyan-deposits' ? 'active' : ''}
         onPointerEnter={() => preloadSection('libyan-deposits')} onFocus={() => preloadSection('libyan-deposits')} onPointerDown={() => preloadSection('libyan-deposits')} title={uiText("أمانات ليبية")} onClick={() => open('libyan-deposits')}
       >
         <WalletCards size={20} />
-        {uiText("أمانات ليبية")}</button>
+        <span className="navigation-section-label">{uiText("أمانات ليبية")}</span></button>
       <button
         className={active === 'egyptian-deposits' ? 'active' : ''}
         onPointerEnter={() => preloadSection('egyptian-deposits')} onFocus={() => preloadSection('egyptian-deposits')} onPointerDown={() => preloadSection('egyptian-deposits')} title={uiText("أمانات مصرية")} onClick={() => open('egyptian-deposits')}
       >
         <WalletCards size={20} />
-        {uiText("أمانات مصرية")}</button>
+        <span className="navigation-section-label">{uiText("أمانات مصرية")}</span></button>
       <button className={active === 'masraweya' ? 'active' : ''} onPointerEnter={() => preloadSection('masraweya')} onFocus={() => preloadSection('masraweya')} onPointerDown={() => preloadSection('masraweya')} title={uiText("صفحة المصراوية")} onClick={() => open('masraweya')}>
         <Calculator size={20} />
-        {uiText("صفحة المصراوية")}</button>
+        <span className="navigation-section-label">{uiText("صفحة المصراوية")}</span></button>
       <button className={active === 'purchases' ? 'active' : ''} onPointerEnter={() => preloadSection('purchases')} onFocus={() => preloadSection('purchases')} onPointerDown={() => preloadSection('purchases')} title={uiText("قسم المشتريات")} onClick={() => open('purchases')}>
         <ShoppingCart size={20} />
-        {uiText("قسم المشتريات")}</button>
+        <span className="navigation-section-label">{uiText("قسم المشتريات")}</span></button>
       <button className={active === 'treasury' ? 'active' : ''} onPointerEnter={() => preloadSection('treasury')} onFocus={() => preloadSection('treasury')} onPointerDown={() => preloadSection('treasury')} title={uiText("الخزينة")} onClick={() => open('treasury')}>
         <WalletCards size={20} />
-        {uiText("الخزينة")}</button>
+        <span className="navigation-section-label">{uiText("الخزينة")}</span></button>
       <button className={active === 'reports' ? 'active' : ''} onPointerEnter={() => preloadSection('reports')} onFocus={() => preloadSection('reports')} onPointerDown={() => preloadSection('reports')} title={uiText("التقارير الذكية")} onClick={() => open('reports')}>
         <FileText size={20} />
-        {uiText("التقارير الذكية")}</button>
+        <span className="navigation-section-label">{uiText("التقارير الذكية")}</span></button>
       <button className={active === 'settings' ? 'active' : ''} onPointerEnter={() => preloadSection('settings')} onFocus={() => preloadSection('settings')} onPointerDown={() => preloadSection('settings')} title={uiText("الإعدادات")} onClick={() => open('settings')}>
         <Settings size={20} />
-        {uiText("الإعدادات")}</button>
+        <span className="navigation-section-label">{uiText("الإعدادات")}</span></button>
     </nav>
   );
 }

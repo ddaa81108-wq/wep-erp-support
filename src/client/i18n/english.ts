@@ -1,81 +1,116 @@
 import { reportEnglish } from '../sections/reports/reportEnglish.ts';
 import { personalEnglish } from '../sections/personal/personalEnglish.ts';
+import { purchaseContinuousEnglish } from '../sections/purchases/purchaseContinuousEnglish.ts';
 /** Application UI catalog. Customer names, notes and stored data are never translated. */
 export const english: Readonly<Record<string, string>> = {
   ...reportEnglish,
   ...personalEnglish,
+  ...purchaseContinuousEnglish,
   'إعدادات العرض': 'Display settings',
   'مراحل كروت التوجيه': 'Assigned card stages',
   'بانتظار التحصيل': 'Awaiting collection',
   'لا توجد كروت': 'No cards',
   '{0} ألغى {1}{2} بقيمة {3} د.ل.': '{0} cancelled {1}{2} for {3} LYD.',
   'المقصورة المالية': 'Financial cockpit',
-  'تمت مراجعة التصفير. الكارت متاح أسفل قائمة الكروت.': 'Zero balance reviewed. The card remains available at the bottom of the card list.',
-  'حذف هذه المعاملة بقيمة {0} د.ل؟ سيُصحح رصيد المرتب وتختفي من الصفحة، مع حفظ أثر الإلغاء في سجل التدقيق.': 'Delete this entry for {0} LYD? The payroll balance will be corrected and the entry removed from the page, with the cancellation preserved in the audit log.',
+  'تمت مراجعة التصفير. الكارت متاح أسفل قائمة الكروت.':
+    'Zero balance reviewed. The card remains available at the bottom of the card list.',
+  'حذف هذه المعاملة بقيمة {0} د.ل؟ سيُصحح رصيد المرتب وتختفي من الصفحة، مع حفظ أثر الإلغاء في سجل التدقيق.':
+    'Delete this entry for {0} LYD? The payroll balance will be corrected and the entry removed from the page, with the cancellation preserved in the audit log.',
   'إلغاء المعاملة': 'Cancel entry',
   'فلترة الكروت': 'Filter cards',
   'الكروت النشطة': 'Active cards',
   'تأكيد الاطلاع على التصفير': 'Confirm zero-balance review',
-  'تعذر قراءة سجل المحاولة السابقة. راجع الدعم قبل إرسال عملية جديدة.': 'Unable to read the previous attempt. Contact support before sending a new operation.',
-  'توجد محاولة لم يتأكد ردها. أعد التحقق من العملية السابقة قبل تسجيل عملية جديدة.': 'An attempt has not been acknowledged. Verify the previous operation before recording a new one.',
-  'تعذر حفظ مفتاح الطلب على هذا الجهاز. لم يتم إرسال عملية جديدة.': 'Unable to save the request key on this device. No new operation was sent.',
+  'تعذر قراءة سجل المحاولة السابقة. راجع الدعم قبل إرسال عملية جديدة.':
+    'Unable to read the previous attempt. Contact support before sending a new operation.',
+  'توجد محاولة لم يتأكد ردها. أعد التحقق من العملية السابقة قبل تسجيل عملية جديدة.':
+    'An attempt has not been acknowledged. Verify the previous operation before recording a new one.',
+  'تعذر حفظ مفتاح الطلب على هذا الجهاز. لم يتم إرسال عملية جديدة.':
+    'Unable to save the request key on this device. No new operation was sent.',
   'استلام غير مرتبط يحتاج تأكيد نتيجة الإرسال': 'Unlinked receipt awaiting submission confirmation',
   'حركة موظف تحتاج تأكيد نتيجة الإرسال': 'Employee entry awaiting submission confirmation',
   'إعادة التحقق من الحركة السابقة': 'Verify the previous entry',
   'تعذر التحقق من حالة الحماية': 'Could not verify account protection',
   'إعادة تحميل حالة الحماية': 'Reload protection status',
-  'حجم قاعدة البيانات تجاوز حد النسخة الطارئة من الصفحة. يلزم معالجة الحجم قبل الاعتماد على هذا المسار.': 'The database exceeds the page emergency-backup limit. Resolve the size before relying on this route.',
-  'حجم قاعدة البيانات اقترب من حد النسخ الاحتياطي. راجع السعة قبل بلوغ الحد.': 'The database is approaching the backup limit. Review capacity before reaching it.',
+  'حجم قاعدة البيانات تجاوز حد النسخة الطارئة من الصفحة. يلزم معالجة الحجم قبل الاعتماد على هذا المسار.':
+    'The database exceeds the page emergency-backup limit. Resolve the size before relying on this route.',
+  'حجم قاعدة البيانات اقترب من حد النسخ الاحتياطي. راجع السعة قبل بلوغ الحد.':
+    'The database is approaching the backup limit. Review capacity before reaching it.',
   'الحجم الحالي: {0} ميجابايت؛ حد الصفحة: {1} ميجابايت.': 'Current size: {0} MiB; page limit: {1} MiB.',
   'إعادة تهيئة الصوت وتجربته': 'Reset and test speech',
-  'يوقف طابور النطق الحالي على هذا الجهاز ثم يشغّل تجربة جديدة؛ لا يعيد الإشعارات القديمة ولا يغيّر إعداد حسابك.': 'Stops the speech queue on this device and runs a new test; it does not replay old notifications or change your account settings.',
+  'يوقف طابور النطق الحالي على هذا الجهاز ثم يشغّل تجربة جديدة؛ لا يعيد الإشعارات القديمة ولا يغيّر إعداد حسابك.':
+    'Stops the speech queue on this device and runs a new test; it does not replay old notifications or change your account settings.',
   'أُرسل طلب النطق؛ ننتظر تأكيد المتصفح.': 'Speech requested; waiting for the browser to confirm playback.',
-  'المتصفح أكد بدء النطق. إذا لم تسمع، راجع صوت الموقع والجهاز.': 'The browser confirmed speech started. If you hear nothing, check site and device audio.',
-  'انتهى طلب النطق لدى المتصفح. إذا لم تسمع، راجع كتم الصوت ومخرج الصوت في الجهاز.': 'The browser finished the speech request. If you heard nothing, check mute settings and the output device.',
-  'لم يؤكد المتصفح بدء التجربة. قد يكون طابور الصوت عالقًا أو التشغيل محجوبًا؛ جرّب إعادة التهيئة.': 'The browser did not confirm the test started. Speech may be queued or blocked; try resetting it.',
+  'المتصفح أكد بدء النطق. إذا لم تسمع، راجع صوت الموقع والجهاز.':
+    'The browser confirmed speech started. If you hear nothing, check site and device audio.',
+  'انتهى طلب النطق لدى المتصفح. إذا لم تسمع، راجع كتم الصوت ومخرج الصوت في الجهاز.':
+    'The browser finished the speech request. If you heard nothing, check mute settings and the output device.',
+  'لم يؤكد المتصفح بدء التجربة. قد يكون طابور الصوت عالقًا أو التشغيل محجوبًا؛ جرّب إعادة التهيئة.':
+    'The browser did not confirm the test started. Speech may be queued or blocked; try resetting it.',
   'أُعيدت تهيئة طابور الصوت على هذا الجهاز.': 'The speech queue on this device was reset.',
-  'هذا المتصفح لا يوفّر محرك النطق. جرّب متصفحًا يدعم النطق على هذا الجهاز.': 'This browser does not provide speech synthesis. Try a browser that supports speech on this device.',
-  'المتصفح منع تشغيل النطق. اسمح بالصوت للموقع واضغط إعادة تهيئة الصوت وتجربته.': 'The browser blocked speech. Allow site audio, then use Reset and test speech.',
-  'محرك الصوت مشغول. جرّب إعادة تهيئة الصوت وتجربته.': 'The speech engine is busy. Try Reset and test speech.',
-  'تعذر الوصول إلى مخرج الصوت. راجع السماعات ومخرج الصوت في الجهاز.': 'The audio output is unavailable. Check speakers and the device output settings.',
-  'تعذر اتصال محرك الصوت بخدمته. راجع الاتصال أو اختر صوتًا محليًا من إعدادات الجهاز.': 'The speech service connection failed. Check the network or choose an installed local voice.',
-  'لا يتوفر صوت مناسب للغة المطلوبة. راجع أصوات النطق العربية المثبتة في الجهاز.': 'No voice is available for the requested language. Check the installed speech voices.',
-  'الصوت المختار غير متاح على هذا الجهاز. اختر صوتًا متاحًا أو صوت الجهاز المعتاد.': 'The chosen voice is unavailable on this device. Choose an available voice or the device default.',
-  'محرك النطق غير متاح في الجهاز. راجع إعدادات تحويل النص إلى كلام.': 'The speech engine is unavailable. Check the device text-to-speech settings.',
-  'فشل محرك النطق في تشغيل الصوت. جرّب إعادة تهيئة الصوت وتجربته.': 'The speech engine failed. Try Reset and test speech.',
-  'محرك الصوت رفض طول النص. جرّب إعادة تهيئة الصوت وتجربته.': 'The speech engine rejected the text length. Try Reset and test speech.',
-  'توقّف تشغيل النطق قبل اكتماله. جرّب تجربة الصوت من جديد.': 'Speech was interrupted before completion. Try the speech test again.',
-  'أُلغي تشغيل النطق قبل اكتماله. جرّب تجربة الصوت من جديد.': 'Speech was cancelled before completion. Try the speech test again.',
-  'تعذر تشغيل النطق على هذا الجهاز. جرّب إعادة التهيئة وراجع إعدادات الصوت.': 'Speech could not play on this device. Try resetting it and check audio settings.',
+  'هذا المتصفح لا يوفّر محرك النطق. جرّب متصفحًا يدعم النطق على هذا الجهاز.':
+    'This browser does not provide speech synthesis. Try a browser that supports speech on this device.',
+  'المتصفح منع تشغيل النطق. اسمح بالصوت للموقع واضغط إعادة تهيئة الصوت وتجربته.':
+    'The browser blocked speech. Allow site audio, then use Reset and test speech.',
+  'محرك الصوت مشغول. جرّب إعادة تهيئة الصوت وتجربته.':
+    'The speech engine is busy. Try Reset and test speech.',
+  'تعذر الوصول إلى مخرج الصوت. راجع السماعات ومخرج الصوت في الجهاز.':
+    'The audio output is unavailable. Check speakers and the device output settings.',
+  'تعذر اتصال محرك الصوت بخدمته. راجع الاتصال أو اختر صوتًا محليًا من إعدادات الجهاز.':
+    'The speech service connection failed. Check the network or choose an installed local voice.',
+  'لا يتوفر صوت مناسب للغة المطلوبة. راجع أصوات النطق العربية المثبتة في الجهاز.':
+    'No voice is available for the requested language. Check the installed speech voices.',
+  'الصوت المختار غير متاح على هذا الجهاز. اختر صوتًا متاحًا أو صوت الجهاز المعتاد.':
+    'The chosen voice is unavailable on this device. Choose an available voice or the device default.',
+  'محرك النطق غير متاح في الجهاز. راجع إعدادات تحويل النص إلى كلام.':
+    'The speech engine is unavailable. Check the device text-to-speech settings.',
+  'فشل محرك النطق في تشغيل الصوت. جرّب إعادة تهيئة الصوت وتجربته.':
+    'The speech engine failed. Try Reset and test speech.',
+  'محرك الصوت رفض طول النص. جرّب إعادة تهيئة الصوت وتجربته.':
+    'The speech engine rejected the text length. Try Reset and test speech.',
+  'توقّف تشغيل النطق قبل اكتماله. جرّب تجربة الصوت من جديد.':
+    'Speech was interrupted before completion. Try the speech test again.',
+  'أُلغي تشغيل النطق قبل اكتماله. جرّب تجربة الصوت من جديد.':
+    'Speech was cancelled before completion. Try the speech test again.',
+  'تعذر تشغيل النطق على هذا الجهاز. جرّب إعادة التهيئة وراجع إعدادات الصوت.':
+    'Speech could not play on this device. Try resetting it and check audio settings.',
   'فلترة الأمانات الليبية': 'Filter Libyan deposits',
   'سعر التحويل': 'Rate',
   'حذف الكارت': 'Delete account',
   'تعذر حذف الكارت.': 'Could not delete the account.',
   'الرصيد الحالي: {0} {1}': 'Current balance: {0} {1}',
-  'سيختفي الكارت من القسم والبحث، ويُستبعد رصيده من الإجماليات الحالية. يبقى سجل معاملاته محفوظًا للمراجعة. إنشاء حساب جديد لا ينقل إليه الرصيد تلقائيًا.': 'The account will disappear from the section and search, and its balance will be excluded from current totals. Its transaction history is retained for audit. A new account does not inherit this balance automatically.',
+  'سيختفي الكارت من القسم والبحث، ويُستبعد رصيده من الإجماليات الحالية. يبقى سجل معاملاته محفوظًا للمراجعة. إنشاء حساب جديد لا ينقل إليه الرصيد تلقائيًا.':
+    'The account will disappear from the section and search, and its balance will be excluded from current totals. Its transaction history is retained for audit. A new account does not inherit this balance automatically.',
   'اكتب اسم الكارت لتأكيد الحذف': 'Type the account name to confirm deletion',
   'سبب الحذف': 'Deletion reason',
-  'راجعت الرصيد وأوافق على حذف الكارت وأثره على الإجماليات.': 'I reviewed the balance and confirm deletion and its effect on totals.',
+  'راجعت الرصيد وأوافق على حذف الكارت وأثره على الإجماليات.':
+    'I reviewed the balance and confirm deletion and its effect on totals.',
   'جارٍ الحذف…': 'Deleting…',
   'تأكيد حذف الكارت': 'Confirm account deletion',
-  'تم حذف الكارت من القسم. يمكنك إنشاء حساب جديد في القسم المطلوب.': 'Account deleted from the section. You can create a new account in the required section.',
-  'تم حذف الكارت. سيُحدّث العرض عند عودة الاتصال.': 'Account deleted. The view will refresh when the connection returns.',
+  'تم حذف الكارت من القسم. يمكنك إنشاء حساب جديد في القسم المطلوب.':
+    'Account deleted from the section. You can create a new account in the required section.',
+  'تم حذف الكارت. سيُحدّث العرض عند عودة الاتصال.':
+    'Account deleted. The view will refresh when the connection returns.',
   'قيمة التوجيه': 'Assigned debt',
   'غير مسجلة': 'Not recorded',
   'رُفضت العملية — التوجيه مستمر': 'Receipt rejected — assignment remains active',
   'إلغاء توجيه {0} من {1}': 'Remove assignment of {0} from {1}',
-  'إلغاء توجيه «{0}» من «{1}»؟ ستبقى الاستلامات السابقة والنقدية باسم الموظف الأصلي دون تغيير.': 'Remove the assignment of “{0}” from “{1}”? Existing receipts and cash remain with the original employee.',
-  'تم إلغاء توجيه الكارت. يمكنك توجيهه لموظف آخر إذا كان عليه دين.': 'Assignment removed. You can assign the card to another employee if it has an outstanding debt.',
-  'تم إلغاء التوجيه. تعذر تحديث العرض مؤقتًا؛ ستعيد المزامنة المحاولة تلقائيًا.': 'Assignment removed. The view could not refresh temporarily; synchronization will retry automatically.',
-  'تغيّر السجل أثناء تحديثه. ستُعاد المزامنة دون تكرار أي معاملة.': 'The ledger changed while refreshing. Synchronization will retry without resubmitting any transaction.',
-  'رجوع': 'Back',
+  'إلغاء توجيه «{0}» من «{1}»؟ ستبقى الاستلامات السابقة والنقدية باسم الموظف الأصلي دون تغيير.':
+    'Remove the assignment of “{0}” from “{1}”? Existing receipts and cash remain with the original employee.',
+  'تم إلغاء توجيه الكارت. يمكنك توجيهه لموظف آخر إذا كان عليه دين.':
+    'Assignment removed. You can assign the card to another employee if it has an outstanding debt.',
+  'تم إلغاء التوجيه. تعذر تحديث العرض مؤقتًا؛ ستعيد المزامنة المحاولة تلقائيًا.':
+    'Assignment removed. The view could not refresh temporarily; synchronization will retry automatically.',
+  'تغيّر السجل أثناء تحديثه. ستُعاد المزامنة دون تكرار أي معاملة.':
+    'The ledger changed while refreshing. Synchronization will retry without resubmitting any transaction.',
+  رجوع: 'Back',
   'إلغاء الاعتماد': 'Cancel approval',
   'إلغاء اعتماد الاستلام': 'Cancel receipt approval',
   'سبب إلغاء الاعتماد': 'Reason for cancelling approval',
   'إلغاء الاعتماد وتصحيح الرصيد': 'Cancel approval and correct balance',
   'أُلغي الاعتماد — صُحح الرصيد': 'Approval cancelled — balance corrected',
   'سبب الإلغاء: {0}': 'Cancellation reason: {0}',
-  'سيُلغى أثر هذه العملية فقط ويُعاد حساب رصيد العميل. تبقى بقية الدفعات كما هي، ويُحفظ سبب الإلغاء في السجل.': 'Only this transaction is reversed and the customer balance recalculated. Other receipts remain unchanged and the reason is retained in the audit trail.',
+  'سيُلغى أثر هذه العملية فقط ويُعاد حساب رصيد العميل. تبقى بقية الدفعات كما هي، ويُحفظ سبب الإلغاء في السجل.':
+    'Only this transaction is reversed and the customer balance recalculated. Other receipts remain unchanged and the reason is retained in the audit trail.',
   'لا توجد كروت مطابقة للبحث.': 'No cards match this search.',
   'متابعة التحصيل خطوة بخطوة': 'Track collections step by step',
   'كروتك وحالة تحصيلاتك في مكان واحد.': 'Your cards and collection progress in one place.',
@@ -83,12 +118,13 @@ export const english: Readonly<Record<string, string>> = {
   'النقدية المطلوب تسليمها': 'Cash to hand over',
   'تشمل أي نقدية سابقة لم تُسلّم': 'Includes outstanding cash from previous batches',
   'تنظيم تحصيلاتي': 'My collection views',
-  'كروتي': 'My cards',
-  'تحصيلاتي': 'My collections',
-  'النقدية': 'Cash',
+  كروتي: 'My cards',
+  تحصيلاتي: 'My collections',
+  النقدية: 'Cash',
   'بحث بالاسم أو الهاتف': 'Search by name or phone',
   'اسم العميل أو رقم الهاتف': 'Customer name or phone number',
-  'البحث يغيّر العرض فقط؛ ملخصك يشمل كل تحصيلاتك. اعتماد التحصيل واستلام النقدية من اختصاص الإدارة.': 'Search only filters the view. Your summary covers all your collections. Administration approves collections and confirms cash receipt.',
+  'البحث يغيّر العرض فقط؛ ملخصك يشمل كل تحصيلاتك. اعتماد التحصيل واستلام النقدية من اختصاص الإدارة.':
+    'Search only filters the view. Your summary covers all your collections. Administration approves collections and confirms cash receipt.',
   'نقدية معتمدة لم تُسلّم': 'Approved cash awaiting handover',
   'سجل تحصيلاتي': 'My collection history',
   'معتمد — النقدية لم تُسلّم': 'Approved — cash not handed over',
@@ -113,17 +149,19 @@ export const english: Readonly<Record<string, string>> = {
   'بحث في الاستلامات': 'Search receipts',
   'اسم العميل أو الموظف أو الهاتف': 'Customer, employee or phone',
   'ملخص الدفعة والموظف': 'Batch and employee summary',
-  'المعتمد': 'Approved',
+  المعتمد: 'Approved',
   'المستلم نقدًا': 'Cash received',
   'المتبقي تسليمه': 'Cash outstanding',
   'بانتظار الاعتماد': 'Awaiting approval',
-  'عملية': 'transactions',
+  عملية: 'transactions',
   'غير المربوط ضمن هذا العدد: {0}': 'Includes {0} unlinked receipts',
-  'الملخص للدفعة والموظف المختارين. البحث والتبويب لا يغيّران الإجماليات. النقدية السابقة منفصلة.': 'Summary covers the selected batch and employee. Search and tabs do not change totals. Previous cash is separate.',
+  'الملخص للدفعة والموظف المختارين. البحث والتبويب لا يغيّران الإجماليات. النقدية السابقة منفصلة.':
+    'Summary covers the selected batch and employee. Search and tabs do not change totals. Previous cash is separate.',
   'تنظيم استلامات الديون': 'Collection workspace',
   'يتم تحديث العرض…': 'Updating view…',
   'متصل بالمزامنة الحية': 'Connected to live updates',
-  'مبالغ من دفعات مغلقة، ما زالت مستحقة على الموظف. لا تدخل في ملخص الدفعة الحالية.': 'Outstanding employee cash from closed batches, excluded from the current batch summary.',
+  'مبالغ من دفعات مغلقة، ما زالت مستحقة على الموظف. لا تدخل في ملخص الدفعة الحالية.':
+    'Outstanding employee cash from closed batches, excluded from the current batch summary.',
   'لا توجد نقدية سابقة في هذا العرض.': 'No previous cash in this view.',
   'الرصيد الحالي': 'Current balance',
   'نقدية لم تُسلّم': 'Cash not handed over',
@@ -132,22 +170,26 @@ export const english: Readonly<Record<string, string>> = {
   'سجل استلامات الدفعة': 'Batch receipt history',
   'لا توجد عمليات تنتظر المراجعة في هذا العرض.': 'No receipts awaiting review in this view.',
   'لا توجد نقدية تنتظر التسليم في هذا العرض.': 'No cash awaiting handover in this view.',
-  'الإغلاق يشمل الدفعة كاملة، مهما كان الموظف أو البحث المختار.': 'Closing applies to the whole batch, regardless of employee or search filters.',
+  'الإغلاق يشمل الدفعة كاملة، مهما كان الموظف أو البحث المختار.':
+    'Closing applies to the whole batch, regardless of employee or search filters.',
   'مراجعة: {0}': 'Awaiting review: {0}',
   'نقدية غير مستلمة: {0} د.ل': 'Outstanding cash: {0} LYD',
   'استلام بلا كارت موجه': 'Receipt without an assigned card',
   'تأكيد استلام النقدية': 'Confirm cash receipt',
-  'مستلمة': 'Received',
+  مستلمة: 'Received',
   'بانتظار الربط': 'Awaiting linking',
   'تفاصيل الاستلامات': 'Receipt details',
   'تعذر تحميل الحسابات. أعد المحاولة.': 'Could not load accounts. Try again.',
   'الصوت الحالي مع تحسين الوضوح': 'Current voice with improved clarity',
-  'نفس صوت جهازك الحالي، مع قراءة العملات كاملة وتجهيز النص الطويل على أجزاء متتابعة دون حذف كلمات.': 'Your usual device voice, with full currency names and long text queued in consecutive parts without dropping words.',
+  'نفس صوت جهازك الحالي، مع قراءة العملات كاملة وتجهيز النص الطويل على أجزاء متتابعة دون حذف كلمات.':
+    'Your usual device voice, with full currency names and long text queued in consecutive parts without dropping words.',
   'تجربة وضوح النطق الحالي': 'Test clarity of the current voice',
-  'هذه تجربة وضوح النطق بالصوت الحالي. الموظف أحمد سجّل تسديدًا جزئيًا للعميل محمد بقيمة 1,500 د.ل. وسجّل استهلاك فودافون بقيمة 250 ج.م. هذه بيانات تجريبية فقط.': 'This tests the current voice. Employee Ahmed recorded a partial payment of 1,500 LYD for customer Mohammed, and Vodafone usage of 250 EGP. These are test data only.',
+  'هذه تجربة وضوح النطق بالصوت الحالي. الموظف أحمد سجّل تسديدًا جزئيًا للعميل محمد بقيمة 1,500 د.ل. وسجّل استهلاك فودافون بقيمة 250 ج.م. هذه بيانات تجريبية فقط.':
+    'This tests the current voice. Employee Ahmed recorded a partial payment of 1,500 LYD for customer Mohammed, and Vodafone usage of 250 EGP. These are test data only.',
   'تعذر تشغيل تجربة الصوت على هذا الجهاز.': 'Could not play the voice test on this device.',
   'صوت الإشعارات لحسابي': 'Notification voice for my account',
-  'يُحفظ لحسابك فقط ويُستخدم أينما تسجّل الدخول؛ لا يغيّر إعدادات الموظفين.': 'Saved for your account wherever you sign in; employee settings stay unchanged.',
+  'يُحفظ لحسابك فقط ويُستخدم أينما تسجّل الدخول؛ لا يغيّر إعدادات الموظفين.':
+    'Saved for your account wherever you sign in; employee settings stay unchanged.',
   'طريقة النطق': 'Speech mode',
   'صوت الجهاز المعتاد': 'Usual device voice',
   'صوت مصري': 'Egyptian voice',
@@ -155,33 +197,47 @@ export const english: Readonly<Record<string, string>> = {
   'تلقائي حسب الجهاز': 'Automatic for this device',
   'سرعة القراءة': 'Reading speed',
   'الصوت المتاح الآن: {0}': 'Voice available now: {0}',
-  'لا يتوفر صوت مصري على هذا الجهاز حاليًا. سيستمر صوت الجهاز المعتاد للإشعارات؛ اختيار المصري وحده لا يثبّت صوتًا جديدًا.': 'No Egyptian voice is currently available on this device. Notifications will keep using the usual device voice; selecting Egyptian does not install a new voice.',
+  'لا يتوفر صوت مصري على هذا الجهاز حاليًا. سيستمر صوت الجهاز المعتاد للإشعارات؛ اختيار المصري وحده لا يثبّت صوتًا جديدًا.':
+    'No Egyptian voice is currently available on this device. Notifications will keep using the usual device voice; selecting Egyptian does not install a new voice.',
   'تجربة الصوت المصري': 'Test Egyptian voice',
-  'التجربة لا تسجّل معاملة ولا تفعّل النطق تلقائيًا. فعّل «النطق» لتسمع الإشعارات الجديدة.': 'The test creates no transaction and does not enable speech. Enable speech to hear new notifications.',
+  'التجربة لا تسجّل معاملة ولا تفعّل النطق تلقائيًا. فعّل «النطق» لتسمع الإشعارات الجديدة.':
+    'The test creates no transaction and does not enable speech. Enable speech to hear new notifications.',
   'جارٍ حفظ إعدادات الصوت…': 'Saving voice settings…',
-  'تعذر تحميل إعدادات الصوت. أعد فتح الصفحة للمحاولة.': 'Could not load voice settings. Reload the page to retry.',
-  'لم يتم حفظ إعدادات الصوت. الإعداد السابق ما زال مستخدمًا.': 'Voice settings were not saved. The previous settings are still in use.',
-  'أهلًا بيك. دي تجربة صوت الإشعارات المصري. تم تسجيل تسديد بقيمة 150 دينار ليبي.': 'Welcome. This is an Egyptian notification voice test. A payment of 150 Libyan dinars was recorded.',
+  'تعذر تحميل إعدادات الصوت. أعد فتح الصفحة للمحاولة.':
+    'Could not load voice settings. Reload the page to retry.',
+  'لم يتم حفظ إعدادات الصوت. الإعداد السابق ما زال مستخدمًا.':
+    'Voice settings were not saved. The previous settings are still in use.',
+  'أهلًا بيك. دي تجربة صوت الإشعارات المصري. تم تسجيل تسديد بقيمة 150 دينار ليبي.':
+    'Welcome. This is an Egyptian notification voice test. A payment of 150 Libyan dinars was recorded.',
   'تبديل تنسيق الأشرطة': 'Switch navigation appearance',
   'الرجوع إلى الشكل الأصلي': 'Restore original appearance',
   'تفعيل الأبيض والذهبي': 'Enable white and gold',
   'الأبيض والذهبي': 'White and gold',
   'الشكل الأصلي': 'Original appearance',
-  'تغيّر الحساب أثناء تعديلك. ألغِ التعديل وافتحه مجددًا لمراجعة أحدث البيانات؛ مسودتك لم تُحفظ.': 'The account changed while you were editing. Cancel and reopen the edit to review the latest data; your draft has not been saved.',
-  'عملة الاستلام: دينار ليبي فقط — الربط بحسابات الدينار دون تحويل.':'Receipt currency: Libyan dinar only — link to LYD accounts without conversion.',
-  'لا يمكن ربط الاستلام إلا بحساب بالدينار الليبي، دون تحويل.':'This receipt can only be linked to an LYD account, without conversion.',
-  'استلام قديم مرتبط بعملة مختلفة؛ يلزم مراجعة الإدارة، ولم يتم تعديل الرصيد تلقائيًا.':'A historical receipt is linked to a different currency. Administrative review is required; no balance was changed automatically.',
-  'ابحث عن العميل في حسابات الدينار الليبي':'Search for the customer in LYD accounts',
-  'تعذر قراءة سجل الطلبات المعلقة على هذا الجهاز. راجع الدعم قبل إرسال تحصيل جديد.': 'Unable to read pending requests on this device. Contact support before submitting a new collection.',
-  'توجد محاولة سابقة لم يتأكد ردها. أعد التحقق منها قبل تغيير المبلغ أو نوع التحصيل.': 'A previous attempt has not been acknowledged. Verify it before changing the amount or collection type.',
-  'تعذر حفظ مفتاح الطلب على هذا الجهاز. لم يتم إرسال تحصيل جديد.': 'Unable to save the request key on this device. No new collection was sent.',
+  'تغيّر الحساب أثناء تعديلك. ألغِ التعديل وافتحه مجددًا لمراجعة أحدث البيانات؛ مسودتك لم تُحفظ.':
+    'The account changed while you were editing. Cancel and reopen the edit to review the latest data; your draft has not been saved.',
+  'عملة الاستلام: دينار ليبي فقط — الربط بحسابات الدينار دون تحويل.':
+    'Receipt currency: Libyan dinar only — link to LYD accounts without conversion.',
+  'لا يمكن ربط الاستلام إلا بحساب بالدينار الليبي، دون تحويل.':
+    'This receipt can only be linked to an LYD account, without conversion.',
+  'استلام قديم مرتبط بعملة مختلفة؛ يلزم مراجعة الإدارة، ولم يتم تعديل الرصيد تلقائيًا.':
+    'A historical receipt is linked to a different currency. Administrative review is required; no balance was changed automatically.',
+  'ابحث عن العميل في حسابات الدينار الليبي': 'Search for the customer in LYD accounts',
+  'تعذر قراءة سجل الطلبات المعلقة على هذا الجهاز. راجع الدعم قبل إرسال تحصيل جديد.':
+    'Unable to read pending requests on this device. Contact support before submitting a new collection.',
+  'توجد محاولة سابقة لم يتأكد ردها. أعد التحقق منها قبل تغيير المبلغ أو نوع التحصيل.':
+    'A previous attempt has not been acknowledged. Verify it before changing the amount or collection type.',
+  'تعذر حفظ مفتاح الطلب على هذا الجهاز. لم يتم إرسال تحصيل جديد.':
+    'Unable to save the request key on this device. No new collection was sent.',
   'تحصيلات تحتاج تأكيد نتيجة الإرسال': 'Collections awaiting submission acknowledgement',
-  'أعد التحقق بنفس الطلب؛ لن يُنشأ استلام آخر إذا كان محفوظًا من قبل.': 'Verify using the same request. An already saved collection will not be created again.',
+  'أعد التحقق بنفس الطلب؛ لن يُنشأ استلام آخر إذا كان محفوظًا من قبل.':
+    'Verify using the same request. An already saved collection will not be created again.',
   'إعادة التحقق من الاستلام السابق': 'Verify previous collection',
   'الباقي المرحّل من اليوم السابق': 'Balance carried forward from the previous day',
   'الباقي المرحّل': 'Carried balance',
   'تم تحديث العرض بعد الحفظ.': 'The view has refreshed after saving.',
-  'تم تأكيد العملية. تعذر تحديث العرض؛ نعيد المحاولة تلقائيًا. لا تُعد إدخالها.': 'The operation is confirmed. The view could not refresh; retrying automatically. Do not enter it again.',
+  'تم تأكيد العملية. تعذر تحديث العرض؛ نعيد المحاولة تلقائيًا. لا تُعد إدخالها.':
+    'The operation is confirmed. The view could not refresh; retrying automatically. Do not enter it again.',
   'الرصيد السابق للمعاملات المعروضة': 'Balance before the displayed transactions',
   'الرصيد التراكمي بعد المعاملة': 'Running balance after this transaction',
   'توجد بيانات غير محفوظة. هل تريد المغادرة دون اعتمادها؟ اضغط إلغاء للرجوع للمراجعة.':
@@ -1425,16 +1481,22 @@ export const english: Readonly<Record<string, string>> = {
   '· المطلوب {0}': '· Required {0}',
   '{0} اختلاف': '{0} differences',
   '{0} ج.م ÷ {1}': '{0} EGP ÷ {1}',
-  'توجد عمليات تنتظر الاعتماد. راجعها قبل إغلاق الدفعة.': 'Some transactions are awaiting approval. Review them before closing the batch.',
+  'توجد عمليات تنتظر الاعتماد. راجعها قبل إغلاق الدفعة.':
+    'Some transactions are awaiting approval. Review them before closing the batch.',
   'نقدية غير مستلمة: {0} د.ل — {1} استلام': 'Outstanding cash: {0} LYD — {1} receipts',
   'إغلاق استثنائي مع بقاء النقدية مستحقة': 'Exceptional closure while keeping cash outstanding',
-  'ستختفي كروت الدفعة، وتبقى الاستلامات محفوظة في «نقدية سابقة لم تُسلّم» حتى استلامها فعليًا. لا تتغير أرصدة العملاء.': 'Batch cards will disappear. Receipts remain under outstanding previous cash until cash is actually received. Customer balances do not change.',
+  'ستختفي كروت الدفعة، وتبقى الاستلامات محفوظة في «نقدية سابقة لم تُسلّم» حتى استلامها فعليًا. لا تتغير أرصدة العملاء.':
+    'Batch cards will disappear. Receipts remain under outstanding previous cash until cash is actually received. Customer balances do not change.',
   'سبب الإغلاق الاستثنائي': 'Reason for exceptional closure',
-  'تغيّرت النقدية غير المستلمة. ألغِ التحديد وراجع القيم ثم أعد التأكيد.': 'Outstanding cash has changed. Uncheck, review the amounts and confirm again.',
+  'تغيّرت النقدية غير المستلمة. ألغِ التحديد وراجع القيم ثم أعد التأكيد.':
+    'Outstanding cash has changed. Uncheck, review the amounts and confirm again.',
   'نعم، أغلق استثنائيًا': 'Yes, close exceptionally',
-  'الإغلاق العادي يتطلب استلام النقدية بالكامل. يمكن للإدارة الإغلاق الاستثنائي مع حفظ المبالغ غير المستلمة وسجلاتها.': 'Normal closure requires all cash to be received. Administration can close exceptionally while retaining outstanding amounts and their records.',
-  'التجربة ستستخدم صوت الجهاز المتاح دون تغيير اختيار الصوت المحفوظ لحسابك.': 'The test will use the available device voice without changing your saved account voice selection.',
-  'لم تبدأ تجربة الصوت بعد. اضغط زر التجربة وستظهر النتيجة هنا.': 'The voice test has not started. Press the test button and the result will appear here.',
+  'الإغلاق العادي يتطلب استلام النقدية بالكامل. يمكن للإدارة الإغلاق الاستثنائي مع حفظ المبالغ غير المستلمة وسجلاتها.':
+    'Normal closure requires all cash to be received. Administration can close exceptionally while retaining outstanding amounts and their records.',
+  'التجربة ستستخدم صوت الجهاز المتاح دون تغيير اختيار الصوت المحفوظ لحسابك.':
+    'The test will use the available device voice without changing your saved account voice selection.',
+  'لم تبدأ تجربة الصوت بعد. اضغط زر التجربة وستظهر النتيجة هنا.':
+    'The voice test has not started. Press the test button and the result will appear here.',
   'تصحيح معاملة الخزينة': 'Edit cash transaction',
   'حفظ التعديل': 'Save changes',
   'الحركة الصحيحة': 'Correct direction',
@@ -1447,14 +1509,18 @@ export const english: Readonly<Record<string, string>> = {
   'تم تصحيحها — عرض التفاصيل': 'Corrected — show details',
   'القيمة الصحيحة: {0} — {1}': 'Correct value: {0} — {1}',
   'سبب التصحيح: {0}': 'Correction reason: {0}',
-  'القيمة الأصلية باقية في السجل، والفرق مسجّل بحركة تصحيح مستقلة.': 'The original value remains in the ledger; the difference is recorded as a separate correction.',
-  'يُحفظ أصل المعاملة، ويُطبّق فرق التصحيح على النقدية الآن.': 'The original transaction is retained. The cash difference applies now.',
+  'القيمة الأصلية باقية في السجل، والفرق مسجّل بحركة تصحيح مستقلة.':
+    'The original value remains in the ledger; the difference is recorded as a separate correction.',
+  'يُحفظ أصل المعاملة، ويُطبّق فرق التصحيح على النقدية الآن.':
+    'The original transaction is retained. The cash difference applies now.',
   'قبل التصحيح: {0} — {1}': 'Before correction: {0} — {1}',
   'فرق النقدية: {0}': 'Cash difference: {0}',
   'الرصيد المتوقع: {0}': 'Expected balance: {0}',
-  'لم يتأكد الحفظ. أعد محاولة نفس التصحيح دون تغيير بياناته.': 'Saving is unconfirmed. Retry the same correction without changing its data.',
+  'لم يتأكد الحفظ. أعد محاولة نفس التصحيح دون تغيير بياناته.':
+    'Saving is unconfirmed. Retry the same correction without changing its data.',
   'تم تصحيح المعاملة وتحديث رصيد النقدية.': 'Transaction corrected and cash balance updated.',
-  'تم حفظ التصحيح. تعذر تحديث العرض مؤقتًا؛ لا تكرر العملية.': 'Correction saved. Refreshing the view failed temporarily; do not repeat the operation.',
+  'تم حفظ التصحيح. تعذر تحديث العرض مؤقتًا؛ لا تكرر العملية.':
+    'Correction saved. Refreshing the view failed temporarily; do not repeat the operation.',
   'فتح سجل {0}': 'Open ledger for {0}',
   'عرض كارت {0}': 'Show card for {0}',
   'عرض الكارت': 'Show card',

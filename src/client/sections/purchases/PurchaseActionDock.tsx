@@ -10,6 +10,7 @@ type Props = {
   dayNumber: number;
   selectMerchant: (merchant: PurchaseMerchantKey) => void;
   finalize: () => Promise<void>;
+  continuous?: boolean;
 };
 
 export function PurchaseActionDock({
@@ -20,32 +21,43 @@ export function PurchaseActionDock({
   dayNumber,
   selectMerchant,
   finalize,
+  continuous = false,
 }: Props) {
   return (
-    <div className="purchase-action-dock" aria-label={uiText("أدوات قسم المشتريات")}>
+    <div className="purchase-action-dock" aria-label={uiText('أدوات قسم المشتريات')}>
       <div className="purchase-head-actions">
-        <span className="purchase-dock-day">{uiText("يوم #")}{dayNumber}</span>
+        <span className="purchase-dock-day">
+          {continuous ? (
+            uiText('سجل تراكمي · بدون ترحيل')
+          ) : (
+            <>
+              {uiText('يوم #')}
+              {dayNumber}
+            </>
+          )}
+        </span>
         <div className="merchant-tabs">
           <button
             className={merchant === 'al_bayan' ? 'active' : ''}
             onClick={() => selectMerchant('al_bayan')}
           >
-            {uiText("البيان")}</button>
-          <button
-            className={merchant === 'simsim' ? 'active' : ''}
-            onClick={() => selectMerchant('simsim')}
-          >
-            {uiText("سمسم")}</button>
+            {uiText('البيان')}
+          </button>
+          <button className={merchant === 'simsim' ? 'active' : ''} onClick={() => selectMerchant('simsim')}>
+            {uiText('سمسم')}
+          </button>
         </div>
         {canWrite && (
           <button onClick={() => document.querySelector<HTMLInputElement>('[data-new-value]')?.focus()}>
             <Plus size={15} />
-            {uiText("إضافة معاملة")}</button>
+            {uiText('إضافة معاملة')}
+          </button>
         )}
-        {canFinalize && (
+        {canFinalize && !continuous && (
           <button className="finalize" onClick={() => void finalize()} disabled={busy}>
             <CheckCircle2 size={15} />
-            {uiText("ترحيل اليوم")}</button>
+            {uiText('ترحيل اليوم')}
+          </button>
         )}
       </div>
     </div>

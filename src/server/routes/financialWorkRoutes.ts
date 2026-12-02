@@ -18,6 +18,7 @@ import { decodePathSegment } from '../http/web.ts';
 import type { AuthenticatedUser } from '../security/sessions.ts';
 
 type FinancialWorkRouteContext = {
+  purchaseContinuous?: boolean;
   database: AppDatabase;
   events: EventHub;
   request: IncomingMessage;
@@ -34,6 +35,7 @@ function publish(events: EventHub, sequences: readonly number[]) {
 
 export async function routeFinancialWork(context: FinancialWorkRouteContext) {
   const { database, events, request, response, user, url, method, correlationId } = context;
+  const continuous = context.purchaseContinuous === true;
 
   if (method === 'GET' && url.pathname === '/api/masraweya/day') {
     requirePermission(user, 'masraweya.read');
@@ -76,13 +78,21 @@ export async function routeFinancialWork(context: FinancialWorkRouteContext) {
         url.searchParams.get('before'),
         url.searchParams.get('limit'),
         url.searchParams.get('known'),
+        continuous,
       ),
     });
     return true;
   }
   if (method === 'POST' && purchaseRoot) {
     requirePermission(user, 'purchases.write');
-    const data = createPurchaseEntry(database, user, purchaseRoot[1], await readJson(request), correlationId);
+    const data = createPurchaseEntry(
+      database,
+      user,
+      purchaseRoot[1],
+      await readJson(request),
+      correlationId,
+      continuous,
+    );
     publish(events, data.eventSequences);
     sendJson(response, 201, { ok: true, data });
     return true;
@@ -106,6 +116,8 @@ export async function routeFinancialWork(context: FinancialWorkRouteContext) {
   const purchaseFinalize = url.pathname.match(/^\/api\/purchases\/(al_bayan|simsim)\/finalize$/);
   if (method === 'POST' && purchaseFinalize) {
     requirePermission(user, 'purchases.finalize');
+    if (continuous)
+      throw new HttpError(410, 'PURCHASE_CONTINUOUS_WORKFLOW', 'السجل تراكمي؛ لا يحتاج إلى ترحيل أيام.');
     const data = finalizePurchaseDay(
       database,
       user,
@@ -128,6 +140,7 @@ export async function routeFinancialWork(context: FinancialWorkRouteContext) {
       decodePathSegment(purchaseEntry[2]),
       await readJson(request),
       correlationId,
+      continuous,
     );
     publish(events, data.eventSequences);
     sendJson(response, 200, { ok: true, data });
@@ -142,6 +155,7 @@ export async function routeFinancialWork(context: FinancialWorkRouteContext) {
       decodePathSegment(purchaseEntry[2]),
       await readJson(request),
       correlationId,
+      continuous,
     );
     publish(events, data.eventSequences);
     sendJson(response, 200, { ok: true, data });

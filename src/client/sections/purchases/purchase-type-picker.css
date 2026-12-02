@@ -1,0 +1,130 @@
+@layer purchase-continuous-view {
+  .purchase-type-picker {
+    display: block;
+    position: relative;
+    width: 100%;
+  }
+  .purchase-type-picker > svg {
+    position: absolute;
+    inset-inline-end: 5px;
+    top: 10px;
+    color: #7b8795;
+    pointer-events: none;
+  }
+  .purchase-type-suggestions {
+    position: fixed;
+    z-index: 10010;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 7px;
+    background: #fff;
+    border: 1px solid #bc9247;
+    border-radius: 7px;
+    box-shadow: 0 8px 30px #07132333;
+    color: #172d43;
+    direction: rtl;
+  }
+  .purchase-type-suggestions > small {
+    display: block;
+    padding: 5px 6px;
+    margin-bottom: 4px;
+    border-bottom: 1px solid #dfd3bc;
+    color: #617184;
+    font:
+      600 10px/1.7 Cairo,
+      sans-serif;
+  }
+  .purchase-type-suggestions > p {
+    font:
+      600 11px/1.7 Cairo,
+      sans-serif;
+    color: #617184;
+    padding: 5px;
+  }
+  .purchase-type-suggestions button {
+    display: block;
+    width: 100%;
+    min-height: 33px;
+    border: 0;
+    border-radius: 4px;
+    background: transparent;
+    padding: 5px 9px;
+    text-align: start;
+    cursor: pointer;
+    box-shadow: none;
+  }
+  .purchase-type-suggestions button[aria-selected='true'],
+  .purchase-type-suggestions button:hover {
+    background: #f5f2ea;
+  }
+  .purchase-type-text {
+    --type-color: #334f6b;
+    color: var(--type-color) !important;
+    background: transparent !important;
+    font:
+      700 12px/1.7 Cairo,
+      sans-serif !important;
+  }
+  .purchase-type-text[data-kind='vodafone_cash'] {
+    --type-color: #b91c3e;
+  }
+  .purchase-type-text[data-kind='kafr_el_sheikh'] {
+    --type-color: #9a5010;
+  }
+  .purchase-type-text[data-kind='cairo'] {
+    --type-color: #2457b7;
+  }
+  .purchase-type-text[data-kind='mansoura'] {
+    --type-color: #087553;
+  }
+  .purchase-type-text[data-kind='fawry'] {
+    --type-color: #896007;
+  }
+  .purchase-type-text[data-kind='banks'] {
+    --type-color: #28558c;
+  }
+  html:root[data-theme]
+    body
+    .workspace.workspace[class]
+    .purchases-page.purchase-continuous[data-register='continuous']
+    .purchase-type-text {
+    color: var(--type-color) !important;
+  }
+  html:root[data-theme='dark'] {
+    .purchase-type-suggestions {
+      background: #152233;
+      color: #e8edf5;
+      border-color: #cda45a;
+    }
+    .purchase-type-suggestions > small,
+    .purchase-type-suggestions > p {
+      color: #adbbca;
+      border-color: #49505a;
+    }
+    .purchase-type-suggestions button[aria-selected='true'],
+    .purchase-type-suggestions button:hover {
+      background: #22364c;
+    }
+    .purchase-type-text {
+      --type-color: #c1cfdf;
+    }
+    .purchase-type-text[data-kind='vodafone_cash'] {
+      --type-color: #ff8198;
+    }
+    .purchase-type-text[data-kind='kafr_el_sheikh'] {
+      --type-color: #efb170;
+    }
+    .purchase-type-text[data-kind='cairo'] {
+      --type-color: #91baff;
+    }
+    .purchase-type-text[data-kind='mansoura'] {
+      --type-color: #78dcb8;
+    }
+    .purchase-type-text[data-kind='fawry'] {
+      --type-color: #efd078;
+    }
+    .purchase-type-text[data-kind='banks'] {
+      --type-color: #9abfff;
+    }
+  }
+}

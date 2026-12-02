@@ -4,6 +4,8 @@ import type { PurchaseEntry, PurchaseMerchantKey } from '../../api.ts';
 import { PurchaseInlineEditor } from './PurchaseInlineEditor.tsx';
 import { purchaseNumber } from './purchaseEditorModel.ts';
 import { PurchaseDayDivider } from './PurchaseDayDivider.tsx';
+import { PurchaseContinuousRow } from './PurchaseContinuousRow.tsx';
+import type { PurchaseTypeOption } from './purchaseTypeOptions.ts';
 
 export function PurchaseEntryGroup({
   entry,
@@ -24,6 +26,8 @@ export function PurchaseEntryGroup({
   onSaved,
   onBusyChange,
   onMessage,
+  continuous = false,
+  typeOptions,
 }: {
   entry: PurchaseEntry;
   showSeparator: boolean;
@@ -43,11 +47,44 @@ export function PurchaseEntryGroup({
   onSaved: () => Promise<boolean>;
   onBusyChange: (busy: boolean) => void;
   onMessage: (message: string) => void;
+  continuous?: boolean;
+  typeOptions?: readonly PurchaseTypeOption[];
 }) {
-  const historicalEditing = entry.dayStatus === 'finalized' && entry.correctionOpen;
+  const historicalEditing = !continuous && entry.dayStatus === 'finalized' && entry.correctionOpen;
+  const editable = canWrite && (entry.dayStatus === 'draft' || (continuous && canFinalize));
+  if (continuous)
+    return (
+      <div className="purchase-day-entry purchase-continuous-entry">
+        {editing ? (
+          <PurchaseInlineEditor
+            continuous
+            typeOptions={typeOptions}
+            entry={entry}
+            dayVersion={entry.dayVersion}
+            balanceBeforeUnits={balanceBeforeUnits}
+            busy={busy}
+            markDirty={onMarkDirty}
+            cancel={onCancelEditing}
+            saved={onSaved}
+            merchant={merchant}
+            setBusy={onBusyChange}
+            setMessage={onMessage}
+          />
+        ) : (
+          <PurchaseContinuousRow
+            entry={entry}
+            balance={runningBalanceUnits}
+            editable={editable}
+            busy={busy}
+            edit={onEdit}
+            remove={onRemove}
+          />
+        )}
+      </div>
+    );
   return (
     <div className={`purchase-day-entry purchase-day-tone-${entry.dayNumber % 5}`}>
-      {showSeparator && (
+      {showSeparator && !continuous && (
         <PurchaseDayDivider
           dayNumber={entry.dayNumber}
           businessDate={entry.businessDate}
@@ -75,7 +112,12 @@ export function PurchaseEntryGroup({
       ) : (
         <div
           className="purchase-grid purchase-row"
-          onDoubleClick={() => entry.dayStatus === 'draft' && canWrite && onEdit()}
+          onDoubleClick={() => editable && onEdit()}
+          title={
+            continuous
+              ? new Date(entry.createdAt).toLocaleString('ar-LY', { timeZone: 'Africa/Tripoli' })
+              : undefined
+          }
         >
           <span data-label={uiText('التسلسل')}>{entry.sequence}</span>
           <span data-label={uiText('النوع')}>
@@ -122,7 +164,7 @@ export function PurchaseEntryGroup({
             {purchaseNumber.format(entry.vodafoneConsumedUnits)}
           </span>
           <span className="purchase-actions">
-            {entry.dayStatus === 'finalized' && !entry.correctionOpen && (
+            {!continuous && entry.dayStatus === 'finalized' && !entry.correctionOpen && (
               <span
                 className="purchase-saved-mark"
                 role="img"
@@ -132,7 +174,7 @@ export function PurchaseEntryGroup({
                 <Check size={16} />
               </span>
             )}
-            {canWrite && entry.dayStatus === 'draft' && (
+            {editable && (
               <>
                 <button aria-label={uiText('تعديل')} onClick={onEdit}>
                   <Pencil size={13} />

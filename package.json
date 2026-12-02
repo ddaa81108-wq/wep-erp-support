@@ -7,6 +7,7 @@
     "node": ">=24.0.0"
   },
   "scripts": {
+    "test:purchases-continuous": "node --test tests/purchase-continuous.test.ts tests/purchase-continuous-http.test.ts && node tests/purchase-continuous-ui.ts",
     "dev": "node --watch src/server/main.ts",
     "dev:web": "vite",
     "start": "node src/server/main.ts",

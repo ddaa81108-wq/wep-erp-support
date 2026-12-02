@@ -41,7 +41,7 @@ export function EmployeeNavigation({ user, active, open }: Props) {
             title={allowed ? item.label : uiText("القسم غير مصرح لهذا الحساب")}
           >
             <Icon size={20} />
-            <span>{item.label}</span>
+            <span className="navigation-section-label">{item.label}</span>
             {!allowed && <LockKeyhole className="section-lock" size={14} />}
           </button>
         );
