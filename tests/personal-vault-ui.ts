@@ -87,6 +87,12 @@ try {
       for (const width of [1500, 1024, 768, 390, 320]) {
         await page.setViewportSize({ width, height: 1000 });
         await expect(launcher).toBeVisible();
+        // Compare the launcher states only after the responsive shell transition settles.
+        await page.evaluate(async () => {
+          await Promise.all(document.getAnimations()
+            .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
+            .map(animation => animation.finished.catch(() => {})));
+        });
         const overlap = await page.locator('.utility-search-group').evaluate((group) => {
           const boxes = [...group.children].map((el) => el.getBoundingClientRect());
           return boxes.some((a, i) =>
@@ -108,7 +114,7 @@ try {
         await page.locator('.personal-vault-launcher').evaluate((el) => {
           el.style.removeProperty('display');
         });
-        assert.ok(Math.abs(before!.x - without!.x) < 1, 'private launcher does not displace notifications');
+        assert.ok(Math.abs(before!.x - without!.x) < 1, `private launcher does not displace notifications: ${shell}/${theme}/${width} ${JSON.stringify({before,without})}`);
       }
     }
   }
