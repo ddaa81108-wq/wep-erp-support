@@ -8,6 +8,7 @@ import { finalizePurchaseDay } from '../src/server/domain/purchaseDayCommands.ts
 import { createApp, listen } from '../src/server/app.ts';
 import { loadConfig } from '../src/server/config.ts';
 import { createSession } from '../src/server/security/sessions.ts';
+import { checkHeaderNotifications } from './helpers/headerNotificationPosition.ts';
 
 const { db, admin, collector } = cockpitPreviewFixture();
 const purchase = listPurchases(db, admin, 'al_bayan', null, null);
@@ -116,6 +117,7 @@ try {
         false,
         `${shell}/${viewport.width}: no outer overflow`,
       );
+      await checkHeaderNotifications(page, shell, viewport.width);
       if (viewport.width > 900) {
         assert.ok(
           await page.locator('.sidebar').evaluate((el) => el.scrollHeight <= el.clientHeight + 1),

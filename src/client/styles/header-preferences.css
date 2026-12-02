@@ -15,6 +15,17 @@ html:root[data-theme]:is([data-royal-shell],[data-theme]) body .workspace.worksp
 }
 html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] .header-preference-controls>button,
 html:root[data-theme][data-royal-shell='cockpit'] body .workspace.workspace[class] .header-preferences-menu { background:var(--cp-nav)!important; color:#fff4dc!important; border-color:#ffffff40!important; }
+/* Keep legacy section grids from placing the bell outside the shared action cell. */
+html:root[data-theme]:not([data-royal-shell='cockpit']) body .workspace.workspace[class] .dashboard-utility-actions {
+ display:flex!important;
+ align-items:center;
+}
+@media(min-width:901px) {
+ html:root[data-theme]:not([data-royal-shell='cockpit']) body .workspace.workspace[class] .dashboard-utility-actions .notification-center {
+  width:44px!important;
+  flex:0 0 44px!important;
+ }
+}
 @media(max-width:900px) {
  html:root[data-theme]:is([data-royal-shell],[data-theme]) body .workspace.workspace[class] {
   .dashboard-utility-bar { grid-template-columns:32px minmax(0,1fr) 34px auto!important; gap:7px!important; }
