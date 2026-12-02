@@ -1,4 +1,16 @@
 export const personalEnglish: Readonly<Record<string, string>> = {
+  'اختر 8 محارف على الأقل، تشمل حروفًا وأرقامًا.':
+    'Choose at least 8 characters, including letters and numbers.',
+  'عملة إدخال المصروف': 'Expense input currency',
+  'المبلغ بالدينار الليبي': 'Amount in Libyan dinars',
+  'المقابل بالجنيه المصري — تلقائي': 'Equivalent in Egyptian pounds — automatic',
+  'تغيير كلمة مرور القسم الخاص': 'Change private password',
+  'كلمة المرور الخاصة الحالية': 'Current private password',
+  'حفظ كلمة المرور وقفل القسم': 'Save password and lock space',
+  'بعد التغيير تُقفل المساحة. افتحها بالكلمة الجديدة؛ السجل والصور ومفتاح الاسترداد كما هي.':
+    'The space locks after the change. Reopen with the new password. Your ledger, documents and recovery key are unchanged.',
+  'لم يصل تأكيد تغيير كلمة المرور. أغلق القسم وافتحه بالكلمة الجديدة؛ إن لم تُقبل استخدم القديمة.':
+    'Password change confirmation did not arrive. Close and reopen with the new password; if rejected, use the old password.',
   'إجمالي المصروفات': 'Total expenses',
   'جنيه مصري': 'Egyptian pounds',
   'دينار ليبي': 'Libyan dinars',
@@ -6,7 +18,7 @@ export const personalEnglish: Readonly<Record<string, string>> = {
   'إضافة مصروف': 'Add expense',
   'إغلاق نموذج المصروف': 'Close expense form',
   '{0} معاملة': '{0} entries',
-  'خاص': 'Private',
+  خاص: 'Private',
   'فتح المساحة الخاصة': 'Open private space',
   تنزيل: 'Download',
   'اختر 12 محرفًا على الأقل، تشمل حروفًا وأرقامًا.':

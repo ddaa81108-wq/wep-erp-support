@@ -2,7 +2,8 @@ export type PersonalExpenseInput = {
   requestId: string;
   occurredAt: string;
   reason: string;
-  egp: string;
+  egp?: string;
+  lyd?: string;
   rate: string;
   expectedVersion?: number;
 };
@@ -13,6 +14,7 @@ export type PersonalExpense = {
   egpMinor: number;
   lydMinor: number;
   rateMicros: number;
+  sourceCurrency?: 'LYD';
   version: number;
   runningEgpMinor: number;
   runningLydMinor: number;

@@ -10,7 +10,7 @@ export function PersonalVaultGate({ vault }: { vault: PersonalVaultController })
     <div className="pv-gate">
       <h2>{uiText('مساحة خاصة')}</h2>
       <p>{uiText('كلمة مرور مستقلة. لا تحفظها في متصفح يستخدمه أشخاص آخرون.')}</p>
-      {(setup || recovering) && <small>{uiText('اختر 12 محرفًا على الأقل، تشمل حروفًا وأرقامًا.')}</small>}
+      {(setup || recovering) && <small>{uiText('اختر 8 محارف على الأقل، تشمل حروفًا وأرقامًا.')}</small>}
       <form
         autoComplete="off"
         onSubmit={(event) => {
@@ -45,7 +45,7 @@ export function PersonalVaultGate({ vault }: { vault: PersonalVaultController })
             name="password"
             type="password"
             autoComplete="off"
-            minLength={setup || recovering ? 12 : 1}
+            minLength={setup || recovering ? 8 : 1}
             maxLength={256}
             required
             autoFocus
@@ -58,7 +58,7 @@ export function PersonalVaultGate({ vault }: { vault: PersonalVaultController })
               name="confirmPassword"
               type="password"
               autoComplete="off"
-              minLength={12}
+              minLength={8}
               maxLength={256}
               required
             />

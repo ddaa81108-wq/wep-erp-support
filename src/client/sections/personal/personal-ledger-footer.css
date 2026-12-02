@@ -103,9 +103,34 @@
 .personal-vault-overlay .pv-expense-dialog label {
   font-size: 12px;
 }
-.personal-vault-overlay .pv-expense-dialog input {
+.personal-vault-overlay .pv-expense-dialog input,
+.personal-vault-overlay .pv-expense-dialog select,
+.personal-vault-overlay .pv-converted-egp {
   height: 42px;
   font-size: 15px;
+}
+.personal-vault-overlay .pv-converted-egp {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  border: 1px solid var(--pv-accent);
+  border-radius: 6px;
+  font-weight: 800;
+  color: var(--pv-ink);
+}
+.personal-vault-overlay .pv-password-settings summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+.personal-vault-overlay .pv-password-form {
+  display: grid;
+  gap: 10px;
+  max-width: 500px;
+  padding-top: 12px;
+}
+.personal-vault-overlay .pv-password-form label {
+  display: grid;
+  gap: 4px;
 }
 .personal-vault-overlay .pv-expense-dialog .pv-actions {
   grid-column: 1/-1;

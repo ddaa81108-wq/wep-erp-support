@@ -82,6 +82,21 @@ export function createPersonalVaultRouter(main: AppDatabase, config: ServerConfi
         return reply(result);
       }
       const grant = access.require(user, token);
+      if (method === 'POST' && action === 'change-password') {
+        const input = await readJson(request, 4096);
+        const password = privatePassword(input.password);
+        if (password !== input.confirmPassword)
+          throw badRequest('PRIVATE_PASSWORD_CONFIRM', 'كلمتا المرور غير متطابقتين.');
+        const current = typeof input.currentPassword === 'string' ? input.currentPassword : '';
+        if (!current || current.length > 256)
+          throw badRequest('PRIVATE_PASSWORD_POLICY', 'أدخل كلمة المرور الخاصة الحالية.');
+        const account = main
+          .prepare('SELECT password_hash FROM users WHERE id=? AND organization_id=?')
+          .get(user.id, user.organizationId);
+        if (account?.password_hash && (await verifyPassword(password, String(account.password_hash))))
+          throw badRequest('PRIVATE_PASSWORD_DISTINCT', 'اختر كلمة خاصة مختلفة عن كلمة دخول المنظومة.');
+        return reply(await access.check(user, () => access.changePassword(user, token, current, password)));
+      }
       if (method === 'POST' && action === 'lock') {
         access.lock(String(token));
         return reply({ locked: true });

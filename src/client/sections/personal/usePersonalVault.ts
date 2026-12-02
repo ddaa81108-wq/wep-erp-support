@@ -230,6 +230,29 @@ export function usePersonalVault(onClose: () => void) {
     setRecovery,
     open,
     command,
+    changePassword: async (input: Record<string, string>) => {
+      if (!token.current || inFlight.current || uncertain.current) return;
+      inFlight.current = true;
+      setBusy(true);
+      setNotice('');
+      try {
+        await privateApi.command(token.current, 'change-password', input, 'POST', controller.current.signal);
+        lock();
+      } catch (error) {
+        if (mustRelock(error)) lock();
+        else if (alive.current)
+          setNotice(
+            error instanceof ApiError && error.status > 0 && error.status < 500
+              ? error.message
+              : uiText(
+                  'لم يصل تأكيد تغيير كلمة المرور. أغلق القسم وافتحه بالكلمة الجديدة؛ إن لم تُقبل استخدم القديمة.',
+                ),
+          );
+      } finally {
+        inFlight.current = false;
+        if (alive.current) setBusy(false);
+      }
+    },
     lock,
     document: async (id: string) => {
       try {

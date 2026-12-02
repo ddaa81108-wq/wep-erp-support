@@ -187,6 +187,26 @@ test('private HTTP enforces owner + CSRF + separate password, replays lost respo
     assert.equal(unlocked.status, 200);
     token = (await unlocked.json()).data.token;
     assert.equal((await call('snapshot')).status, 200);
+    const change = { currentPassword: setup.password, password: 'Short123', confirmPassword: 'Short123' };
+    assert.equal((await call('change-password', change, employee)).status, 403);
+    assert.equal((await call('change-password', change, session, { 'X-CSRF-Token': 'wrong' })).status, 403);
+    assert.equal((await call('change-password', { ...change, confirmPassword: 'different' })).status, 400);
+    assert.equal(
+      (
+        await call('change-password', {
+          ...change,
+          password: 'SyntheticAccount123!',
+          confirmPassword: 'SyntheticAccount123!',
+        })
+      ).status,
+      400,
+    );
+    assert.equal((await call('change-password', change)).status, 200);
+    assert.equal((await call('snapshot')).status, 423);
+    const reopened = await call('unlock', { password: 'Short123' });
+    assert.equal(reopened.status, 200);
+    token = (await reopened.json()).data.token;
+    assert.equal((await (await call('snapshot')).json()).data.totalEgpMinor, snapshot.totalEgpMinor);
     db.prepare('UPDATE users SET is_owner=0 WHERE id=?').run(admin.id);
     assert.equal((await call('snapshot')).status, 403);
     assert.equal(finance(), before);

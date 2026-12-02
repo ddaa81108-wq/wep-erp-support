@@ -14,7 +14,7 @@ export function requirePersonalOwner(user: AuthenticatedUser) {
 export function privatePassword(value: unknown) {
   if (
     typeof value !== 'string' ||
-    value.length < 12 ||
+    value.length < 8 ||
     value.length > 256 ||
     !/\p{L}/u.test(value) ||
     !/\d/.test(value)
@@ -22,7 +22,7 @@ export function privatePassword(value: unknown) {
     throw new HttpError(
       400,
       'PRIVATE_PASSWORD_POLICY',
-      'اختر كلمة مرور خاصة بين 12 و256 محرفًا، بها حروف وأرقام.',
+      'اختر كلمة مرور خاصة بين 8 و256 محرفًا، بها حروف وأرقام.',
     );
   return value;
 }
@@ -133,6 +133,31 @@ export class PersonalVaultAccess {
       );
       for (const [token, grant] of this.grants) if (grant.scope === scope) this.lock(token);
       return { ...this.issue(user, Buffer.from(key)), recoveryKey: nextRecovery };
+    } finally {
+      key.fill(0);
+    }
+  }
+  async changePassword(user: AuthenticatedUser, token: unknown, current: string, password: string) {
+    const row = this.owner(user),
+      scope = personalScope(user);
+    privatePassword(password);
+    this.require(user, token);
+    let key: Buffer;
+    try {
+      key = await unwrapPrivateKey(String(row?.password_box ?? ''), current, scope + ':password');
+    } catch {
+      return this.failure(user);
+    }
+    try {
+      const box = await wrapPrivateKey(key, password, scope + ':password');
+      // Recheck after the asynchronous KDF: an expired/revoked grant cannot change credentials.
+      this.require(user, token);
+      await this.store.write(() => {
+        this.require(user, token);
+        this.store.db.prepare('UPDATE vault_owners SET password_box=? WHERE scope=?').run(box, scope);
+        for (const [value, grant] of this.grants) if (grant.scope === scope) this.lock(value);
+      });
+      return { changed: true, backupReady: this.store.backupReady };
     } finally {
       key.fill(0);
     }

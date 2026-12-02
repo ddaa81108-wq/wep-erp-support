@@ -3,10 +3,17 @@ import type { PersonalExpense, PersonalMonth, PersonalSnapshot } from '../../sha
 import { badRequest, conflict, notFound } from '../http/errors.ts';
 import { sealPrivate, openPrivate } from './crypto.ts';
 import { decimalUnits, personalConversion, personalMonth, safeAmount } from './money.ts';
+import { lydToEgpMinor } from '../../shared/personalConversion.ts';
 import type { PersonalVaultStore } from './store.ts';
 
 export type PrivateContext = { scope: string; key: Buffer };
-type ExpenseValues = { reason: string; egpMinor: number; lydMinor: number; rateMicros: number };
+type ExpenseValues = {
+  reason: string;
+  egpMinor: number;
+  lydMinor: number;
+  rateMicros: number;
+  sourceCurrency?: 'LYD';
+};
 export function sealJson(value: unknown, context: PrivateContext, id: string) {
   return sealPrivate(Buffer.from(JSON.stringify(value)), context.key, context.scope + ':' + id);
 }
@@ -32,14 +39,22 @@ export function expenseValues(input: Record<string, unknown>) {
   const date = new Date(input.occurredAt);
   if (!Number.isFinite(date.getTime()) || date.getUTCFullYear() < 2000 || date.getUTCFullYear() > 2100)
     throw badRequest('PRIVATE_DATE_INVALID', 'التاريخ والوقت غير صالحين.');
-  const egpMinor = decimalUnits(input.egp, 2, 'المبلغ بالجنيه'),
-    rateMicros = decimalUnits(input.rate, 6, 'سعر التحويل');
+  if ((input.egp !== undefined) === (input.lyd !== undefined))
+    throw badRequest('PRIVATE_CURRENCY_INVALID', 'أدخل المبلغ بعملة واحدة فقط.');
+  const rateMicros = decimalUnits(input.rate, 6, 'سعر التحويل');
+  const lydInput = input.lyd !== undefined;
+  const lydMinor = lydInput ? decimalUnits(input.lyd, 3, 'المبلغ بالدينار') : undefined;
+  const egpMinor = lydInput
+    ? safeAmount(lydToEgpMinor(lydMinor!, rateMicros))
+    : decimalUnits(input.egp, 2, 'المبلغ بالجنيه');
+  if (egpMinor <= 0) throw badRequest('PRIVATE_VALUE_INVALID', 'المقابل بالجنيه أقل من قرش واحد.');
   return {
     occurredAt: date.toISOString(),
     reason,
     egpMinor,
     rateMicros,
-    lydMinor: personalConversion(egpMinor, rateMicros),
+    lydMinor: lydMinor ?? personalConversion(egpMinor, rateMicros),
+    ...(lydInput ? { sourceCurrency: 'LYD' as const } : {}),
   };
 }
 export function replayPrivate<T>(

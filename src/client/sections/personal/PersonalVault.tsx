@@ -4,6 +4,7 @@ import { usePersonalVault } from './usePersonalVault.ts';
 import { PersonalVaultGate } from './PersonalVaultGate.tsx';
 import { PersonalLedger } from './PersonalLedger.tsx';
 import { PersonalDocuments } from './PersonalDocuments.tsx';
+import { PersonalPasswordSettings } from './PersonalPasswordSettings.tsx';
 import { savePrivateFile } from './personalFormat.ts';
 import './personal-vault.css';
 import './personal-workspace.css';
@@ -92,6 +93,7 @@ export default function PersonalVault({ onClose }: { onClose: () => void }) {
                 >
                   <PersonalLedger vault={vault} />
                   <PersonalDocuments vault={vault} />
+                  <PersonalPasswordSettings vault={vault} />
                 </fieldset>
                 <p className="pv-isolation">
                   {uiText('سجل مستقل؛ لا يؤثر على الخزينة أو التقارير أو إجماليات المنظومة.')}

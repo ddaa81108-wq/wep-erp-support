@@ -76,7 +76,7 @@
     "test:cockpit-purchase-viewport-ui": "node tests/cockpit-purchase-viewport-ui.ts && node tests/purchase-compact-million-ui.ts",
     "test:header-preferences-ui": "node tests/header-preferences-ui.ts",
     "test:routing-card-surface-ui": "node tests/routing-card-surface-ui.ts",
-    "test:personal-vault-ui": "node tests/personal-vault-ui.ts && node tests/personal-ledger-scroll-ui.ts"
+    "test:personal-vault-ui": "node tests/personal-vault-ui.ts && node tests/personal-ledger-scroll-ui.ts && node tests/personal-currency-password-ui.ts"
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
