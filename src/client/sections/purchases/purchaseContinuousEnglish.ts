@@ -1,4 +1,5 @@
 export const purchaseContinuousEnglish: Readonly<Record<string, string>> = {
+  'المعاملات': 'Transactions',
   'باقي فودافون · ج.م': 'Vodafone remaining · EGP',
   'باقي فودافون التراكمي بالجنيه المصري': 'Cumulative Vodafone remaining balance in Egyptian pounds',
   'اليوم والتاريخ والوقت': 'Day, date and time',
