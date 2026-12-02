@@ -29,9 +29,9 @@ export function usePurchaseRegisterScroll(
         window.cancelAnimationFrame(frame);
       };
     const remember = () => {
-      // Browser reload restoration may scroll this element after React's first frame.
-      // Until the reader interacts, the continuous register must still open at the end.
-      if (openLatest && opening) {
+      // Browser restoration and responsive layout can scroll after React's first frame.
+      // Keep opening at the end until the reader actually interacts with the register.
+      if (opening) {
         if (node.scrollHeight - node.clientHeight - node.scrollTop > 28) bottom();
         return;
       }
@@ -42,9 +42,8 @@ export function usePurchaseRegisterScroll(
     const interact = () => {
       opening = false;
     };
-    if (openLatest)
-      for (const event of ['pointerdown', 'wheel', 'keydown'])
-        node.addEventListener(event, interact, { passive: true });
+    for (const event of ['pointerdown', 'wheel', 'keydown'])
+      node.addEventListener(event, interact, { passive: true });
     const sizes = new ResizeObserver(bottom);
     sizes.observe(node);
     for (const child of [
@@ -66,8 +65,7 @@ export function usePurchaseRegisterScroll(
       sizes.disconnect();
       rows.disconnect();
       node.removeEventListener('scroll', remember);
-      if (openLatest)
-        for (const event of ['pointerdown', 'wheel', 'keydown']) node.removeEventListener(event, interact);
+      for (const event of ['pointerdown', 'wheel', 'keydown']) node.removeEventListener(event, interact);
     };
   }, [ref, ready, pageKey, cockpit, openLatest]);
 }

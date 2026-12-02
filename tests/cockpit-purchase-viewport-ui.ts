@@ -143,9 +143,8 @@ try {
       await page.screenshot({ path: `artifacts/cockpit-purchase-viewport/${theme}-${viewport.width}.png` });
     }
   await page.setViewportSize({ width: 1600, height: 900 });
-  await register.evaluate((el) => {
-    el.scrollTop = 0;
-  });
+  await register.hover();
+  await page.mouse.wheel(0, -10000);
   await expect.poll(() => register.evaluate((el) => el.scrollTop)).toBe(0);
   await page.setViewportSize({ width: 1600, height: 850 });
   await expect.poll(() => register.evaluate((el) => el.scrollTop)).toBe(0);
