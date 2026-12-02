@@ -95,7 +95,7 @@ export async function assertContinuousPresentation(
   if (width > 900) {
     assert.ok(result.oneControlRow, 'all tools share one horizontal row below the ledger');
     if (appearance === 'cockpit') {
-      assert.equal(result.sidebarWidth, 82);
+      assert.equal(result.sidebarWidth, 192);
       assert.ok(
         Math.max(...result.navHeights) - Math.min(...result.navHeights) < 2,
         'right navigation items have equal heights',

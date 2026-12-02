@@ -8,9 +8,12 @@ html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-custome
 html:root[data-theme='dark'][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) {
   --ceramic-paper: linear-gradient(135deg,#fafbf8 20%,#f1f2ec 60%,#e4e3da);
 }
-/* Approved warm ivory, customers only; retain readable state colors in both themes. */
+/* Customers only: warm ivory by day, sidebar navy by night. */
 html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-customers {
   --ceramic-paper: linear-gradient(135deg,#faf7ef,#f3eee1 60%,#e8dfca);
+}
+html:root[data-theme='dark'][data-royal-shell='cockpit'] .workspace.section-customers {
+  --ceramic-paper: #10243b;
 }
 html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card-grid {
   grid-template-columns: repeat(auto-fill,minmax(min(180px,100%),1fr));
@@ -28,6 +31,9 @@ html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-custome
 /* Retain the Egyptian section's established ownership palette. */
 html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-egyptian-deposits .customer-card[data-balance-owner='system'] { --ceramic-ink: #126247; }
 html:root[data-theme][data-royal-shell='cockpit'] .workspace.section-egyptian-deposits .customer-card[data-balance-owner='customer'] { --ceramic-ink: #a72535; }
+html:root[data-theme='dark'][data-royal-shell='cockpit'] .workspace.section-customers .customer-card[data-balance-owner] { --ceramic-ink: #ffa1ad; }
+html:root[data-theme='dark'][data-royal-shell='cockpit'] .workspace.section-customers .customer-card[data-balance-owner='customer'] { --ceramic-ink: #89e0b7; }
+html:root[data-theme='dark'][data-royal-shell='cockpit'] .workspace.section-customers .customer-card[data-balance-owner='zero'] { --ceramic-ink: #edf0f5; }
 html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card::before,
 html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card::after { display: none!important; }
 html:root[data-theme][data-royal-shell='cockpit'] .workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-card .pin-customer { display: none!important; }

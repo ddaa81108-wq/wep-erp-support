@@ -83,7 +83,7 @@ try {
         await expect(page.locator('.readability-control')).toHaveCount(1);
         if (width > 900) {
           const rail = await page.locator('.sidebar').boundingBox();
-          assert.ok(rail && rail.width === 82, 'Approved compact right navigation rail');
+          assert.ok(rail && rail.width === 192, 'Approved horizontal right navigation');
           const labelsFit = await page.locator('.sidebar nav .navigation-section-label').evaluateAll(labels =>
             labels.length > 0 && labels.every(label => label.clientWidth > 0 && label.scrollWidth <= label.clientWidth + 1));
           assert.ok(labelsFit, 'Section names remain visible inside the approved rail');

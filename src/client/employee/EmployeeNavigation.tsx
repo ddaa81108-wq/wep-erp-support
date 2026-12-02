@@ -4,6 +4,8 @@ import { Building2, Calculator, ClipboardCheck, FileText, LockKeyhole, ShoppingC
 import type { User } from '../api.ts';
 import type { MainSection } from '../sections/debts/sectionConfig.ts';
 import { employeeHasPermission } from './employeeNavigationModel.ts';
+import { useCockpitAppearance } from '../components/useCockpitAppearance.ts';
+import { navigationSectionLabel } from '../dashboard/navigationSectionLabel.ts';
 
 export { employeeCanOpenSection, initialEmployeeSection } from './employeeNavigationModel.ts';
 
@@ -23,6 +25,7 @@ const ITEMS: readonly MenuItem[] = [
 ];
 
 export function EmployeeNavigation({ user, active, open }: Props) {
+  const cockpit = useCockpitAppearance();
   return (
     <nav aria-label={uiText("أقسام المنظومة")}>
       {ITEMS.map((item) => {
@@ -41,7 +44,7 @@ export function EmployeeNavigation({ user, active, open }: Props) {
             title={allowed ? item.label : uiText("القسم غير مصرح لهذا الحساب")}
           >
             <Icon size={20} />
-            <span className="navigation-section-label">{item.label}</span>
+            <span className="navigation-section-label">{navigationSectionLabel(item.section, item.label, cockpit)}</span>
             {!allowed && <LockKeyhole className="section-lock" size={14} />}
           </button>
         );

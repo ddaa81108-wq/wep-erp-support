@@ -6,6 +6,7 @@ export const english: Readonly<Record<string, string>> = {
   ...reportEnglish,
   ...personalEnglish,
   ...purchaseContinuousEnglish,
+  'الاستلامات': 'Collections',
   'إعدادات العرض': 'Display settings',
   'مراحل كروت التوجيه': 'Assigned card stages',
   'بانتظار التحصيل': 'Awaiting collection',

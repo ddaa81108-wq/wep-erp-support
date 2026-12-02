@@ -6,6 +6,11 @@ const sections = [
   'قسم استلامات الديون', 'صفحة المصراوية', 'قسم المشتريات', 'الخزينة',
   'التقارير الذكية', 'الإعدادات',
 ];
+const shortNames: Record<string, string> = {
+  'قسم ديون العملاء': 'ديون العملاء', 'قسم استلامات الديون': 'الاستلامات',
+  'قسم ديون الشركات': 'ديون الشركات', 'صفحة المصراوية': 'المصراوية',
+  'قسم المشتريات': 'المشتريات',
+};
 
 /** Exercise the real shared header after each lazy section stylesheet loads. */
 export async function checkHeaderNotifications(page: Page, shell: string, width: number) {
@@ -24,6 +29,20 @@ export async function checkHeaderNotifications(page: Page, shell: string, width:
       if (phone) await page.locator('.mobile-app-menu').click();
       await page.locator('.sidebar nav').getByRole('button', { name: section, exact: true }).click();
       await expect(page.locator('.dashboard-section-heading')).toHaveText(section);
+      await expect(page.locator('.sidebar nav').getByRole('button', { name: section, exact: true })
+        .locator('.navigation-section-label')).toHaveText(shell === 'cockpit' ? shortNames[section] ?? section : section);
+      if (shell === 'cockpit' && !phone) {
+        await expect(page.locator('.sidebar')).toHaveCSS('width', '192px');
+        await expect(page.locator('.sidebar')).toHaveCSS('background-color', theme === 'dark' ? 'rgb(16, 36, 59)' : 'rgb(247, 244, 236)');
+        assert.ok(await page.locator('.sidebar nav button').evaluateAll(buttons => buttons.every(button => {
+          const icon = button.querySelector('svg')!.getBoundingClientRect();
+          const label = button.querySelector('.navigation-section-label')!;
+          const text = label.getBoundingClientRect(), bounds = button.getBoundingClientRect();
+          return getComputedStyle(button).flexDirection === 'row' && label.scrollWidth <= label.clientWidth + 1 &&
+            Math.abs(icon.y + icon.height / 2 - text.y - text.height / 2) < 2 &&
+            text.left >= bounds.left && text.right <= bounds.right;
+        })), 'Horizontal sidebar labels and icons fit their buttons');
+      }
       await expect.poll(async () => page.locator('.dashboard-utility-bar').evaluate(bar => {
         const actions = bar.querySelector('.dashboard-utility-actions')!;
         const rect = (selector: string) => bar.querySelector(selector)!.getBoundingClientRect();

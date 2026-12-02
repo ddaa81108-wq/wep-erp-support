@@ -70,19 +70,26 @@ try {
       await expect(page.locator('.customer-balance-state')).toHaveCount(0);
       assert.deepEqual(await page.locator('.customer-card-label').allTextContents(), originalLabels, 'Original balance/age wording retained without an extra label');
       const red = ['rgb(167, 37, 53)', 'rgb(177, 38, 59)'], green = ['rgb(18, 98, 71)', 'rgb(19, 114, 79)'];
-      const system = section === 'egyptian-deposits' ? green : red;
-      const customer = section === 'egyptian-deposits' ? red : green;
+      const navyCustomer = section === 'customers' && theme === 'dark';
+      const system = navyCustomer ? ['rgb(255, 161, 173)', red[1]] : section === 'egyptian-deposits' ? green : red;
+      const customer = navyCustomer ? ['rgb(137, 224, 183)', green[1]] : section === 'egyptian-deposits' ? red : green;
+      const zeroInk = navyCustomer ? 'rgb(237, 240, 245)' : 'rgb(39, 45, 43)';
       await expect(page.locator('.customer-card-main>b>small').first()).toHaveText(section === 'egyptian-deposits' ? 'ج.م' : 'د.ل');
-      for (const [owner, color, stateColor] of [['system', ...system], ['customer', ...customer], ['zero', 'rgb(39, 45, 43)', 'rgb(53, 59, 64)']]) {
+      for (const [owner, color, stateColor] of [['system', ...system], ['customer', ...customer], ['zero', zeroInk, 'rgb(53, 59, 64)']]) {
         const card = page.locator(`.customer-card[data-balance-owner='${owner}']`).first();
         await expect(card.locator('.customer-balance-amount')).toHaveCSS('color', color);
         await expect(card).toHaveCSS('border-top-color', 'rgb(20, 41, 67)');
         assert.ok((await card.evaluate(el => getComputedStyle(el).boxShadow)).includes('rgb(27, 48, 75)'), 'Same navy frame in day and night');
-        assert.ok((await card.evaluate(el => getComputedStyle(el).backgroundImage)).includes('linear-gradient'));
         const paper = await card.evaluate(el => getComputedStyle(el).backgroundImage);
-        if (section === 'customers') {
-          assert.ok(paper.includes('rgb(243, 238, 225)') && paper.includes('rgb(232, 223, 202)'), 'Approved warm ivory in day and night');
-        } else assert.ok(!paper.includes('rgb(243, 238, 225)'), 'Other sections retain their own card backgrounds');
+        if (navyCustomer) {
+          assert.equal(paper, 'none');
+          await expect(card).toHaveCSS('background-color', 'rgb(16, 36, 59)');
+        } else {
+          assert.ok(paper.includes('linear-gradient'));
+          if (section === 'customers') {
+            assert.ok(paper.includes('rgb(243, 238, 225)') && paper.includes('rgb(232, 223, 202)'), 'Approved warm ivory by day');
+          } else assert.ok(!paper.includes('rgb(243, 238, 225)'), 'Other sections retain their own card backgrounds');
+        }
         const state = card.locator('.customer-card-label');
         await expect(state).toBeVisible();
         await expect(state).toHaveCSS('color', 'rgb(255, 255, 255)');
