@@ -48,7 +48,7 @@ try {
   await page.getByRole('button', { name: 'الإشعارات', exact: true }).click();
   await expect(page.locator('.notification-toggle').filter({ hasText: 'النطق' })).toHaveAttribute('aria-pressed', 'true');
   await page.getByRole('button', { name: 'إغلاق', exact: true }).click();
-  await page.locator('.customer-card-main').filter({ hasText: 'مؤسسة الأفق' }).click();
+  await page.locator('.customer-card-main,.customer-register-open').filter({ hasText: 'مؤسسة الأفق' }).click();
   await page.getByLabel('قيمة المعاملة', { exact: true }).fill('7');
   await page.getByLabel('ملاحظة المعاملة', { exact: true }).fill('مسودة الإدارة لا تمسح');
   const writer = await browser.newContext();
@@ -140,7 +140,7 @@ try {
   console.log(`Interrupted live channel -> immediate recovery read: ${Date.now() - recoveryAt} ms`);
   const row = db.prepare('SELECT current_balance_units FROM customers WHERE id=?').get(customerId)!;
   const formatted = new Intl.NumberFormat('ar-LY').format(Number(row.current_balance_units));
-  await expect(page.locator('.customer-card-main').filter({ hasText: 'مؤسسة الأفق' })).toContainText(formatted);
+  await expect(page.locator('.customer-card,.customer-accounts-register tbody tr').filter({ hasText: 'مؤسسة الأفق' })).toContainText(formatted);
   const editBaseline = Number(db.prepare('SELECT version FROM customers WHERE id=?').get(customerId)!.version);
   await page.locator('.ledger-record').filter({ hasText: 'sync-operation-1' }).getByRole('button', { name: /^تعديل المعاملة/ }).click();
   const editForm = page.locator('.ledger-draft-row:not([data-new-ledger-draft])');
