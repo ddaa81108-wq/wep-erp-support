@@ -111,22 +111,30 @@ export class EventHub {
   }
 
   publish(sequence: number) {
-    const row = this.database
+    this.publishMany([sequence]);
+  }
+
+  /** Resolve access once per synchronous committed batch, never across writes. */
+  publishMany(sequences: readonly number[]) {
+    const rows = [...new Set(sequences)].map(sequence => this.database
       .prepare(
         `
       SELECT sequence, topic, aggregate_id, organization_id, payload_json, created_at
       FROM event_log WHERE sequence = ?
     `,
       )
-      .get(sequence) as Record<string, unknown> | undefined;
-    if (!row) return;
+      .get(sequence) as Record<string, unknown> | undefined).filter((row): row is Record<string, unknown> => Boolean(row));
+    if (!rows.length) return;
     for (const subscriber of this.subscribers) {
       const viewer = this.resolveViewer(subscriber.viewer);
       if (!viewer) {
         subscriber.response.end();
-      } else if (viewer.organizationId === String(row.organization_id)) {
-        const visible = this.visibleEvent(viewer, row);
-        if (visible) this.writeRow(subscriber.response, visible);
+      } else {
+        for (const row of rows) {
+          if (viewer.organizationId !== String(row.organization_id)) continue;
+          const visible = this.visibleEvent(viewer, row);
+          if (visible) this.writeRow(subscriber.response, visible);
+        }
       }
     }
   }

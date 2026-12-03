@@ -178,7 +178,7 @@ function sendOperation(
   },
   includeReplay = false,
 ) {
-  for(const sequence of new Set([...(result.eventSequence?[result.eventSequence]:[]),...(result.eventSequences??[])])) events.publish(sequence);
+  events.publishMany([...(result.eventSequence ? [result.eventSequence] : []), ...(result.eventSequences ?? [])]);
   sendJson(response, result.status, {
     ok: true,
     data: result.body,

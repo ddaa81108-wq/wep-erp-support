@@ -44,7 +44,7 @@ type CollectionRouteContext = {
 
 function publish(events: EventHub, sequences: unknown) {
   if (!Array.isArray(sequences)) return;
-  for (const sequence of sequences) events.publish(Number(sequence));
+  events.publishMany(sequences.map(Number));
 }
 
 export async function routeCollections(context: CollectionRouteContext) {

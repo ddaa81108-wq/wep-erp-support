@@ -30,7 +30,7 @@ type FinancialWorkRouteContext = {
 };
 
 function publish(events: EventHub, sequences: readonly number[]) {
-  for (const sequence of sequences) events.publish(sequence);
+  events.publishMany(sequences);
 }
 
 export async function routeFinancialWork(context: FinancialWorkRouteContext) {
