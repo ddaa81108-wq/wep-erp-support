@@ -1,5 +1,5 @@
 // All checks run against synthetic databases; no production URL or credentials.
-export const RELEASE_PLAN_VERSION = 10;
+export const RELEASE_PLAN_VERSION = 11;
 export const releaseChecks = [
   { id: 'build', npm: 'build' },
   { id: 'lint', npm: 'lint' },
@@ -11,6 +11,8 @@ export const releaseChecks = [
   { id: 'notification-sync', npm: 'test:notification-sync-ui' },
   { id: 'treasury-live-refresh', npm: 'test:treasury-refresh-ui' },
   { id: 'three-appearances', npm: 'test:account-cockpit-ui' },
+  { id: 'customer-register', node: ['tests/customer-register-ui.ts'] },
+  { id: 'shared-account-registers', node: ['tests/shared-account-register-ui.ts'] },
   { id: 'routing-card-surface', npm: 'test:routing-card-surface-ui' },
   { id: 'section-ledger-appearance', npm: 'test:cockpit-system-ui' },
   { id: 'workspace-layouts', npm: 'test:cockpit-workspaces-ui' },

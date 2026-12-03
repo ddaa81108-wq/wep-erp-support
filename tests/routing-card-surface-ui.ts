@@ -52,7 +52,7 @@ try {
       await expect(card).toBeVisible({ timeout: 20_000 });
       await page.locator('.routing-card').click();
       await expect(page.locator('.routing-select,input[type="checkbox"]')).toHaveCount(0);
-      const main = card.locator('.customer-card-main');
+      const main = card.locator('.customer-card-main,.customer-register-open');
       for (const theme of ['light', 'dark']) for (const width of [1440, 390]) {
         await page.setViewportSize({ width, height: 1000 });
         await page.evaluate(value => { document.documentElement.dataset.theme = value; }, theme);
@@ -61,7 +61,7 @@ try {
         await card.click({ position: { x: 2, y: box.height / 2 } });
         await expect(main).toHaveAttribute('aria-pressed', 'true');
         await expect(page.locator('.routing-bar')).toContainText('تم اختيار 1 كارت');
-        await card.locator('.customer-name-line').click();
+        await card.locator('.customer-name-line,.customer-register-open').click();
         await expect(main).toHaveAttribute('aria-pressed', 'false');
         await expect(page.locator('.routing-bar')).toContainText('تم اختيار 0 كارت');
         await main.focus(); await page.keyboard.press('Space');
@@ -70,7 +70,7 @@ try {
         await expect(main).toHaveAttribute('aria-pressed', 'false');
         for (const unavailableId of [account.zero, account.credit, ...(account.section === 'customers' ? [ids[0]] : [])]) {
           const unavailable = page.locator(`[data-customer-id="${unavailableId}"]`);
-          await expect(unavailable.locator('.customer-card-main')).toBeDisabled();
+          await expect(unavailable.locator('.customer-card-main,.customer-register-open')).toBeDisabled();
           await expect(unavailable).not.toHaveAttribute('data-routing-selectable');
         }
         await expect(page.locator('.ledger-shade')).toHaveCount(0);
@@ -87,7 +87,7 @@ try {
     }
     // Confirm once through the actual API path after selection, for each section.
     await page.locator('.routing-card').click();
-    await page.locator(`[data-customer-id="${account.positive}"] .customer-card-main`).click();
+    await page.locator(`[data-customer-id="${account.positive}"] :is(.customer-card-main,.customer-register-open)`).click();
     await page.locator('.routing-bar select').selectOption(collector.id);
     await page.getByRole('button', { name: 'تأكيد التوجيه', exact: true }).click();
     await expect(page.locator('.routing-bar')).toHaveCount(0);

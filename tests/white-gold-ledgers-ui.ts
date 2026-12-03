@@ -25,7 +25,7 @@ try {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.locator('.sidebar nav').getByRole('button', { name: title, exact: true }).click();
     const target = accounts.find(account => account.section === section && account.balance > 0)!;
-    await page.locator('.customer-card-main').filter({ hasText: target.name }).click();
+    await page.locator('.customer-card-main,.customer-register-open').filter({ hasText: target.name }).click();
     const panel = page.locator('.ledger-panel');
     await expect(panel).toBeVisible();
     const total = panel.locator('.ledger-total');

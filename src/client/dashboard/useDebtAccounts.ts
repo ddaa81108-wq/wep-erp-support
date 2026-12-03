@@ -15,6 +15,7 @@ import type { DebtSection, MainSection } from '../sections/debts/sectionConfig.t
 import { useDebtRealtime } from '../sections/debts/useDebtRealtime.ts';
 import { dashboardErrorText, visibleCustomerCards } from './dashboardModel.ts';
 import type { DashboardNotice } from './dashboardTypes.ts';
+import { usesUnifiedAccountFilters } from './accountAppearance.ts';
 import {
   appendCustomerPage,
   applyConfirmedLedgerWrite,
@@ -339,7 +340,9 @@ export function useDebtAccounts({ activeSection, debtSection, canRead, onNotice 
       await refreshAfterMutation().catch(() => undefined);
       return;
     }
-    onNotice({ kind: 'success', text: document.documentElement.dataset.royalShell === 'cockpit'
+    onNotice({ kind: 'success', text: document.documentElement.dataset.royalShell === '03'
+      ? uiText('تمت مراجعة التصفير. الحساب متاح أسفل سجل القسم.')
+      : document.documentElement.dataset.royalShell === 'cockpit'
       ? uiText('تمت مراجعة التصفير. الكارت متاح أسفل قائمة الكروت.')
       : uiText('تمت مراجعة التصفير ونقل الكارت إلى مجموعة المسدد.') });
     try {
@@ -373,10 +376,10 @@ export function useDebtAccounts({ activeSection, debtSection, canRead, onNotice 
   const revealCard = useCallback((id: string) => {
     setQuery('');
     setDebouncedQuery('');
-    setFilter('smart');
+    setFilter(usesUnifiedAccountFilters(document.documentElement.dataset.royalShell, debtSection) ? 'all' : 'smart');
     setSearchedCustomer(null);
     setCardSearchTarget({ id, request: ++cardSearchRequest.current });
-  }, []);
+  }, [debtSection]);
   const visible = visibleCustomerCards(customers, debouncedQuery, filter);
   const searched = searchedCustomer && cardSearchTarget?.id === searchedCustomer.id
     ? customers.find(item => item.id === searchedCustomer.id) ?? searchedCustomer : null;

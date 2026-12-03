@@ -1,0 +1,98 @@
+/* Shared account registers in the second appearance; financial semantics remain section-specific. */
+html:root[data-theme][data-royal-shell='03'] body .workspace.workspace .account-register-toolbar.deposit-mobile-toolbar {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px; direction: rtl; min-width: 0;
+  > .debt-total-card { order: 0; flex: 1 1 210px; width: auto; min-width: 0; height: auto; min-height: 44px; display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 6px; padding: 5px 10px; }
+  > .debt-total-card > :is(span,strong) { position: static; width: auto; white-space: normal; overflow-wrap: anywhere; }
+  > .debt-total-card strong { font-size: 15px; }
+  > .debt-total-card .summary-icon { display: none; }
+  .cockpit-account-filters { order: 1; flex-wrap: wrap; }
+  > .add-customer-card { order: 2; flex: 0 0 auto; width: auto; min-height: 44px; padding: 5px 12px; }
+  > .dashboard-search { order: 3; flex: 1 1 200px; min-width: 0; }
+  > .exchange-rate-card { order: 4; flex: 1 1 100%; width: 100%; min-width: 0; }
+}
+html:root[data-theme][data-royal-shell='03'] body .workspace.workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-register-filter-panel {
+  display: contents!important;
+  .cockpit-account-filters { display: flex!important; align-items: center; gap: 6px; min-width: 0; }
+  .cockpit-account-filters button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 36px; padding: 5px 10px; border: 1px solid var(--wg-line); border-radius: 7px; background: var(--wg-paper); color: var(--wg-ink); font: 700 12px/1.6 Cairo,sans-serif; white-space: nowrap; }
+  .cockpit-account-filters button[aria-selected='true'] { background: var(--wg-selected); border-color: var(--wg-accent); }
+  .cockpit-account-filters b { font: inherit; font-variant-numeric: tabular-nums; }
+}
+html:root[data-theme][data-royal-shell='03'] body .workspace.workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-accounts-register {
+  --cr-debt: #a92a3e;
+  --cr-credit: #156b4d;
+  --cr-zero: #354454;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid var(--wg-line);
+  border-radius: 10px;
+  overflow: hidden;
+  background: var(--wg-paper);
+  color: var(--wg-ink);
+  .customer-register-scroll { overflow: auto; max-height: max(260px,calc(100dvh - 210px)); }
+  table { width: 100%; min-width: 1140px; border-collapse: separate; border-spacing: 0; text-align: start; table-layout: fixed; }
+  .register-col-index { width: 40px; }
+  .register-col-name { width: 220px; }
+  .register-col-state { width: 140px; }
+  .register-col-balance { width: 180px; }
+  .register-col-assignment { width: 190px; }
+  .register-col-date { width: 170px; }
+  .register-col-review { width: 110px; }
+  .register-col-actions { width: 100px; }
+  &[data-section='egyptian-deposits'] .register-col-state { width: 275px; }
+  .customer-register-caption { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  thead { position: sticky; top: 0; z-index: 3; }
+  th { padding: 11px 12px; background: #142c46; color: #fff6e2; border: 0; font: 700 12px/1.6 Cairo,sans-serif; white-space: nowrap; text-align: start; }
+  td { padding: 6px 12px; border: 0; border-bottom: 1px solid var(--wg-line); height: 48px; font: 700 12px/1.6 Cairo,sans-serif; vertical-align: middle; }
+  tbody tr { background: var(--wg-paper); cursor: pointer; }
+  tbody tr:nth-child(even) { background: color-mix(in srgb,var(--wg-paper) 75%,var(--wg-soft)); }
+  tbody tr:hover, tbody tr:focus-within { background: var(--wg-soft); }
+  tbody tr[data-selected='true'], tbody tr[data-search-highlight='true'] { background: var(--wg-selected); box-shadow: inset 0 0 0 2px var(--wg-accent); }
+  tbody tr.routing-unavailable { cursor: default; }
+  .customer-register-index { width: 40px; color: var(--wg-muted); text-align: center; font-size: 12px; }
+  .customer-register-index svg { vertical-align: middle; color: var(--wg-accent); }
+  .customer-register-name { min-width: 200px; max-width: 340px; }
+  .customer-register-open {
+    display: block; width: 100%; padding: 3px 0; margin: 0; min-height: 30px;
+    border: 0; border-radius: 3px; background: transparent; color: var(--wg-ink);
+    text-align: start; font: 700 12px/1.6 Cairo,sans-serif; white-space: normal; overflow-wrap: anywhere;
+  }
+  .customer-register-open:disabled { color: var(--wg-muted); cursor: default; }
+  .customer-register-state-heading, .customer-register-state-cell { text-align: center; }
+  .customer-register-state { display: flex; align-items: center; justify-content: center; width: 100%; height: 28px; box-sizing: border-box; padding: 3px 6px; border-radius: 5px; background: color-mix(in srgb,var(--cr-debt) 12%,var(--wg-paper)); color: var(--cr-debt); font: 700 12px/1.6 Cairo,sans-serif; white-space: nowrap; text-align: center; }
+  tr[data-balance-owner='customer'] .customer-register-state { background: color-mix(in srgb,var(--cr-credit) 12%,var(--wg-paper)); color: var(--cr-credit); }
+  tr[data-balance-owner='zero'] .customer-register-state { background: color-mix(in srgb,var(--cr-zero) 12%,var(--wg-paper)); color: var(--cr-zero); }
+  .customer-register-balance { min-width: 130px; white-space: nowrap; color: var(--cr-debt); }
+  .customer-register-balance b { font: 800 12px/1.6 Cairo,sans-serif; font-variant-numeric: tabular-nums; color: inherit; }
+  .customer-register-balance small { font: inherit; color: inherit; }
+  tr[data-balance-owner='customer'] .customer-register-balance { color: var(--cr-credit); }
+  tr[data-balance-owner='zero'] .customer-register-balance { color: var(--cr-zero); }
+  .customer-register-assignment { min-width: 175px; max-width: 230px; }
+  .customer-assignee-badge { position: static!important; inset: auto!important; transform: none!important; display: inline-block; max-width: 100%; min-height: 30px; padding: 4px 7px; margin: 0; border: 1px solid var(--wg-line); border-radius: 5px; background: var(--wg-soft); color: var(--wg-ink); font: 700 12px/1.6 Cairo,sans-serif; white-space: normal; overflow-wrap: anywhere; text-align: start; box-shadow: none; vertical-align: middle; }
+  .customer-register-unassigned { font-size: 12px; color: var(--wg-muted); }
+  .customer-register-date { white-space: nowrap; color: var(--wg-muted); font-size: 12px; }
+  .customer-register-actions { display: flex; align-items: center; justify-content: flex-end; gap: 5px; }
+  .customer-register-review-heading, .customer-register-review { text-align: center; }
+  .customer-register-review { cursor: default; }
+  .customer-register-ledger { position: static; display: inline-flex; align-items: center; justify-content: center; min-height: 32px; padding: 5px 8px; margin: 0; border: 1px solid var(--wg-line); border-radius: 5px; background: var(--wg-paper); color: var(--wg-ink); font: 700 12px/1.6 Cairo,sans-serif; white-space: nowrap; box-shadow: none; }
+  .zero-review-status { position: static; display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; min-height: 34px; flex-shrink: 0; margin: 0; padding: 5px; border: 1px solid var(--wg-accent); border-radius: 7px; background: var(--wg-soft); color: var(--wg-ink); }
+  .zero-review-status svg { width: 21px; height: 21px; stroke-width: 3; }
+  .zero-review-status.reviewed { color: var(--cr-credit); }
+  button:focus-visible, .customer-register-scroll:focus-visible { outline: 2px solid var(--wg-accent); outline-offset: -2px; }
+}
+html:root[data-theme='dark'][data-royal-shell='03'] body .workspace.workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-accounts-register {
+  --cr-debt: #ff9da9;
+  --cr-credit: #86ddaf;
+  --cr-zero: #e0e6ed;
+}
+@media(max-width:700px) {
+  html:root[data-theme][data-royal-shell='03'] body .workspace.workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-register-filter-panel .cockpit-account-filters {
+    order: 3; grid-column: 1/-1; width: 100%;
+    button { flex: 1; min-width: 0; min-height: 44px; padding-inline: 5px; white-space: normal; }
+  }
+  html:root[data-theme][data-royal-shell='03'] body .workspace.workspace:is(.section-customers,.section-companies,.section-libyan-deposits,.section-egyptian-deposits) .customer-accounts-register {
+    .customer-register-scroll { max-height: 65dvh; }
+    .customer-register-review .zero-review-status { width: 44px; height: 44px; min-height: 44px; }
+    .customer-register-ledger, .customer-register-open { min-height: 44px; }
+  }
+}

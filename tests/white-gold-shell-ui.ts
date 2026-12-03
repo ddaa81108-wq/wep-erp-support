@@ -43,7 +43,7 @@ try {
     if (mobile) await page.getByRole('button', { name: 'إعدادات العرض', exact: true }).click();
     for (let attempt = 0; attempt < 3 && (await toggle.getAttribute('data-appearance')) !== target; attempt++) await toggle.click();
     await expect(toggle).toHaveAttribute('data-appearance', target);
-    if (await page.locator('.debts-toolbar').count()) await expect(page.locator('.customer-card').first()).toBeVisible();
+    if (await page.locator('.debts-toolbar').count()) await expect(page.locator('.customer-card,.customer-accounts-register tbody tr').first()).toBeVisible();
     await page.evaluate(async () => { await Promise.all(document.getAnimations().filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity).map(animation => animation.finished.catch(() => {}))); });
     if (mobile) await page.getByRole('button', { name: 'إعدادات العرض', exact: true }).click();
   }
@@ -66,6 +66,13 @@ try {
       }),
     );
   }
+  async function headerBox(role: 'button' | 'textbox', name: string) {
+    const box = await page.getByRole(role, { name, exact: true }).boundingBox();
+    const bar = await page.locator('.dashboard-utility-bar').boundingBox();
+    assert.ok(box && bar);
+    // Removing the second-appearance debt ticker deliberately moves the whole header up.
+    return { ...box, y: box.y - bar.y };
+  }
   const sections = [
     ['customers', 'قسم ديون العملاء', 'عميل محمد علي 01'],
     ['companies', 'قسم ديون الشركات', 'شركة محمد علي 01'],
@@ -75,6 +82,7 @@ try {
   for (const [section, title, sample] of sections) {
     await page.setViewportSize({ width: 1440, height: 1000 });
     await page.locator('.sidebar').getByRole('button', { name: title, exact: true }).click();
+    await appearance('الشكل الأصلي');
     await expect(page.locator('.customer-name-line').getByText(sample, { exact: true })).toBeVisible();
     for (const mode of ['light', 'dark']) {
       await page.evaluate((value) => {
@@ -93,9 +101,12 @@ try {
         });
         await appearance('الشكل الأصلي');
         const baseline = await cardState(),
-          notification = await page.getByRole('button', { name: 'الإشعارات', exact: true }).boundingBox();
-        const search = await page.getByRole('textbox', { name: 'البحث الموحد', exact: true }).boundingBox();
+          notification = await headerBox('button', 'الإشعارات');
+        const search = await headerBox('textbox', 'البحث الموحد');
         await appearance('الأبيض والذهبي');
+        // The second appearance intentionally uses rows. Original cards must survive the round trip unchanged.
+        await expect(page.locator('.customer-accounts-register tbody tr')).toHaveCount(baseline.length);
+        await appearance('الشكل الأصلي');
         const actual = await cardState();
         assert.equal(actual.length, baseline.length);
         actual.forEach((card, index) => {
@@ -110,13 +121,14 @@ try {
             'Card data, typography or colors changed',
           );
         });
+        await appearance('الأبيض والذهبي');
         assert.deepEqual(
-          await page.getByRole('button', { name: 'الإشعارات', exact: true }).boundingBox(),
+          await headerBox('button', 'الإشعارات'),
           notification,
           'Notification moved',
         );
         assert.deepEqual(
-          await page.getByRole('textbox', { name: 'البحث الموحد', exact: true }).boundingBox(),
+          await headerBox('textbox', 'البحث الموحد'),
           search,
           'Search moved',
         );

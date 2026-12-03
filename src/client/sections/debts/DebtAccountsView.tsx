@@ -1,4 +1,4 @@
-import { uiText, displayLocale } from '../../i18n/language.ts';
+import { uiText } from '../../i18n/language.ts';
 import { Menu, Pin, PinOff, ShieldCheck, Users, X } from 'lucide-react';
 import type { Customer, CustomerFilter } from '../../api.ts';
 import { debtSectionText, type DebtSection } from './sectionConfig.ts';
@@ -7,6 +7,10 @@ import { DebtTicker } from './DebtTicker.tsx';
 import { ZeroReviewButton } from './ZeroReviewButton.tsx';
 import { currencyLabel, isDepositSection } from './debtSectionUtils.ts';
 import { useEffect, useRef, useState } from 'react';
+import { useShellAppearance } from '../../components/useShellAppearance.ts';
+import { DebtAccountsRegister } from './DebtAccountsRegister.tsx';
+import { usesAccountRegister } from '../../dashboard/accountAppearance.ts';
+import { money, movementTime, canRouteDebtCard, sectionCardState, cardLabel } from './debtAccountPresentation.ts';
 
 type Notice = { kind: 'success' | 'error'; text: string } | null;
 type Assignee = { id: string; username: string; displayName: string };
@@ -53,38 +57,6 @@ export type DebtAccountsViewProps = {
   cardSearchTarget?: { id: string; request: number } | null;
 };
 
-const money = new Intl.NumberFormat(displayLocale, { maximumFractionDigits: 0 });
-const movementTime = new Intl.DateTimeFormat(displayLocale, { dateStyle: 'short', timeStyle: 'short' });
-const canRouteDebtCard = (customer: Customer) => customer.balanceUnits > 0 && !customer.activeAssigneeName;
-
-function customerCardState(customer: Customer) {
-  if (customer.balanceUnits < 0) return 'credit-balance';
-  if (customer.balanceUnits === 0) return 'zero-balance';
-  if ((customer.debtAgeDays ?? 0) >= 7) return 'overdue-debt';
-  if ((customer.debtAgeDays ?? 0) >= 3) return 'warning-debt';
-  return 'new-debt';
-}
-
-function sectionCardState(section: DebtSection, customer: Customer) {
-  if (!isDepositSection(section)) return customerCardState(customer);
-  if (customer.balanceUnits === 0) return 'zero-balance';
-  if (section === 'libyan-deposits') return customer.balanceUnits > 0 ? 'credit-balance' : 'overdue-debt';
-  return customer.balanceUnits > 0 ? 'new-debt' : 'overdue-debt';
-}
-
-function cardLabel(section: DebtSection, customer: Customer) {
-  if (isDepositSection(section)) {
-    if (customer.balanceUnits > 0) return debtSectionText[section].positiveLabel;
-    if (customer.balanceUnits < 0) return debtSectionText[section].negativeLabel;
-    return uiText("حساب صفر");
-  }
-  if (customer.balanceUnits < 0) return uiText("أمانة");
-  if (customer.balanceUnits === 0) return uiText("حساب صفر");
-  if ((customer.debtAgeDays ?? 0) >= 7) return uiText("دين متأخر");
-  if ((customer.debtAgeDays ?? 0) >= 3) return uiText("مرّ عليه 3 أيام");
-  return uiText("دين جديد");
-}
-
 export function DebtAccountsView(props: DebtAccountsViewProps) {
   const {
     section, isAdmin, customers, visibleCustomers, totalItems,
@@ -92,6 +64,8 @@ export function DebtAccountsView(props: DebtAccountsViewProps) {
     routing, selectedCustomers, assignees, assigneeId,
   } = props;
   const labels = debtSectionText[section];
+  const appearance = useShellAppearance();
+  const registerView = usesAccountRegister(appearance, section);
   const grid = useRef<HTMLDivElement>(null);
   const [highlightedId, setHighlightedId] = useState<string | null>(null);
   const searchTarget = props.cardSearchTarget;
@@ -102,11 +76,11 @@ export function DebtAccountsView(props: DebtAccountsViewProps) {
     const frame = window.requestAnimationFrame(() => {
       const card = grid.current?.querySelector<HTMLElement>(`[data-customer-id="${CSS.escape(searchTarget.id)}"]`);
       card?.scrollIntoView({ block: 'center', behavior: 'instant' });
-      card?.querySelector<HTMLButtonElement>('.customer-card-main')?.focus({ preventScroll: true });
+      card?.querySelector<HTMLButtonElement>('.customer-card-main,.customer-register-open')?.focus({ preventScroll: true });
     });
     const timer = window.setTimeout(() => setHighlightedId(null), 5000);
     return () => { window.cancelAnimationFrame(frame); window.clearTimeout(timer); };
-  }, [searchTarget, targetVisible, loading]);
+  }, [searchTarget, targetVisible, loading, registerView]);
   const assignmentBadge = (customer: Customer) => !customer.activeAssigneeName ? null :
     isAdmin && customer.activeAssignmentId ? <button type="button"
       className="customer-assignee-badge cancel-assignment"
@@ -118,7 +92,7 @@ export function DebtAccountsView(props: DebtAccountsViewProps) {
     </button> : <span className="customer-assignee-badge">{uiText("لدى: ")}{customer.activeAssigneeName}</span>;
 
   return <>
-    {!isDepositSection(section) && <DebtTicker customers={customers} onOpenLedger={props.onOpenLedger} />}
+    {!isDepositSection(section) && !registerView && <DebtTicker customers={customers} onOpenLedger={props.onOpenLedger} />}
     <header className="topbar"><button className="icon-button menu-button" onClick={props.onOpenMenu}><Menu /></button><div><h1>{labels.title}</h1><p>{uiText("بطاقات ")}{labels.plural} {uiText(" وسجل موحد دائم لكل ")}{labels.singular}</p></div></header>
     <DebtAccountsToolbar {...props} />
     <section className="content-card">
@@ -132,7 +106,7 @@ export function DebtAccountsView(props: DebtAccountsViewProps) {
             ? <div className="empty" role="alert"><p>{uiText('تعذر تحميل الحسابات. أعد المحاولة.')}</p><button onClick={props.onRetryLoad}>{uiText('إعادة المحاولة')}</button></div>
           : visibleCustomers.length === 0
             ? <div className="empty"><Users size={38} /><h3>{query ? uiText("لا توجد نتائج") : uiText("لا توجد كروت في هذا العرض")}</h3><p>{query ? uiText("البحث يشمل {0} الظاهرين والمخفيين ذكيًا.", [labels.plural]) : canWrite ? uiText("{0} أو اختر فلترًا آخر.", [labels.add]) : uiText("لا توجد حسابات مسجلة.")}</p></div>
-            : <><div className="customer-card-grid" ref={grid}>{visibleCustomers.map((customer) => {
+            : <>{registerView ? <DebtAccountsRegister view={props} containerRef={grid} highlightedId={highlightedId} renderAssignment={assignmentBadge} /> : <div className="customer-card-grid" ref={grid}>{visibleCustomers.map((customer) => {
               const selected = selectedCustomers.includes(customer.id);
               const canRoute = canRouteDebtCard(customer);
               const showReview = (section === 'customers' ? isAdmin : canWrite) && !routing && !customer.systemManaged;
@@ -149,7 +123,7 @@ export function DebtAccountsView(props: DebtAccountsViewProps) {
                 {canWrite && !routing && !customer.systemManaged && <button className="pin-customer" aria-label={customer.isPinned ? uiText("إلغاء تثبيت {0}", [customer.name]) : uiText("تثبيت {0}", [customer.name])} title={customer.isPinned ? uiText("إلغاء التثبيت") : uiText("إبقاء الكارت ظاهرًا دائمًا")} onClick={() => props.onTogglePinned(customer)}>{customer.isPinned ? <PinOff size={17} /> : <Pin size={17} />}</button>}
 
               </article>;
-            })}</div>{hasMore && <button className="load-more-cards" disabled={loadingMore} onClick={props.onLoadMore}>{loadingMore ? uiText("جارٍ تحميل المزيد…") : uiText("تحميل المزيد — ظاهر {0} من {1}", [money.format(customers.length), money.format(totalItems)])}</button>}</>}
+            })}</div>}{hasMore && <button className="load-more-cards" disabled={loadingMore} onClick={props.onLoadMore}>{loadingMore ? uiText("جارٍ تحميل المزيد…") : uiText("تحميل المزيد — ظاهر {0} من {1}", [money.format(customers.length), money.format(totalItems)])}</button>}</>}
     </section>
   </>;
 }

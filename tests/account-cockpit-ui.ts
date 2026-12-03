@@ -32,18 +32,24 @@ try {
   }
   const cards = () => page.locator('.customer-card').evaluateAll(nodes => nodes.map(el => ({
     id: el.getAttribute('data-customer-id'), text: el.textContent,
+    name: el.querySelector('.customer-name-line')!.textContent, balance: el.querySelector('.customer-balance-amount')!.textContent, label: el.querySelector('.customer-card-label')!.textContent,
     background: getComputedStyle(el).backgroundImage,
     amount: [...el.querySelectorAll('.customer-card-main *')].map(child => ({ text: child.textContent, color: getComputedStyle(child).color, font: getComputedStyle(child).fontFamily })),
   })));
   for (const [section, title] of [['customers', 'قسم ديون العملاء'], ['companies', 'قسم ديون الشركات'], ['libyan', 'أمانات ليبية'], ['egyptian', 'أمانات مصرية']]) {
     await page.setViewportSize({ width: 1600, height: 1050 });
     await page.locator('.sidebar nav').getByRole('button', { name: title, exact: true }).click();
+    await appearance('original');
     await expect(page.locator('.customer-card').first()).toBeVisible();
     await page.evaluate(() => { document.documentElement.dataset.theme = 'light'; });
     await appearance('original');
     const baseline = await cards(), total = await page.locator('.debt-total-card').textContent();
     await appearance('03');
-    assert.deepEqual(await cards(), baseline);
+    await expect(page.locator('.customer-accounts-register tbody tr')).toHaveCount(baseline.length);
+    assert.deepEqual(await page.locator('.customer-accounts-register tbody tr').evaluateAll(rows => rows.map(row => ({
+      id: row.getAttribute('data-customer-id'), name: row.querySelector('.customer-register-open')!.textContent,
+      balance: row.querySelector('.customer-register-balance b')!.textContent, label: row.querySelector('.customer-register-state')!.textContent,
+    }))), baseline.map(({ id, name, balance, label }) => ({ id, name, balance, label })));
     await appearance('cockpit');
     const activeBaseline = await cards();
     {

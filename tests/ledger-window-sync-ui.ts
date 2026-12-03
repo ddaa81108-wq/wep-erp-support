@@ -62,7 +62,7 @@ try {
   const page = await context.newPage();
   page.on('pageerror', (error) => errors.push(error.message));
   await page.goto(base + '/erp');
-  await page.locator('.customer-card-main').filter({ hasText: 'عميل مزامنة السجل الطويل' }).click();
+  await page.locator('.customer-card-main,.customer-register-open').filter({ hasText: 'عميل مزامنة السجل الطويل' }).click();
   const panel = page.locator('.ledger-panel.section-customers');
   await expect(panel.locator('.ledger-record')).toHaveCount(100);
   await panel.getByRole('button', { name: 'تحميل المعاملات الأقدم', exact: true }).click();
@@ -185,7 +185,7 @@ try {
     route.fulfill({ json: { ok: true, data: visual } }),
   );
   await page.reload();
-  await page.locator('.customer-card-main').filter({ hasText: 'عميل مزامنة السجل الطويل' }).click();
+  await page.locator('.customer-card-main,.customer-register-open').filter({ hasText: 'عميل مزامنة السجل الطويل' }).click();
   await expect(panel.locator('.ledger-record')).toHaveCount(6);
   const assertNumbers = async () => {
     await expect
@@ -228,7 +228,7 @@ try {
         await page
           .getByRole('button', { name: theme === 'dark' ? 'المظهر الليلي' : 'المظهر النهاري', exact: true })
           .click();
-      await page.locator('.customer-card-main').filter({ hasText: 'عميل مزامنة السجل الطويل' }).click();
+      await page.locator('.customer-card-main,.customer-register-open').filter({ hasText: 'عميل مزامنة السجل الطويل' }).click();
       await expect(panel.locator('.ledger-record')).toHaveCount(6);
       for (const width of [320, 390, 768, 1024, 1440, 1920]) {
         await page.setViewportSize({ width, height: 950 });
