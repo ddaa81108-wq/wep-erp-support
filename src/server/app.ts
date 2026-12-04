@@ -57,8 +57,8 @@ async function route(
   const url = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`);
 
   if ((method === 'GET' || method === 'HEAD') && !url.pathname.startsWith('/api/')) {
-    if (await serveWebAsset(url.pathname, response)) return;
-    if (!extname(url.pathname) && (await serveWebAsset('/', response))) return;
+    if (await serveWebAsset(url.pathname, response, request)) return;
+    if (!extname(url.pathname) && (await serveWebAsset('/', response, request))) return;
   }
 
   if (method === 'GET' && url.pathname === '/') {

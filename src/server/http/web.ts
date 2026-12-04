@@ -1,9 +1,11 @@
-import { readFile } from 'node:fs/promises';
-import type { ServerResponse } from 'node:http';
+import type { IncomingMessage, ServerResponse } from 'node:http';
 import { basename, dirname, extname, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { badRequest } from './errors.ts';
 import { applyRequestTiming } from './requestTiming.ts';
+import { StaticAssetCache, acceptsGzip, matchesAssetTag } from './staticAssetCache.ts';
+
+const assetCache = new StaticAssetCache();
 
 const moduleFile = fileURLToPath(import.meta.url);
 const WEB_ROOT =
@@ -45,25 +47,32 @@ export function decodePathSegment(value: string) {
   }
 }
 
-export async function serveWebAsset(pathname: string, response: ServerResponse) {
+export async function serveWebAsset(pathname: string, response: ServerResponse, request?: IncomingMessage) {
   const relative = pathname === '/' ? 'index.html' : decodePathSegment(pathname).replace(/^\/+/, '');
   const candidate = resolve(WEB_ROOT, relative);
   if (candidate !== WEB_ROOT && !candidate.startsWith(`${WEB_ROOT}${sep}`)) return false;
   try {
-    const body = await readFile(candidate);
     const extension = extname(candidate).toLowerCase();
     const immutable = pathname.startsWith('/assets/');
+    const asset = await assetCache.read(candidate, immutable);
+    const gzip = asset.gzip && acceptsGzip(request?.headers['accept-encoding']);
+    const body = gzip ? asset.gzip! : asset.body;
+    const etag = `"${asset.etag}${gzip ? '-gzip' : ''}"`;
+    const unchanged = matchesAssetTag(request?.headers['if-none-match'], etag);
     applyRequestTiming(response);
-    response.writeHead(200, {
+    response.writeHead(unchanged ? 304 : 200, {
       'Content-Type': WEB_MIME[extension] ?? 'application/octet-stream',
-      'Content-Length': body.length,
+      ...(!unchanged ? { 'Content-Length': body.length } : {}),
+      ...(gzip ? { 'Content-Encoding': 'gzip' } : {}),
+      ETag: etag,
+      Vary: 'Accept-Encoding',
       'Cache-Control': immutable ? 'public, max-age=31536000, immutable' : 'no-cache',
       'Content-Security-Policy':
         "default-src 'self'; connect-src 'self'; img-src 'self' data:; style-src 'self'; font-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'self'",
       'X-Content-Type-Options': 'nosniff',
       'Referrer-Policy': 'no-referrer',
     });
-    response.end(body);
+    response.end(unchanged || request?.method === 'HEAD' ? undefined : body);
     return true;
   } catch (error) {
     const code = (error as NodeJS.ErrnoException).code;
