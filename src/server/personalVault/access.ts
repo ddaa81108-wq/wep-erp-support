@@ -3,6 +3,7 @@ import { HttpError, forbidden, conflict } from '../http/errors.ts';
 import type { AuthenticatedUser } from '../security/sessions.ts';
 import { PersonalVaultStore } from './store.ts';
 import { wrapPrivateKey, unwrapPrivateKey } from './crypto.ts';
+import { PersonalQuickAccess } from './quickAccess.ts';
 
 export const PRIVATE_IDLE_MS = 120_000;
 const ABSOLUTE_MS = 30 * 60_000;
@@ -28,16 +29,23 @@ export function privatePassword(value: unknown) {
 }
 
 export class PersonalVaultAccess {
+  readonly quick: PersonalQuickAccess;
   private grants = new Map<string, Grant>();
   private checking = new Set<string>();
   private sweeper: ReturnType<typeof setInterval>;
   readonly store: PersonalVaultStore;
   private clock: () => number;
-  constructor(store: PersonalVaultStore, clock = Date.now) {
+  constructor(
+    store: PersonalVaultStore,
+    clock = Date.now,
+    sessionValid: (session: string) => boolean = () => true,
+  ) {
     this.store = store;
     this.clock = clock;
+    this.quick = new PersonalQuickAccess(sessionValid, clock);
     this.sweeper = setInterval(() => {
       for (const [token, grant] of this.grants) if (this.expired(grant)) this.lock(token);
+      this.quick.prune();
     }, 15_000);
     this.sweeper.unref();
   }
@@ -81,6 +89,7 @@ export class PersonalVaultAccess {
     const token = randomBytes(32).toString('base64url'),
       now = this.clock();
     this.grants.set(token, { scope, session: user.sessionTokenHash, key, touched: now, created: now });
+    this.quick.enable(scope, user.sessionTokenHash, key);
     this.store.db.prepare('DELETE FROM vault_failures WHERE scope=?').run(scope);
     return { token, idleMs: PRIVATE_IDLE_MS };
   }
@@ -132,6 +141,7 @@ export class PersonalVaultAccess {
           .run(passwordBox, recoveryBox, scope),
       );
       for (const [token, grant] of this.grants) if (grant.scope === scope) this.lock(token);
+      this.quick.revoke(scope);
       return { ...this.issue(user, Buffer.from(key)), recoveryKey: nextRecovery };
     } finally {
       key.fill(0);
@@ -156,6 +166,7 @@ export class PersonalVaultAccess {
         this.require(user, token);
         this.store.db.prepare('UPDATE vault_owners SET password_box=? WHERE scope=?').run(box, scope);
         for (const [value, grant] of this.grants) if (grant.scope === scope) this.lock(value);
+        this.quick.revoke(scope);
       });
       return { changed: true, backupReady: this.store.backupReady };
     } finally {
@@ -184,5 +195,6 @@ export class PersonalVaultAccess {
   close() {
     clearInterval(this.sweeper);
     for (const token of this.grants.keys()) this.lock(token);
+    this.quick.close();
   }
 }

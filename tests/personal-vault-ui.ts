@@ -89,9 +89,12 @@ try {
         await expect(launcher).toBeVisible();
         // Compare the launcher states only after the responsive shell transition settles.
         await page.evaluate(async () => {
-          await Promise.all(document.getAnimations()
-            .filter(animation => animation.effect?.getComputedTiming().iterations !== Infinity)
-            .map(animation => animation.finished.catch(() => {})));
+          await Promise.all(
+            document
+              .getAnimations()
+              .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
+              .map((animation) => animation.finished.catch(() => {})),
+          );
         });
         const overlap = await page.locator('.utility-search-group').evaluate((group) => {
           const boxes = [...group.children].map((el) => el.getBoundingClientRect());
@@ -111,10 +114,13 @@ try {
           el.style.display = 'none';
         });
         const without = await page.locator('.notification-center').boundingBox();
-        await page.locator('.personal-vault-launcher').evaluate((el) => {
+        await page.locator('.personal-vault-launcher:not(.personal-expense-launcher)').evaluate((el) => {
           el.style.removeProperty('display');
         });
-        assert.ok(Math.abs(before!.x - without!.x) < 1, `private launcher does not displace notifications: ${shell}/${theme}/${width} ${JSON.stringify({before,without})}`);
+        assert.ok(
+          Math.abs(before!.x - without!.x) < 1,
+          `private launcher does not displace notifications: ${shell}/${theme}/${width} ${JSON.stringify({ before, without })}`,
+        );
       }
     }
   }

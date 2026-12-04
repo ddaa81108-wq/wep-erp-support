@@ -207,6 +207,33 @@ test('private HTTP enforces owner + CSRF + separate password, replays lost respo
     assert.equal(reopened.status, 200);
     token = (await reopened.json()).data.token;
     assert.equal((await (await call('snapshot')).json()).data.totalEgpMinor, snapshot.totalEgpMinor);
+    // Quick entry keeps only a session-bound create capability after read locking.
+    assert.equal((await (await call('quick-status')).json()).data.ready, true);
+    assert.equal((await (await call('quick-status', undefined, otherSession)).json()).data.ready, false);
+    assert.equal((await call('quick-entry', input, employee)).status, 403);
+    assert.equal((await call('quick-entry', input, session, { 'X-CSRF-Token': 'wrong' })).status, 403);
+    await call('lock', {});
+    assert.equal((await call('snapshot')).status, 423);
+    assert.equal((await call('documents')).status, 423);
+    assert.equal((await call(`entries/${entry.id}`, input, session, {}, 'PATCH')).status, 423);
+    const quickInput = { ...input, requestId: randomUUID(), egp: '10' };
+    assert.equal((await call('quick-entry', quickInput, otherSession)).status, 423);
+    const attempts = await Promise.all(Array.from({ length: 20 }, () => call('quick-entry', quickInput)));
+    for (const attempt of attempts) {
+      assert.ok([200, 409].includes(attempt.status));
+      const payload = await attempt.json();
+      if (attempt.status === 200)
+        assert.deepEqual(Object.keys(payload.data).sort(), ['backupReady', 'id', 'version']);
+      else assert.equal(payload.error.code, 'PRIVATE_BUSY');
+    }
+    assert.equal((await call('quick-entry', quickInput)).status, 200);
+    assert.equal((await call('quick-entry', { ...quickInput, egp: '11' })).status, 409);
+    assert.equal((await call('snapshot')).status, 423);
+    token = (await (await call('unlock', { password: 'Short123' })).json()).data.token;
+    const afterQuick = (await (await call('snapshot')).json()).data;
+    assert.equal(afterQuick.entries.length, snapshot.entries.length + 1);
+    assert.equal(afterQuick.totalEgpMinor, snapshot.totalEgpMinor + 1000);
+    assert.equal(afterQuick.totalLydMinor, snapshot.totalLydMinor + 1000);
     db.prepare('UPDATE users SET is_owner=0 WHERE id=?').run(admin.id);
     assert.equal((await call('snapshot')).status, 403);
     assert.equal(finance(), before);

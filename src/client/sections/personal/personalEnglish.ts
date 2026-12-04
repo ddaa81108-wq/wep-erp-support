@@ -1,4 +1,15 @@
 export const personalEnglish: Readonly<Record<string, string>> = {
+  'إضافة مصروف سريع': 'Quick expense entry',
+  'إضافة مصروف خاص': 'Add a private expense',
+  'إضافة فقط؛ السجل والإجماليات والمستندات تظل مقفلة.':
+    'Add only; the ledger, totals and documents remain locked.',
+  'تم حفظ المصروف في القسم الخاص.': 'Expense saved in your private section.',
+  'تم حفظ المصروف؛ النسخة الخاصة المحلية تحتاج مراجعة.':
+    'Expense saved; the local private backup needs attention.',
+  'افتح القسم الخاص مرة في جلسة الدخول لتفعيل الإضافة السريعة.':
+    'Unlock the private section once per signed-in session to enable quick entry.',
+  'فتح القسم للتفعيل': 'Unlock to enable',
+  'جارٍ التحقق…': 'Checking…',
   'اختر 8 محارف على الأقل، تشمل حروفًا وأرقامًا.':
     'Choose at least 8 characters, including letters and numbers.',
   'عملة إدخال المصروف': 'Expense input currency',

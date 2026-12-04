@@ -1,4 +1,6 @@
 /* Shared controls keep the same handlers across all appearances. */
+.utility-search-group .personal-expense-launcher { flex:none; min-width:88px; padding-inline:8px; white-space:nowrap; font-size:12px; }
+.utility-search-group:has(.personal-expense-launcher) .global-account-search { flex-basis:0!important; }
 html:root[data-theme]:is([data-royal-shell],[data-theme]) body .workspace.workspace[class] {
  .dashboard-utility-bar { display:grid!important; grid-template-columns:minmax(115px,175px) auto minmax(0,1fr) auto!important; align-items:center!important; gap:10px!important; }
  .dashboard-section-title { grid-column:1!important; grid-row:1!important; min-width:0!important; }

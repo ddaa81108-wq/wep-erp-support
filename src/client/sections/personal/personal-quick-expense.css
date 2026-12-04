@@ -1,0 +1,63 @@
+.personal-vault-overlay.pv-quick-overlay {
+  display: grid;
+  place-items: center;
+  padding: 12px;
+}
+.personal-vault-overlay .pv-quick-panel {
+  width: min(430px, 100%);
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  background: var(--paper);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 12px 48px #0005;
+}
+.personal-vault-overlay .pv-quick-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.personal-vault-overlay .pv-quick-panel h2 {
+  margin: 0;
+  font-size: 17px;
+}
+.personal-vault-overlay .pv-quick-panel > p {
+  margin: 8px 0;
+  font-size: 12px;
+}
+.personal-vault-overlay .pv-quick-panel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-width: 0;
+}
+.personal-vault-overlay .pv-quick-panel .pv-entry-form {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 9px;
+  padding: 0;
+  margin: 10px 0 0;
+}
+.personal-vault-overlay .pv-quick-panel .pv-entry-form h3 {
+  display: none;
+}
+.personal-vault-overlay .pv-quick-panel label {
+  min-width: 0;
+  display: grid;
+  gap: 4px;
+  font-size: 12px;
+}
+.personal-vault-overlay .pv-quick-panel :is(input, select) {
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  font-size: 16px;
+}
+.personal-vault-overlay .pv-quick-message {
+  padding: 8px;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+}

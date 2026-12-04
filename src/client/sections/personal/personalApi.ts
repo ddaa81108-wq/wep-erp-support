@@ -5,6 +5,9 @@ export type PrivateUnlock = { token: string; idleMs: number; recoveryKey?: strin
 export type PrivateStatus = { configured: boolean; mfaRequired: boolean; idleMs: number };
 const root = '/api/personal-vault/';
 export const privateApi = {
+  quickStatus: (signal: AbortSignal) => request<{ ready: boolean }>(root + 'quick-status', { signal }),
+  quickEntry: (body: Record<string, unknown>) =>
+    request<{ backupReady: boolean }>(root + 'quick-entry', { method: 'POST', body: JSON.stringify(body) }),
   status: (signal: AbortSignal) => request<PrivateStatus>(root + 'status', { signal }),
   unlock: (action: string, body: Record<string, string>, signal: AbortSignal) =>
     request<PrivateUnlock>(root + action, { method: 'POST', body: JSON.stringify(body), signal }),

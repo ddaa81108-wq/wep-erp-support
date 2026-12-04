@@ -11,7 +11,7 @@ export function PersonalExpenseForm({
   entry,
   onDone,
 }: {
-  vault: PersonalVaultController;
+  vault: Pick<PersonalVaultController, 'busy' | 'command' | 'data'>;
   entry?: PersonalExpense;
   onDone: () => void;
 }) {

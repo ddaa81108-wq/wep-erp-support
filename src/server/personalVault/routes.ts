@@ -8,7 +8,7 @@ import { hasMfa, verifyMfa } from '../security/mfa.ts';
 import { readJson, sendJson } from '../http/io.ts';
 import { badRequest, conflict, notFound } from '../http/errors.ts';
 import { PersonalVaultStore } from './store.ts';
-import { PersonalVaultAccess, requirePersonalOwner, privatePassword } from './access.ts';
+import { PersonalVaultAccess, requirePersonalOwner, privatePassword, personalScope } from './access.ts';
 import { privateEntries, personalTotals, savePrivateExpense, deletePrivateExpense } from './ledger.ts';
 import {
   privateDocuments,
@@ -29,7 +29,22 @@ export function createPersonalVaultRouter(main: AppDatabase, config: ServerConfi
         ? resolve(config.personalVaultDirectory)
         : join(dirname(config.databasePath), 'personal-vault');
       store = new PersonalVaultStore(directory);
-      access = new PersonalVaultAccess(store);
+      access = new PersonalVaultAccess(store, Date.now, (session) =>
+        Boolean(
+          main
+            .prepare(
+              `
+        SELECT 1 FROM sessions s JOIN users u ON u.id=s.user_id
+        JOIN organizations o ON o.id=u.organization_id
+        JOIN branches b ON b.id=u.home_branch_id AND b.organization_id=o.id
+        WHERE s.token_hash=? AND s.revoked_at IS NULL AND s.expires_at>?
+          AND u.is_active=1 AND u.is_owner=1 AND u.role='admin'
+          AND o.status='active' AND b.is_active=1
+      `,
+            )
+            .get(session, new Date().toISOString()),
+        ),
+      );
     }
     return { store, access };
   }
@@ -45,6 +60,15 @@ export function createPersonalVaultRouter(main: AppDatabase, config: ServerConfi
         return true;
       };
       const token = request.headers['x-personal-vault-token'];
+      if (method === 'GET' && action === 'quick-status')
+        return reply({ ready: access.quick.ready(user, personalScope(user)) });
+      if (method === 'POST' && action === 'quick-entry') {
+        const input = await readJson(request, 8192);
+        const grant = access.quick.require(user, personalScope(user));
+        // Create only: no client-supplied entry id or historical data in the reply.
+        const result = await savePrivateExpense(store, grant, input);
+        return reply({ ...result, backupReady: store.backupReady });
+      }
       if (method === 'GET' && action === 'status')
         return reply({
           configured: Boolean(access.owner(user)),
