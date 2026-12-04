@@ -14,6 +14,7 @@ import { getOrganizationSettings, updateOrganizationSettings } from '../domain/o
 import { listOrganizationSessions, listTechnicalEvents, operationsSnapshot, revokeOrganizationSession } from '../domain/operationsCenter.ts';
 import { getNotificationPreferences, listNotifications, markAllNotificationsRead, markNotificationRead, updateNotificationPreferences } from '../domain/notifications.ts';
 import { getNotificationSpeech, updateNotificationSpeech } from '../domain/notificationSpeech.ts';
+import { systemSnapshot } from '../operations/systemSnapshot.ts';
 
 type UserManagementRouteContext = {
   config: ServerConfig;
@@ -88,6 +89,10 @@ export async function routeUserManagement(context: UserManagementRouteContext) {
   if (method === 'GET' && url.pathname === '/api/operations/health') {
     requireAdmin(user);
     sendJson(response, 200, { ok: true, data: operationsSnapshot(database, user, context.config.internetRequired) });
+    return true;
+  }
+  if (method === 'GET' && url.pathname === '/api/operations/system-status') {
+    sendJson(response, 200, { ok: true, data: systemSnapshot(database, context.config, user) });
     return true;
   }
   if (method === 'GET' && url.pathname === '/api/operations/sessions') {

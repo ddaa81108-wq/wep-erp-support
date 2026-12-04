@@ -6,6 +6,7 @@ import { AdminNavigation } from '../admin/AdminNavigation.tsx';
 import { EmployeeNavigation } from '../employee/EmployeeNavigation.tsx';
 import type { MainSection } from '../sections/debts/sectionConfig.ts';
 import { useSidebarPalette } from './useSidebarPalette.ts';
+import { BUILD_INFO } from '../../shared/buildInfo.ts';
 
 type Props = {
   user: User;
@@ -60,7 +61,7 @@ export function DashboardSidebar({
           VIB
         </span>
         <div className="identity-app"><Building2 aria-hidden="true" size={19} /><strong title={systemName}>{systemName}</strong><small>{uiText("محلي")}</small></div>
-        <div className="identity-user"><span className="identity-avatar" aria-hidden="true"><UserRound size={22} /></span><div className="identity-user-copy"><strong title={user.displayName}>{user.displayName}</strong><small>{user.role === 'admin' ? uiText("مدير النظام") : user.username}</small></div></div>
+        <div className="identity-user"><span className="identity-avatar" aria-hidden="true"><UserRound size={22} /></span><div className="identity-user-copy"><strong title={user.displayName}>{user.displayName}</strong><small title={uiText('إصدار الواجهة')}>{user.role === 'admin' ? uiText("مدير النظام") : user.username} · {BUILD_INFO.commit?.slice(0,7) ?? BUILD_INFO.version}</small></div></div>
         <button className="sidebar-hide-button" onClick={onHide} aria-label={uiText("إخفاء الشريط الجانبي")} title={uiText("إخفاء الشريط الجانبي")}><PanelRightClose size={17} /></button>
         <button className="sidebar-mobile-close" onClick={onCloseMenu} aria-label={uiText("إغلاق القائمة الرئيسية")} title={uiText("إغلاق القائمة الرئيسية")}><X size={18} /></button>
       </div>

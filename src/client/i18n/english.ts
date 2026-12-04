@@ -1,8 +1,10 @@
 import { reportEnglish } from '../sections/reports/reportEnglish.ts';
+import { diagnosticsEnglish } from '../diagnostics/diagnosticsEnglish.ts';
 import { personalEnglish } from '../sections/personal/personalEnglish.ts';
 import { purchaseContinuousEnglish } from '../sections/purchases/purchaseContinuousEnglish.ts';
 /** Application UI catalog. Customer names, notes and stored data are never translated. */
 export const english: Readonly<Record<string, string>> = {
+  ...diagnosticsEnglish,
   ...reportEnglish,
   ...personalEnglish,
   ...purchaseContinuousEnglish,

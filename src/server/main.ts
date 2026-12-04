@@ -1,6 +1,7 @@
 import { createApp, listen } from './app.ts';
 import { loadConfig } from './config.ts';
 import { databaseHealth, maintainOperationalData, openDatabase } from './db/database.ts';
+import { startOperationalChecks } from './operations/checkScheduler.ts';
 
 const config = loadConfig();
 const database = openDatabase(config.databasePath);
@@ -17,6 +18,7 @@ const health = databaseHealth(database);
 const server = createApp(database, config);
 
 await listen(server, config.host, config.port);
+const stopOperationalChecks = startOperationalChecks(config);
 console.log(`VIB Abdo Company API: http://${config.host}:${config.port}`);
 console.log(`Database integrity: ${health.integrity}; schema: ${health.schemaVersion}`);
 
@@ -25,6 +27,7 @@ const shutdown = (signal: string) => {
   if (shuttingDown) return;
   shuttingDown = true;
   clearInterval(maintenanceTimer);
+  const checksStopped = Promise.resolve(stopOperationalChecks());
   console.log(`Stopping local server (${signal})...`);
   // SSE connections are intentionally long-lived; end them before asking the
   // HTTP server to drain, otherwise a Windows service restart can hang.
@@ -33,8 +36,7 @@ const shutdown = (signal: string) => {
   forceClose.unref();
   server.close(() => {
     clearTimeout(forceClose);
-    database.close();
-    process.exit(0);
+    void checksStopped.finally(() => { database.close(); process.exit(0); });
   });
 };
 

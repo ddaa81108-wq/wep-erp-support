@@ -16,6 +16,11 @@ await build({
 });
 
 await build({
+  entryPoints: ['src/server/operations/operationalWorker.ts'], bundle: true, platform: 'node', format: 'esm',
+  target: 'node24', outfile: 'dist/server/operationalWorker.mjs',
+});
+
+await build({
   entryPoints: ['scripts/backup-database.mjs'], bundle: true, platform: 'node', format: 'esm',
   target: 'node24', outfile: 'dist/tools/backup-database.mjs',
 });

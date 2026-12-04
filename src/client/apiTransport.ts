@@ -2,6 +2,8 @@ import { uiText } from './i18n/language.ts';
 import { isApiFailure, isApiSuccess } from '../shared/httpContracts.ts';
 import { serverErrorText } from './i18n/serverMessages.ts';
 import { PendingReads } from './pendingReads.ts';
+import { BUILD_INFO } from '../shared/buildInfo.ts';
+import { recordRoundTrip } from './diagnostics/clientMeasurements.ts';
 import { confirmDuplicate, duplicateAwareInput } from './components/duplicatePrompt.ts';
 
 export const API_VERSION = '1';
@@ -98,9 +100,11 @@ async function performRequest<T>(path: string, init: RequestInit) {
   if (cached) headers.set('If-None-Match', cached.etag);
   headers.set('Accept', 'application/json');
   headers.set('X-Client-Api-Version', API_VERSION);
+  headers.set('X-Client-Build', `web:${BUILD_INFO.commit?.slice(0, 12) ?? BUILD_INFO.version}`);
   if (init.body) headers.set('Content-Type', 'application/json');
   if (init.method && init.method !== 'GET' && csrfToken) headers.set('X-CSRF-Token', csrfToken);
   let response: Response;
+  const started = performance.now();
   const method = (init.method ?? 'GET').toUpperCase();
   const tracksSaving = method !== 'GET' && method !== 'HEAD';
   const cancelledRead = () =>
@@ -150,6 +154,8 @@ async function performRequest<T>(path: string, init: RequestInit) {
     throw new ApiError(response.status, 'INVALID_SERVER_RESPONSE', uiText('استجابة الخادم غير مكتملة.'));
   }
   signalWrite('abdo:request-finish');
+  if (!path.startsWith('/api/operations/') && !path.startsWith('/api/personal-vault/'))
+    recordRoundTrip(performance.now() - started, response.headers.get('Server-Timing'), tracksSaving);
   if (conditional && generation === conditionalGeneration) {
     const etag = response.headers.get('ETag');
     if (etag) conditionalReads.set(path, { etag, data: payload.data });

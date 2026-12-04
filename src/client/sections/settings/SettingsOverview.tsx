@@ -1,6 +1,7 @@
 import { uiText } from '../../i18n/language.ts';
 import {
   ArrowRight,
+  Activity,
   BookOpenCheck,
   ClipboardList,
   DatabaseBackup,
@@ -8,13 +9,14 @@ import {
   ShieldCheck,
   UsersRound,
 } from 'lucide-react';
-import { useState } from 'react';
+import { lazy, Suspense, useState } from 'react';
 import type { User } from '../../api.ts';
 import { OperationsCenterManager } from './OperationsCenterManager.tsx';
 import { UsersManager } from './UsersManager.tsx';
 import { BackupCenterManager } from './BackupCenterManager.tsx';
 import { AccountSecurityManager } from './AccountSecurityManager.tsx';
 import { SETTINGS_MODULES, type SettingsModuleKey } from './settingsCatalog.ts';
+const SystemStatusPage = lazy(() => import('../../diagnostics/SystemStatusPage.tsx'));
 
 const ICONS = {
   accounts: UsersRound,
@@ -39,6 +41,8 @@ export function SettingsOverview({
   const [operationsOpen, setOperationsOpen] = useState(false);
   const [accountsOpen, setAccountsOpen] = useState(false);
   const [backupOpen, setBackupOpen] = useState(false);
+  const [statusOpen, setStatusOpen] = useState(false);
+  if (statusOpen && user.isOwner && user.role === 'admin') return <Suspense fallback={<p role="status">{uiText('جارٍ التحقق…')}</p>}><SystemStatusPage onBack={() => setStatusOpen(false)}/></Suspense>;
   if (accountsOpen) {
     return (
       <section className="settings-section settings-accounts-shell">
@@ -113,6 +117,10 @@ export function SettingsOverview({
         <span><b>100%</b> {uiText(" توثيق إداري")}</span>
       </div>
       <div className="settings-tools-grid">
+        {user.isOwner && user.role === 'admin' && <button type="button" className="settings-tool-card" data-module="system-status" aria-label={uiText('حالة المنظومة')} onClick={() => setStatusOpen(true)}>
+          <div className="settings-tool-icon"><Activity size={22}/></div>
+          <div><strong>{uiText('حالة المنظومة')}</strong><span>{uiText('الإصدارات والمطابقة والنسخ والمزامنة')}</span></div><em>{uiText('فتح')}</em>
+        </button>}
         {SETTINGS_MODULES.map((module) => {
           const Icon = ICONS[module.key];
           const action = actions[module.key];

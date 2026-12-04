@@ -5,6 +5,7 @@ import {
   activityToday,
 } from './db/databaseActivity.ts';
 import { BUILD_INFO } from '../shared/buildInfo.ts';
+import { observeClient } from './operations/measurements.ts';
 import { withoutDatabaseMeasurement } from './db/databaseInstrumentation.ts';
 import { databaseMonitor } from './domain/databaseMonitor.ts';
 import { requireBackupOwner } from './domain/emergencyBackup.ts';
@@ -128,6 +129,7 @@ async function route(
     return;
 
   const user = requireUser(database, request);
+  observeClient(database, request, response, user);
 
   if (MUTATING_METHODS.has(method)) requireMutationSafety(request, user);
 

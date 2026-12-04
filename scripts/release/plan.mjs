@@ -1,9 +1,10 @@
 // All checks run against synthetic databases; no production URL or credentials.
-export const RELEASE_PLAN_VERSION = 13;
+export const RELEASE_PLAN_VERSION = 14;
 export const releaseChecks = [
   { id: 'build', npm: 'build' },
   { id: 'lint', npm: 'lint' },
   { id: 'unit-and-contracts', node: ['--test', '--test-concurrency=2', 'tests/*.test.ts'] },
+  { id: 'owner-system-status', npm: 'test:system-status' },
   { id: 'static-cache-browser', node: ['tests/static-cache-ui.ts'] },
   { id: 'personal-vault-isolation', npm: 'test:personal-vault-ui' },
   { id: 'partial-receipt-recovery', npm: 'test:partial-receipt-ui' },

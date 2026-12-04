@@ -1,0 +1,53 @@
+export const diagnosticsEnglish: Readonly<Record<string, string>> = {
+  'متابعة التشغيل والحماية في مكان واحد': 'Operations and protection at a glance',
+  'العودة إلى الإعدادات': 'Back to settings',
+  'الإصدارات والمطابقة والنسخ والمزامنة': 'Releases, reconciliation, backups and synchronization',
+  'اختلافات: {0} · ملاحظات: {1}': 'Differences: {0} · notes: {1}',
+  'حالة هذا التبويب عند تحديث اللوحة': 'This tab status when the panel refreshes',
+  'مدة طلب هذا الجهاز': 'Device request time',
+  'مدة الخادم': 'Server time',
+  'مدة الحفظ المؤكد': 'Confirmed save time',
+  'كيف تُقرأ هذه النتائج؟': 'How to read these results',
+  'نسخة معاينة؛ المطابقة بعد النشر': 'Preview build; release matching follows deployment',
+  'فشل آخر فحص استعادة': 'The latest restore check failed',
+  'نتيجة قديمة؛ يلزم تحقق جديد.': 'Old result; a new check is needed.',
+  متصل: 'Connected',
+  'حالة المنظومة': 'System status',
+  'للمالك فقط · فحوص قراءة دون تغيير الأرصدة': 'Owner only · read-only checks without balance changes',
+  'لم يُتحقق بعد': 'Not verified yet',
+  'تعذر تحديث الحالة؛ البيانات السابقة ليست تأكيدًا لحالة الآن.':
+    'Unable to refresh status; older data does not confirm the current state.',
+  '{0} مللي ثانية': '{0} ms',
+  'إصدار الموقع والخادم': 'Website and server versions',
+  متطابقان: 'Matching',
+  'حدّث الصفحة لمطابقة الإصدار': 'Refresh the page to match the release',
+  'آخر مطابقة مالية': 'Latest financial reconciliation',
+  'لا فروقات مكتشفة': 'No differences detected',
+  'توجد فروقات تحتاج مراجعة': 'Differences require review',
+  'تحتاج تحققًا أو مراجعة': 'Verification or review required',
+  'فحص يومي بعد الخامسة والربع؛ لا يصلح الأرقام تلقائيًا.':
+    'Daily check after 05:15; never automatically changes amounts.',
+  'آخر نسخة احتياطية': 'Latest backup',
+  'نسخة حديثة موجودة': 'Recent backup exists',
+  'تجربة استعادة محلية': 'Local restore drill',
+  'سلامة الملف والاستعادة مؤكدة': 'Backup integrity and restoration verified',
+  'نسخة مؤقتة منفصلة شهريًا؛ تشمل قاعدة المنظومة ولا تشمل المساحة الخاصة.':
+    'Monthly isolated temporary copy; covers the ERP database, not the private vault.',
+  'حسابات النسخة المستعادة تحتاج مراجعة.': 'The restored copy financial checks require review.',
+  'آخر لقطة الخامسة صباحًا': 'Latest 05:00 snapshot',
+  'المقارنة المالية التفصيلية في التقارير الذكية؛ ليست مقارنة نقد الخزينة المتغير.':
+    'Detailed financial comparisons are in smart reports, not a comparison of changing treasury cash.',
+  'قناة المزامنة الحالية': 'Current live synchronization channel',
+  'غير متصلة الآن': 'Currently disconnected',
+  'حالة هذا التبويب عند تحديث اللوحة، وليست ضمانًا لوصول كل معاملة.':
+    'This tab status when the panel refreshes; not a guarantee of every transaction delivery.',
+  'قياس الاستجابة · آخر ساعة': 'Response measurements · last hour',
+  'مدة طلب هذا الجهاز: {0} · مدة الخادم: {1} · مدة الحفظ: {2}':
+    'Device request: {0} · server: {1} · save: {2}',
+  'القيم تمثل 95٪ من العينات المتاحة، وتشمل الحفظ المؤكد فقط في قياس الجهاز؛ ليست قياسًا لزمن نطق الصوت. لا طلبات قياس إضافية.':
+    '95th percentile of available samples; device save measurements include confirmed writes only, not speech timing. No extra measurement requests.',
+  'عينات الخادم: {0} · أخطاء خادم: {1}': 'Server samples: {0} · server errors: {1}',
+  'إصدارات الأجهزة المتصلة': 'Connected device releases',
+  'الإصدار غير مُبلّغ؛ لا نفترض أنه حديث.': 'Release not reported; freshness is unknown.',
+  'آخر تحديث: {0}': 'Last update: {0}',
+};

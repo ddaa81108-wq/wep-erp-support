@@ -30,6 +30,9 @@ let checkpoint = 0,
   lastRecovery = 0;
 let opened = false,
   recovering = false;
+export function realtimeDiagnostics() {
+  return { connected: typeof EventSource !== 'undefined' && source?.readyState === EventSource.OPEN, recovering, sequence: checkpoint };
+}
 let poll: ReturnType<typeof setInterval> | undefined;
 let stopTimer: ReturnType<typeof setTimeout> | undefined;
 let resumeTimer: ReturnType<typeof setTimeout> | undefined;
