@@ -51,7 +51,7 @@ export function listUsers(database: AppDatabase, organizationId: string) {
   const rows = database.prepare(`
     SELECT * FROM users WHERE organization_id = ?
     ORDER BY role ASC, display_name COLLATE NOCASE ASC
-  `).all(organizationId) as Record<string, unknown>[];
+  `).all(organizationId).filter(row=>row.account_type!=='vodafone_customer') as Record<string, unknown>[];
   const permissionRows = database.prepare(`
     SELECT p.user_id, p.permission FROM user_permissions p
     JOIN users u ON u.id = p.user_id

@@ -18,6 +18,7 @@ type Props = {
 
 export function AdminSectionRouter({ section, children }: Props) {
   if (section === null) return children;
+  if(section==='vodafone') return <section className="admin-page admin-vodafone-page" data-admin-page="vodafone">{children}</section>;
   if (section === 'settings') return <SettingsPage>{children}</SettingsPage>;
   if (section === 'collections') return <CollectionsPage>{children}</CollectionsPage>;
   if (section === 'masraweya') return <MasraweyaPage>{children}</MasraweyaPage>;

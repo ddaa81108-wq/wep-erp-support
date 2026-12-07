@@ -6,6 +6,7 @@ import { conflict, notFound } from '../http/errors.ts';
 import type { AuthenticatedUser } from '../security/sessions.ts';
 import { customerAccount, customerBalance } from './customerAccountRepository.ts';
 import { partyProfile, type DebtPartyKind } from './customerProfiles.ts';
+import { assertNotLinkedVodafoneDeposit } from './vodafoneDepositGuard.ts';
 import {
   assertAccountIsEditable,
   assertExpectedVersion,
@@ -140,6 +141,7 @@ export function correctCustomerTransaction(
       )
       .get(transactionId, customerId) as Record<string, unknown> | undefined;
     if (!original) throw notFound('transaction');
+    assertNotLinkedVodafoneDeposit(database, transactionId);
     if (String(original.transaction_status) !== 'posted') {
       throw conflict('TRANSACTION_NOT_EDITABLE', 'لا يمكن تعديل حركة ملغاة.');
     }
@@ -281,6 +283,7 @@ export function cancelCustomerTransaction(
     if (String(original.transaction_status) !== 'posted') {
       throw conflict('TRANSACTION_NOT_CANCELLABLE', 'الحركة مصححة أو ملغاة بالفعل.');
     }
+    assertNotLinkedVodafoneDeposit(database, transactionId);
     const changedAt = nowIso();
     database
       .prepare(

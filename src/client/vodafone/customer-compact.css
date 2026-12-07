@@ -1,0 +1,223 @@
+.vf-customer-workspace {
+  padding: 12px 16px;
+}
+.vf-customer-header {
+  margin-bottom: 8px;
+}
+.vf-customer-header h1 {
+  margin: 0;
+}
+.vf-customer-balance {
+  padding: 10px 16px;
+  gap: 3px 8px;
+  border-radius: 12px;
+}
+.vf-customer-balance > strong {
+  font-size: 1.5rem;
+}
+.vf-customer-balance > div {
+  gap: 2px;
+}
+.vf-customer-balance p {
+  font-size: 0.7rem;
+}
+.vf-customer-nav {
+  margin: 8px 0;
+  padding: 3px;
+}
+.vf-customer-nav button {
+  padding: 7px 5px;
+  min-height: 40px;
+}
+.vf-customer-body {
+  gap: 12px;
+}
+.vf-customer-entry {
+  padding: 12px;
+}
+.vf-entry-title {
+  gap: 8px;
+  padding-bottom: 6px;
+}
+.vf-entry-title > span {
+  padding: 6px;
+  font-size: 0.85rem;
+}
+.vf-entry-title h2 {
+  font-size: 1rem;
+  margin: 0;
+}
+.vf-customer-entry .vf-transfer-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px 10px;
+}
+.vf-customer-entry .vf-transfer-fields > label {
+  margin: 2px 0;
+  gap: 2px;
+  min-width: 0;
+}
+.vf-customer-entry .vf-transfer-fields > label:first-child,
+.vf-customer-entry .vf-transfer-fields > label:nth-of-type(2),
+.vf-customer-entry .vf-transfer-fields > label:nth-of-type(3),
+.vf-customer-entry .vf-conversion-note {
+  grid-column: 1/-1;
+}
+.vf-customer-entry .vf-conversion-note > span {
+  display: none;
+}
+.vf-latest-progress summary {
+  cursor: pointer;
+  font-size: 0.8rem;
+  padding-block: 4px;
+}
+.vf-customer-entry .vf-transfer-fields input {
+  min-height: 44px;
+  font-size: 1.1rem;
+  padding: 6px 10px;
+}
+.vf-customer-entry .vf-client-rate {
+  grid-column: 1/-1;
+  padding: 2px 10px;
+  border: 1px solid var(--vf-line);
+  border-radius: 8px;
+  background: var(--vf-soft);
+  min-height: 36px;
+  display: flex;
+  gap: 3px;
+}
+.vf-customer-entry .vf-client-rate strong {
+  text-align: start;
+  font-size: 1rem;
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+.vf-customer-entry .vf-client-rate strong small {
+  display: inline;
+}
+.vf-customer-entry .vf-conversion-note {
+  font-size: 0.68rem;
+  margin: 0;
+}
+.vf-optional-note {
+  font-size: 0.8rem;
+  margin-top: 6px;
+}
+.vf-optional-note summary {
+  cursor: pointer;
+}
+.vf-customer-entry .vf-send {
+  min-height: 44px;
+  margin-top: 6px;
+}
+.vf-latest {
+  gap: 6px;
+}
+.vf-latest-title h2 {
+  font-size: 0.9rem;
+}
+.vf-latest-list {
+  max-height: 55dvh;
+  overflow-y: auto;
+  display: grid;
+  gap: 8px;
+}
+.vf-latest-list .vf-panel {
+  padding: 12px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0 6px;
+  align-items: start;
+}
+.vf-latest-list .vf-latest-money {
+  grid-column: 1/-1;
+  margin-bottom: 6px;
+  padding-bottom: 6px;
+}
+.vf-latest-list .vf-panel > button {
+  min-height: 36px;
+  padding: 5px 8px;
+  font-size: 0.72rem;
+}
+.vf-latest-list .vf-latest-progress {
+  min-width: 0;
+}
+.vf-latest-list .vf-tracking ol {
+  margin: 8px 0;
+}
+.vf-latest > p {
+  margin: 3px 0;
+  font-size: 0.75rem;
+}
+.vf-register .vf-tracking-row > td {
+  padding: 0;
+}
+.vf-tracking-row .vf-tracking {
+  position: sticky;
+  inset-inline-start: 0;
+  box-sizing: border-box;
+  width: min(100cqw, 600px);
+  padding: 12px 16px;
+  background: var(--vf-soft);
+}
+.vf-register[data-view='customer'] .vf-actions-cell {
+  position: sticky;
+  inset-inline-end: 0;
+  z-index: 1;
+  background: var(--vf-bg);
+}
+.vf-register[data-view='customer'] th.vf-actions-cell {
+  z-index: 4;
+  background: var(--vf-soft);
+}
+@media (max-width: 700px) {
+  .vf-entry-title small {
+    display: none;
+  }
+  .vf-customer-entry .vf-transfer-fields label {
+    font-size: 0.8rem;
+  }
+  .vf-customer-entry .vf-transfer-fields label > small {
+    margin: 2px 0;
+    font-size: 0.65rem;
+  }
+  .vf-customer-workspace {
+    padding: 2px 10px;
+  }
+  .vf-customer-header {
+    gap: 6px;
+  }
+  .vf-customer-header > div:first-child > small {
+    display: none;
+  }
+  .vf-customer-header h1 {
+    font-size: 0.9rem;
+  }
+  .vf-customer-balance {
+    padding: 4px 12px;
+  }
+  .vf-customer-body {
+    gap: 8px;
+  }
+  .vf-customer-balance p {
+    display: none;
+  }
+  .vf-customer-entry {
+    padding: 10px;
+  }
+  .vf-latest-list {
+    max-height: clamp(44px, calc(100dvh - 745px), 150px);
+  }
+  .vf-latest-list .vf-panel {
+    padding: 8px 10px;
+  }
+  .vf-latest-list .vf-tracking li > span {
+    width: 22px;
+    height: 22px;
+    margin-bottom: 3px;
+  }
+  .vf-latest-list .vf-tracking li:not(:last-child):after {
+    top: 11px;
+  }
+}

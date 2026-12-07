@@ -27,6 +27,7 @@ function amountText(details: Record<string, unknown>) {
 }
 
 function actorText(item: NotificationItem) {
+  if(item.action.startsWith('vodafone.')&&item.actorRole!=='admin')return item.actorName;
   return `${item.actorRole === 'admin' ? uiText("الإداري") : uiText("الموظف")} ${item.actorName}`;
 }
 

@@ -1,4 +1,5 @@
 import { randomUUID } from 'node:crypto';
+import { emitEvent } from '../domain/customerTransactionSupport.ts';
 import { latestEventSequence } from '../events.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { ServerConfig } from '../config.ts';
@@ -69,7 +70,7 @@ function finishLogin(context: AccountRouteContext, userId: string) {
   const permissions = database.prepare('SELECT permission FROM user_permissions WHERE user_id=? AND allowed=1 ORDER BY permission')
     .all(userId).map(item => String(item.permission));
   sendJson(response, 200, { ok: true, data: { user: { id: userId, username: String(row.username), displayName: String(row.display_name),
-    role: String(row.role), isOwner: Number(row.is_owner) === 1, mustChangePassword: Number(row.must_change_password) === 1, permissions },
+    role: String(row.role), accountType:row.account_type==='vodafone_customer'?'vodafone_customer':'staff', isOwner: Number(row.is_owner) === 1, mustChangePassword: Number(row.must_change_password) === 1, permissions },
     csrfToken: session.csrfToken, expiresAt: session.expiresAt, apiVersion: API_VERSION,
     liveSequence: latestEventSequence(database,String(row.organization_id)) } });
 }
@@ -246,7 +247,7 @@ export async function routePublicAccount(context: AccountRouteContext) {
 }
 
 export async function routeAuthenticatedAccount(
-  context: AccountRouteContext & { user: AuthenticatedUser },
+  context: AccountRouteContext & { user: AuthenticatedUser; publish?: (sequence:number)=>void },
 ) {
   const { database, config, request, response, url, method, correlationId, user } = context;
   if (url.pathname.startsWith('/api/auth/mfa/')) {
@@ -302,6 +303,7 @@ export async function routeAuthenticatedAccount(
         user: {
           id: user.id, username: user.username, displayName: user.displayName, role: user.role,
           isOwner: user.isOwner === true,
+          accountType:user.accountType??'staff',
           mustChangePassword: user.mustChangePassword, permissions: [...user.permissions].sort(),
         },
         apiVersion: API_VERSION,
@@ -332,6 +334,7 @@ export async function routeAuthenticatedAccount(
     }
     const changedAt = nowIso();
     const newPasswordHash = await hashPassword(newPassword);
+    let credentialEvent:number|undefined;
     inImmediateTransaction(database, () => {
       database.prepare(`
         UPDATE users SET password_hash = ?, must_change_password = 0,
@@ -345,7 +348,9 @@ export async function routeAuthenticatedAccount(
         INSERT INTO audit_log(actor_user_id, organization_id, action, entity_type, entity_id, correlation_id, outcome, details_json, created_at)
         VALUES (?, ?, 'user.password.change', 'user', ?, ?, 'success', '{}', ?)
       `).run(user.id, user.organizationId, user.id, correlationId, changedAt);
+      if(user.accountType==='vodafone_customer')credentialEvent=emitEvent(database,'vodafone.changed',user.id,user.id,user.organizationId,{userId:user.id});
     });
+    if(credentialEvent!==undefined)context.publish?.(credentialEvent);
     sendJson(response, 200, { ok: true, data: { changed: true } });
     return true;
   }

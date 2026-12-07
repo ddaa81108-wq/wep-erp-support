@@ -16,19 +16,19 @@ export const authApi = {
       body: JSON.stringify({ username, password }),
     });
     rememberCsrf(result.csrfToken);
-    resetRealtimeSession(result.liveSequence);
+    resetRealtimeSession(result.liveSequence,result.user?.accountType==='vodafone_customer');
     return result;
   },
   verifyMfa: async (code: string) => {
     clearClientMeasurements();
     const result = await request<{ user: User; csrfToken: string;liveSequence?:number }>('/api/auth/mfa/verify', { method: 'POST', body: JSON.stringify({ code }) });
-    rememberCsrf(result.csrfToken);resetRealtimeSession(result.liveSequence); return result;
+    rememberCsrf(result.csrfToken);resetRealtimeSession(result.liveSequence,result.user?.accountType==='vodafone_customer'); return result;
   },
   resume: async () => {
     const me = await request<{ user: User;liveSequence?:number }>('/api/me');
     const csrf = await request<{ csrfToken: string }>('/api/auth/csrf');
     rememberCsrf(csrf.csrfToken);
-    resetRealtimeSession(me.liveSequence);
+    resetRealtimeSession(me.liveSequence,me.user.accountType==='vodafone_customer');
     return me;
   },
   logout: async () => {

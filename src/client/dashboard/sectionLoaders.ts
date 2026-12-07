@@ -1,6 +1,7 @@
 import type { MainSection } from '../sections/debts/sectionConfig.ts';
 
 export const sectionLoaders = {
+  'vodafone':()=>import('../vodafone/VodafoneAdmin.tsx').then(m=>({default:m.VodafoneAdmin})),
   'customers': () => import('../sections/debts/pages/CustomerDebtsSection.tsx').then((module) => ({ default: module.CustomerDebtsSection })),
   'companies': () => import('../sections/debts/pages/CompanyDebtsSection.tsx').then((module) => ({ default: module.CompanyDebtsSection })),
   'libyan-deposits': () => import('../sections/debts/pages/LibyanDepositsSection.tsx').then((module) => ({ default: module.LibyanDepositsSection })),

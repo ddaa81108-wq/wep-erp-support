@@ -1,9 +1,19 @@
 // All checks run against synthetic databases; no production URL or credentials.
-export const RELEASE_PLAN_VERSION = 14;
+export const RELEASE_PLAN_VERSION = 15;
 export const releaseChecks = [
   { id: 'build', npm: 'build' },
   { id: 'lint', npm: 'lint' },
   { id: 'unit-and-contracts', node: ['--test', '--test-concurrency=2', 'tests/*.test.ts'] },
+  { id: 'vodafone-load-harness-lint', npm: 'lint:load' },
+  { id: 'vodafone-customer-admin', node: ['tests/vodafone-ui.ts'] },
+  { id: 'vodafone-accounts', node: ['tests/vodafone-account-ui.ts'] },
+  { id: 'vodafone-pricing-mobile', node: ['tests/vodafone-mobile-ui.ts'] },
+  { id: 'vodafone-cooldown', node: ['tests/vodafone-cooldown-ui.ts'] },
+  { id: 'vodafone-edit', node: ['tests/vodafone-edit-ui.ts'] },
+  { id: 'vodafone-register', node: ['tests/vodafone-register-ui.ts'] },
+  { id: 'vodafone-completion-recovery', node: ['tests/vodafone-inline-ui.ts'] },
+  { id: 'vodafone-deposit-collection-link', node: ['tests/vodafone-deposit-collections-ui.ts'] },
+  { id: 'vodafone-customer-layout', node: ['tests/vodafone-customer-layout-ui.ts'] },
   { id: 'owner-system-status', npm: 'test:system-status' },
   { id: 'static-cache-browser', node: ['tests/static-cache-ui.ts'] },
   { id: 'personal-vault-isolation', npm: 'test:personal-vault-ui' },

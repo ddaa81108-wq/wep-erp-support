@@ -1,6 +1,7 @@
 import type { ServerResponse } from 'node:http';
 import type { AppDatabase } from './db/database.ts';
 import { HttpError } from './http/errors.ts';
+import { accountTypeSql } from './security/accountType.ts';
 
 export const MAX_EVENT_STREAMS_PER_USER = 8;
 export const MAX_EVENT_STREAMS = 256;
@@ -21,7 +22,7 @@ export type EventViewer = {
   sessionTokenHash: string;
 };
 
-type ResolvedViewer = { userId: string; role: string; organizationId: string; permissions: Set<string> };
+type ResolvedViewer = { userId: string; role: string; organizationId: string; permissions: Set<string>; accountType?:string; customerId?:string|null };
 type Subscriber = { response: ServerResponse; viewer: EventViewer; keepAlive: NodeJS.Timeout };
 
 const EVENT_PERMISSION_PREFIXES = [
@@ -204,7 +205,7 @@ export class EventHub {
     const row = this.database
       .prepare(
         `
-      SELECT u.role, u.organization_id FROM sessions s
+      SELECT u.role, u.organization_id, ${accountTypeSql(this.database)} AS account_type FROM sessions s
       JOIN users u ON u.id = s.user_id
       JOIN organizations o ON o.id = u.organization_id
       JOIN branches b ON b.id = u.home_branch_id AND b.organization_id = o.id
@@ -217,9 +218,12 @@ export class EventHub {
       | {
           role: string;
           organization_id: string;
+          account_type:string;
         }
       | undefined;
     if (!row) return null;
+    const linked=row.account_type==='vodafone_customer'?this.database.prepare('SELECT customer_id,status FROM vf_accounts WHERE user_id=? AND organization_id=?').get(viewer.userId,row.organization_id):null;
+    if(row.account_type==='vodafone_customer'&&(!linked||linked.status==='disabled'))return null;
     const permissions = new Set(
       this.database
         .prepare(
@@ -235,11 +239,18 @@ export class EventHub {
       role: String(row.role),
       organizationId: String(row.organization_id),
       permissions,
+      accountType:row.account_type,
+      customerId:linked?.status==='active'?String(linked.customer_id):null,
     };
   }
 
   private visibleEvent(viewer: ResolvedViewer, row: Record<string, unknown>): Record<string, unknown> | null {
     const topic = String(row.topic);
+    if(viewer.accountType==='vodafone_customer'){
+      const own=topic==='vodafone.changed'&&JSON.parse(String(row.payload_json)).userId===viewer.userId;
+      const ledger=viewer.customerId&&topic.startsWith('customer.')&&row.aggregate_id===viewer.customerId;
+      return own||ledger||topic==='vodafone.rate.changed'?{...row,topic:'vodafone.changed',aggregate_id:null,payload_json:'{}'}:null;
+    }
     if (this.canReadTopic(viewer, topic, row.aggregate_id)) return row;
     const financial = /^(customer|company|libyan-deposit|egyptian-deposit|collection|purchases|masraweya|treasury)\./.test(topic);
     if (financial && (viewer.permissions.has('treasury.read') || viewer.permissions.has('reports.read'))) {

@@ -1,0 +1,218 @@
+.vf-register .vf-row-actions :is(button, a) {
+  width: 100%;
+  min-width: 0;
+  min-height: 40px;
+  border: 1px solid var(--vf-line);
+  border-radius: 6px;
+  text-decoration: none;
+  background: var(--vf-bg);
+  color: var(--vf-ink);
+}
+.vf-register .vf-row-actions :only-child {
+  grid-column: 1/-1;
+}
+.vf-register .vf-row-actions .vf-start-transfer {
+  background: #193e50;
+  color: #fff;
+  font-weight: 700;
+}
+[data-theme='dark'] .vf-register .vf-row-actions .vf-start-transfer {
+  background: #285c72;
+}
+
+.vf-register .vf-row-actions :is(button, a) {
+  min-height: 32px;
+  padding: 4px 6px;
+  font-size: 0.74rem;
+  line-height: 1.4;
+}
+.vf .vf-cancel-transfer {
+  color: #a42638;
+  border-color: #c9858d;
+}
+.vf-register .vf-operation-row > td {
+  padding: 0;
+  background: var(--vf-soft);
+}
+.vf-inline-operation {
+  padding: 14px 16px;
+  border-block: 1px solid var(--vf-line);
+  background: var(--vf-bg);
+}
+.vf-inline-operation header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.vf-inline-operation header small {
+  margin-top: 5px;
+  font-variant-numeric: tabular-nums;
+}
+.vf-inline-operation-fields {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.vf-inline-operation-fields > label {
+  flex: 1 1 220px;
+  margin: 0;
+  max-width: 440px;
+}
+.vf-inline-operation-fields > button {
+  align-self: center;
+}
+.vf-inline-operation-fields .vf-confirm {
+  max-width: 520px;
+  font-size: 0.85rem;
+}
+.vf-receipt-view {
+  max-width: 420px;
+  text-align: center;
+}
+.vf-receipt-view > img {
+  display: block;
+  width: 240px;
+  max-width: 100%;
+  height: auto;
+  margin: 16px auto;
+}
+.vf-receipt-buttons {
+  display: flex;
+  gap: 10px;
+  justify-content: center;
+}
+.vf-receipt-buttons button {
+  min-height: 44px;
+  flex: 1;
+}
+[data-theme='dark'] .vf .vf-cancel-transfer {
+  color: #ffb4bf;
+  border-color: #a65b68;
+}
+@media (max-width: 700px) {
+  .vf-inline-operation-fields {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .vf-inline-operation-fields > label {
+    width: 100%;
+    max-width: none;
+  }
+  .vf-inline-operation header {
+    align-items: start;
+  }
+  .vf-inline-operation-fields > button {
+    min-height: 44px;
+  }
+}
+
+.vf-register-scroll {
+  container-type: inline-size;
+}
+.vf-inline-operation {
+  position: sticky;
+  inset-inline-start: 0;
+  width: min(100%, calc(100vw - 40px));
+  width: 100cqw;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.vf-operation-summary {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+@media (min-width: 1100px) {
+  .vf-register[data-view='admin'] .vf-actions-cell {
+    position: sticky;
+    inset-inline-end: 0;
+    z-index: 1;
+    background: var(--vf-bg);
+    box-shadow: inset -1px 0 var(--vf-line);
+  }
+  .vf-register[data-view='admin'] th.vf-actions-cell {
+    z-index: 4;
+    background: var(--vf-soft);
+  }
+}
+
+.vf-register[data-view='admin'][data-kind='transfer'] .vf-row-actions {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.vf-register .vf-row-actions button,
+.vf-receipt-buttons button {
+  gap: 3px;
+  white-space: nowrap;
+}
+.vf-register[data-kind='transfer'] .vf-row-actions button {
+  padding-inline: 3px;
+}
+.vf-register .vf-row-actions svg,
+.vf-icon-action svg {
+  flex-shrink: 0;
+}
+.vf .vf-icon-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  min-width: 36px;
+  min-height: 36px;
+  padding: 6px;
+}
+.vf-register[data-kind='transfer'] .vf-row-actions > .vf-icon-action:only-child {
+  grid-column: auto;
+  justify-self: start;
+  width: 36px;
+  min-width: 36px;
+}
+@media (max-width: 700px) {
+  .vf-register[data-view='admin'][data-kind='transfer'] .vf-row-actions {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .vf .vf-icon-action,
+  .vf-register[data-kind='transfer'] .vf-row-actions > .vf-icon-action:only-child {
+    width: 44px;
+    min-width: 44px;
+    min-height: 44px;
+  }
+  .vf-register .vf-row-actions button {
+    min-height: 44px;
+  }
+}
+
+@media (max-width: 700px) {
+  .vf .vf-copy-cell .vf-icon-action {
+    min-height: 44px;
+  }
+}
+
+.vf-modal .vf-operation-dialog {
+  position: relative;
+  inset: auto;
+  width: min(420px, 100%);
+  max-height: calc(100dvh - 32px);
+  overflow-y: auto;
+  border: 1px solid var(--vf-line);
+  border-radius: 12px;
+  box-shadow: 0 16px 50px #0003;
+}
+.vf-operation-dialog .vf-inline-operation-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+.vf-operation-dialog .vf-inline-operation-fields > label {
+  width: 100%;
+  max-width: none;
+}
+.vf-operation-dialog .vf-operation-summary {
+  gap: 4px 12px;
+}
+.vf-operation-dialog .vf-inline-operation-fields > button {
+  min-height: 44px;
+}

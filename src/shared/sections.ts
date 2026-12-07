@@ -9,6 +9,7 @@ export const MAIN_SECTIONS = [
   'treasury',
   'reports',
   'settings',
+  'vodafone',
 ] as const;
 
 export type MainSection = (typeof MAIN_SECTIONS)[number];
@@ -109,6 +110,7 @@ export const SECTION_CONTRACTS: Record<MainSection, SectionContract> = {
     readPermission: null,
     writePermissions: [],
   },
+  vodafone: {title:'استلامات تحويلات فودافون كاش',databaseKey:null,readPermission:null,writePermissions:[]},
 };
 
 export const DEBT_SECTIONS = [

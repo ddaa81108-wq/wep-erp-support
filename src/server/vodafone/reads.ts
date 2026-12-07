@@ -1,0 +1,97 @@
+import type { AppDatabase } from '../db/database.ts';
+import type { AuthenticatedUser } from '../security/sessions.ts';
+import { customerAccount } from '../domain/customerAccountRepository.ts';
+import { binding, admin, type Row } from './support.ts';
+import type { VodafoneRequest, VodafoneProfile } from '../../shared/vodafone.ts';
+import { tierRate, quoteToken } from './pricing.ts';
+import { badRequest } from '../http/errors.ts';
+export function projectRequest(db: AppDatabase, row: Row, staff = false): VodafoneRequest {
+  return {
+    id: String(row.id),
+    kind: row.kind as VodafoneRequest['kind'],
+    status: row.status as VodafoneRequest['status'],
+    phone: String(row.phone),
+    lydUnits: Number(row.lyd_units),
+    egpUnits: row.egp_units === null ? null : Number(row.egp_units),
+    rateMicros: row.rate_micros === null ? null : Number(row.rate_micros),
+    note: String(row.note),
+    reason: String(row.reason),
+    version: Number(row.version),
+    createdAt: String(row.created_at),
+    updatedAt: String(row.updated_at),
+    ledgerTransactionId: row.ledger_transaction_id ? String(row.ledger_transaction_id) : null,
+    senderPhone: String(row.sender_phone ?? ''),
+    dispatchState: staff
+      ? ((row.dispatch_state ??
+          db.prepare('SELECT state FROM vf_dispatches WHERE request_id=?').get(String(row.id))?.state ??
+          null) as string | null)
+      : undefined,
+    canEdit:
+      row.kind === 'transfer' &&
+      row.status === 'pending' &&
+      (row.dispatch_state !== undefined
+        ? !row.dispatch_state
+        : !db.prepare('SELECT 1 FROM vf_dispatches WHERE request_id=?').get(String(row.id))),
+    hasProof:
+      row.has_proof !== undefined
+        ? Boolean(row.has_proof)
+        : Boolean(db.prepare('SELECT 1 FROM vf_proofs WHERE request_id=?').get(String(row.id))),
+    ...(staff
+      ? {
+          customerName: String(
+            row.customer_name ??
+              db.prepare('SELECT name FROM customers WHERE id=?').get(String(row.customer_id))?.name ??
+              '',
+          ),
+          userName: String(
+            row.user_name ??
+              db.prepare('SELECT display_name FROM users WHERE id=?').get(String(row.user_id))
+                ?.display_name ??
+              '',
+          ),
+        }
+      : {}),
+  };
+}
+export function profile(db: AppDatabase, user: AuthenticatedUser): VodafoneProfile {
+  const row = binding(db, user, false),
+    rate = tierRate(db, user.organizationId, Number(row.price_tier));
+  const account =
+    row.status === 'active' ? customerAccount(db, String(row.customer_id), user.organizationId) : null;
+  return {
+    status: row.status as VodafoneProfile['status'],
+    customerName: account?.name ?? null,
+    balanceUnits: account?.currentBalanceUnits ?? null,
+    customerVersion: account?.version ?? null,
+    rateMicros: rate ? Number(rate.rate_micros) : null,
+    rateVersion: rate ? Number(rate.version) : 0,
+    rateQuote: quoteToken(user.id, Number(row.version), Number(row.price_tier), Number(rate?.version ?? 0)),
+  };
+}
+export function listRequests(db: AppDatabase, user: AuthenticatedUser, url: URL) {
+  const staff = user.accountType !== 'vodafone_customer';
+  if (staff) admin(user);
+  else binding(db, user);
+  const before = url.searchParams.get('before'),
+    kind = url.searchParams.get('kind');
+  if (
+    (before !== null && !/^[1-9]\d{0,14}$/.test(before)) ||
+    (kind !== null && !['transfer', 'payment'].includes(kind))
+  )
+    throw badRequest('VF_FILTER', 'مرشح غير صالح.');
+  const rows = db
+    .prepare(
+      `SELECT r.*,r.rowid AS cursor,c.name AS customer_name,u.display_name AS user_name,
+       EXISTS(SELECT 1 FROM vf_proofs p WHERE p.request_id=r.id) AS has_proof,
+       (SELECT state FROM vf_dispatches d WHERE d.request_id=r.id) AS dispatch_state
+       FROM vf_requests r JOIN customers c ON c.id=r.customer_id JOIN users u ON u.id=r.user_id
+       WHERE r.organization_id=? ${staff ? '' : 'AND r.user_id=?'} AND (? IS NULL OR r.rowid<?) AND (? IS NULL OR r.kind=?) ORDER BY r.rowid DESC LIMIT 51`,
+    )
+    .all(user.organizationId, ...(staff ? [] : [user.id]), before, before, kind, kind);
+  const visible = rows.slice(0, 50);
+  const last = visible.at(-1);
+  return {
+    items: visible.map((row) => projectRequest(db, row, staff)),
+    nextCursor: rows.length > 50 && last ? String(last.cursor) : null,
+  };
+}

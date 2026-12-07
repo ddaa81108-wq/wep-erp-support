@@ -24,6 +24,7 @@ import { sectionZeroReviewMigrations } from './migrationsSectionZeroReview.ts';
 import { mobilePushMigrations } from './migrationsMobilePush.ts';
 import { treasuryCorrectionMigrations } from './migrationsTreasuryCorrections.ts';
 import { payrollCancellationMigrations } from './migrationsPayrollCancellation.ts';
+import { vodafoneMigrations } from './migrationsVodafone.ts';
 
 export type { Migration } from './migrationTypes.ts';
 
@@ -52,4 +53,5 @@ export const migrations: Migration[] = [
   ...treasuryCorrectionMigrations,
   ...mobilePushMigrations,
   ...payrollCancellationMigrations,
+  ...vodafoneMigrations,
 ];

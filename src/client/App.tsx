@@ -8,6 +8,9 @@ import { Readability } from './components/Readability.tsx';
 import { LanguageToggle } from './i18n/LanguageToggle.tsx';
 
 const Dashboard = lazy(() => import('./dashboard/Dashboard.tsx').then((module) => ({ default: module.Dashboard })));
+const VodafonePortal = lazy(() => import('./vodafone/VodafonePortal.tsx').then(m => ({default:m.VodafonePortal})));
+const VodafoneRegistration = lazy(() => import('./vodafone/VodafoneRegistration.tsx').then(m => ({default:m.VodafoneRegistration})));
+const invite = new URLSearchParams(window.location.search).get('vfInvite');
 
 const DatabaseMonitor = lazy(() => import('./database-monitor/DatabaseMonitor.tsx').then(module => ({ default: module.DatabaseMonitor })));
 const isDatabaseMonitor = window.location.pathname.replace(/\/$/, '') === '/database-monitor';
@@ -27,6 +30,7 @@ function Loading() {
 }
 
 export default function App() {
+  const [registered, setRegistered] = useState(false);
   const [screen, setScreen] = useState<Screen>('boot');
   const [user, setUser] = useState<User | null>(null);
   const [initialUsername, setInitialUsername] = useState('');
@@ -48,7 +52,7 @@ export default function App() {
         try {
           const me = await api.resume();
           setUser(me.user);
-          if (!isDatabaseMonitor && window.location.pathname !== '/erp') window.history.replaceState({}, '', '/erp');
+          if (!isDatabaseMonitor && !invite) window.history.replaceState({}, '', me.user.accountType==='vodafone_customer'?'/vodafone':'/erp');
           setScreen(me.user.mustChangePassword ? 'change-password' : 'app');
         } catch {
           setScreen('login');
@@ -59,14 +63,17 @@ export default function App() {
     })();
   }, []);
 
+  const customerEntry=window.location.pathname.replace(/\/$/,'')==='/vodafone';
   const toggleTheme = () => setTheme((current) => current === 'light' ? 'dark' : 'light');
   let content: React.ReactNode;
   if (screen === 'boot') content = <Loading />;
   else if (screen === 'setup') content = <SetupScreen onComplete={(username) => { setInitialUsername(username); setScreen('login'); }} />;
-  else if (screen === 'login' || !user) content = <LoginScreen initialUsername={initialUsername} onLogin={(next) => { setUser(next); if (!isDatabaseMonitor && window.location.pathname !== '/erp') window.history.replaceState({}, '', '/erp'); setScreen(next.mustChangePassword ? 'change-password' : 'app'); }} />;
-  else if (screen === 'change-password') content = <RequiredPasswordChangeScreen onComplete={() => { setUser({ ...user, mustChangePassword: false }); setScreen('app'); }} />;
+  else if (invite && !registered && !user) content = <Suspense fallback={<Loading />}><VodafoneRegistration invite={invite} onComplete={name=>{setInitialUsername(name);setRegistered(true);window.history.replaceState({},'', '/vodafone');}} /></Suspense>;
+  else if (screen === 'login' || !user) content = <LoginScreen customer={customerEntry} initialUsername={initialUsername} onLogin={(next) => { setUser(next); if (!isDatabaseMonitor) window.history.replaceState({}, '', next.accountType==='vodafone_customer'?'/vodafone':'/erp'); setScreen(next.mustChangePassword ? 'change-password' : 'app'); }} />;
+  else if (screen === 'change-password') content = <RequiredPasswordChangeScreen customer={user.accountType==='vodafone_customer'} onComplete={() => { setUser({ ...user, mustChangePassword: false }); setScreen('app'); }} />;
+  else if (user.accountType==='vodafone_customer') content=<Suspense fallback={<Loading />}><VodafonePortal user={user} onThemeToggle={toggleTheme} onLogout={()=>{setUser(null);setScreen('login');}} /></Suspense>;
   else if (isDatabaseMonitor) content = <Suspense fallback={<Loading />}><DatabaseMonitor user={user} theme={theme} onThemeToggle={toggleTheme} onLogout={() => { setUser(null); setScreen('login'); }} /></Suspense>;
   else content = <Suspense fallback={<Loading />}><Dashboard user={user} theme={theme} onThemeToggle={toggleTheme} onLogout={() => { setUser(null); setScreen('login'); }} /></Suspense>;
 
-  return <>{screen === 'app' && user && <DuplicateWarning key={user.id} />}{screen === 'app' && isDatabaseMonitor && <Readability />}{screen !== 'app' && <><div className="auth-language-position"><LanguageToggle /></div><div className="auth-theme-position"><ThemeToggle theme={theme} onToggle={toggleTheme} /></div></>}{content}</>;
+  return <>{screen === 'app' && user && user.accountType!=='vodafone_customer' && <DuplicateWarning key={user.id} />}{screen === 'app' && isDatabaseMonitor && user?.accountType!=='vodafone_customer' && <Readability />}{screen !== 'app' && <><div className="auth-language-position"><LanguageToggle /></div><div className="auth-theme-position"><ThemeToggle theme={theme} onToggle={toggleTheme} /></div></>}{content}</>;
 }

@@ -3,6 +3,7 @@ export type User = {
   username: string;
   displayName: string;
   role: string;
+  accountType?: 'staff' | 'vodafone_customer';
   isOwner?: boolean;
   permissions?: string[];
   mustChangePassword?: boolean;

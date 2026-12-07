@@ -72,6 +72,8 @@
     "test:monitor-ui": "node tests/database-monitor-ui.ts",
     "test:activity-ui": "node tests/database-activity-ui.ts",
     "test:load": "node scripts/load-test.mts",
+    "test:load:vodafone": "node scripts/vodafone-load.mts",
+    "lint:load": "eslint scripts/load scripts/vodafone-load.mts",
     "test:cockpit-workspaces-ui": "node tests/cockpit-workspace-layouts-ui.ts",
     "test:cockpit-entry-forms-ui": "node tests/cockpit-entry-forms-ui.ts",
     "test:cockpit-report-columns-ui": "node tests/cockpit-report-columns-ui.ts",

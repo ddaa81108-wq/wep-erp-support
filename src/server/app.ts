@@ -6,6 +6,7 @@ import {
 } from './db/databaseActivity.ts';
 import { BUILD_INFO } from '../shared/buildInfo.ts';
 import { observeClient } from './operations/measurements.ts';
+import { guardVodafoneAccess, publicVodafone, routeVodafone } from './vodafone/routes.ts';
 import { withoutDatabaseMeasurement } from './db/databaseInstrumentation.ts';
 import { databaseMonitor } from './domain/databaseMonitor.ts';
 import { requireBackupOwner } from './domain/emergencyBackup.ts';
@@ -115,6 +116,7 @@ async function route(
     });
   }
 
+  if (await publicVodafone(database, events, request, response, url, correlationId)) return;
   if (
     await routePublicAccount({
       database,
@@ -132,6 +134,7 @@ async function route(
   observeClient(database, request, response, user);
 
   if (MUTATING_METHODS.has(method)) requireMutationSafety(request, user);
+  guardVodafoneAccess(user,url.pathname);
 
   if (
     await routeAuthenticatedAccount({
@@ -143,6 +146,7 @@ async function route(
       method,
       correlationId,
       user,
+      publish: sequence=>events.publishMany([sequence]),
     })
   )
     return;
@@ -154,6 +158,7 @@ async function route(
       'يجب تغيير كلمة المرور المؤقتة قبل استخدام المنظومة.',
     );
   }
+  if (await routeVodafone(database,events,user,request,response,url,correlationId)) return;
   if (await personalVault.route({ user, request, response, url })) return;
 
   if (

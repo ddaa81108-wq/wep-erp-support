@@ -4,6 +4,7 @@ import { personalEnglish } from '../sections/personal/personalEnglish.ts';
 import { purchaseContinuousEnglish } from '../sections/purchases/purchaseContinuousEnglish.ts';
 /** Application UI catalog. Customer names, notes and stored data are never translated. */
 export const english: Readonly<Record<string, string>> = {
+  'استلامات تحويلات فودافون كاش': 'Vodafone Cash transfer inbox',
   ...diagnosticsEnglish,
   ...reportEnglish,
   ...personalEnglish,

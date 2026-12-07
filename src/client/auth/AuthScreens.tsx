@@ -2,12 +2,14 @@ import { direction, uiText } from '../i18n/language.ts';
 import { type FormEvent, type ReactNode, useEffect, useState } from 'react';
 import { ShieldCheck, UserPlus, Mail, Eye, EyeOff } from 'lucide-react';
 import { api, ApiError, type User } from '../api.ts';
+import './customer-auth.css';
 
 const errorText = (error: unknown) => error instanceof ApiError
   ? error.message
   : uiText("حدث خطأ غير متوقع. لم تُعتمد العملية.");
 
-function AuthShell({ title, subtitle, children, premium = false }: { title: string; subtitle: string; children: ReactNode; premium?: boolean }) {
+function AuthShell({ title, subtitle, children, premium = false,customer=false }: { title: string; subtitle: string; children: ReactNode; premium?: boolean;customer?:boolean }) {
+  if(customer)return <main className="vf-customer-auth" dir={direction}><section><header><h1>{title}</h1>{subtitle&&<p>{subtitle}</p>}</header>{children}</section></main>;
   if (premium) return <main className="auth-l01" dir="ltr">
     <section className="auth-l01-scene" aria-hidden="true" />
     <section className="auth-l01-panel" dir={direction}>
@@ -57,14 +59,14 @@ export function SetupScreen({ onComplete }: { onComplete: (username: string) => 
   </AuthShell>;
 }
 
-export function LoginScreen({ initialUsername, onLogin }: { initialUsername: string; onLogin: (user: User) => void }) {
+export function LoginScreen({ initialUsername, onLogin,customer=false }: { initialUsername: string; onLogin: (user: User) => void;customer?:boolean }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   const [mode, setMode] = useState<'login' | 'register'>('login');
   const [googleConfigured, setGoogleConfigured] = useState(false);
   const [passwordVisible, setPasswordVisible] = useState(false);
   const googleResult = new URLSearchParams(window.location.search).get('google');
   const [mfaStep, setMfaStep] = useState(googleResult === 'mfa');
-  useEffect(() => { api.googleAuthStatus().then((status) => setGoogleConfigured(status.configured)).catch(() => setGoogleConfigured(false)); }, []);
+  useEffect(() => { if(customer)return;api.googleAuthStatus().then((status) => setGoogleConfigured(status.configured)).catch(() => setGoogleConfigured(false)); }, [customer]);
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError('');
     const form = new FormData(event.currentTarget);
@@ -76,7 +78,7 @@ export function LoginScreen({ initialUsername, onLogin }: { initialUsername: str
       else setError(errorText(caught));
     } finally { setBusy(false); }
   }
-  if (mfaStep) return <AuthShell premium title={uiText("التحقق بخطوتين")} subtitle="">
+  if (mfaStep) return <AuthShell customer={customer} premium title={uiText("التحقق بخطوتين")} subtitle="">
     <form className="stack" onSubmit={event => {
       event.preventDefault(); const form = new FormData(event.currentTarget); setBusy(true); setError('');
       api.verifyMfa(String(form.get('code') ?? '').trim()).then(result => onLogin(result.user))
@@ -98,25 +100,26 @@ export function LoginScreen({ initialUsername, onLogin }: { initialUsername: str
       <button className="secondary wide" onClick={() => setMode('login')}>{uiText("العودة لتسجيل الدخول")}</button>
     </div>
   </AuthShell>;
-  return <AuthShell premium title={uiText("تسجيل الدخول")} subtitle="">
+  return <AuthShell customer={customer} premium title={customer?'دخول العملاء':uiText("تسجيل الدخول")} subtitle={customer?'حوالات فودافون كاش والإيداعات الليبية':''}>
     <form className="stack" onSubmit={submit}>
       {googleResult === 'pending' && <div className="alert success">{uiText("تم إرسال طلب حسابك إلى الإدارة. ستتمكن من الدخول بعد الموافقة.")}</div>}
       {googleResult === 'rejected' && <div className="alert error">{uiText("لم توافق الإدارة على طلب هذا البريد.")}</div>}
       {googleResult === 'disabled' && <div className="alert error">{uiText("هذا الحساب موقوف. راجع الإدارة.")}</div>}
       {googleResult === 'cancelled' && <div className="alert warning">{uiText("أُلغيت محاولة Google ولم يُرسل أي طلب.")}</div>}
-      <label>{uiText("البريد الإلكتروني")}<span className="auth-l01-field"><input name="username" defaultValue={initialUsername} required dir="ltr" autoComplete="username" autoFocus /><Mail size={18} aria-hidden="true" /></span></label>
+      <label>{customer?'اسم الدخول':uiText("البريد الإلكتروني")}<span className={customer?"auth-l01-field vf-client-login-field":"auth-l01-field"}><input name="username" defaultValue={initialUsername} required dir="ltr" autoComplete="username" autoFocus /><Mail size={18} aria-hidden="true" /></span></label>
       <label>{uiText("كلمة المرور")}<span className="auth-l01-field"><input name="password" type={passwordVisible ? 'text' : 'password'} required dir="ltr" autoComplete="current-password" /><button type="button" className="auth-l01-eye" aria-label={passwordVisible ? uiText("إخفاء الأحرف") : uiText("إظهار الأحرف")} onClick={() => setPasswordVisible(value => !value)}>{passwordVisible ? <Eye size={18} /> : <EyeOff size={18} />}</button></span></label>
       {error && <div className="alert error">{error}</div>}
       <button className="primary wide" aria-label={uiText("تسجيل الدخول")} disabled={busy}>{busy ? uiText("جارٍ التحقق…") : uiText("دخول")}</button>
-      <div className="auth-divider"><span>{uiText("أو")}</span></div>
+      {!customer&&<><div className="auth-divider"><span>{uiText("أو")}</span></div>
       {googleConfigured ? <a className="google-button" href="/api/auth/google/start?mode=login"><b>G</b><span>{uiText("المتابعة باستخدام Google")}</span></a> : <button type="button" className="google-button" disabled title={uiText("ينتظر إعداد Google OAuth")}><b>G</b><span>{uiText("المتابعة باستخدام Google")}</span></button>}
       <button type="button" className="secondary wide create-account-button" onClick={() => setMode('register')}><UserPlus size={17} />{uiText("إنشاء حساب موظف")}</button>
-      <div className="local-note"><ShieldCheck size={18} /><span>{uiText("بيانات الدخول تُرسل إلى جهاز الخادم داخل شبكتك فقط.")}</span></div>
+      <div className="local-note"><ShieldCheck size={18} /><span>{uiText("بيانات الدخول تُرسل إلى جهاز الخادم داخل شبكتك فقط.")}</span></div></>}
+      {customer&&<p className="vf-login-help">استخدم اسم الدخول وكلمة المرور المؤقتة اللذين تسلمتهما من الإدارة.</p>}
     </form>
   </AuthShell>;
 }
 
-export function RequiredPasswordChangeScreen({ onComplete }: { onComplete: () => void }) {
+export function RequiredPasswordChangeScreen({ onComplete,customer=false }: { onComplete: () => void;customer?:boolean }) {
   const [busy, setBusy] = useState(false); const [error, setError] = useState('');
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault(); setBusy(true); setError(''); const form = new FormData(event.currentTarget);
@@ -125,7 +128,7 @@ export function RequiredPasswordChangeScreen({ onComplete }: { onComplete: () =>
     try { await api.changePassword(String(form.get('currentPassword') ?? ''), next); onComplete(); }
     catch (caught) { setError(errorText(caught)); } finally { setBusy(false); }
   }
-  return <AuthShell title={uiText("غيّر كلمة المرور المؤقتة")} subtitle={uiText("أنشأت الإدارة حسابك بكلمة مؤقتة. اختر كلمة خاصة بك قبل دخول المنظومة.")}><form className="stack" onSubmit={submit}>
+  return <AuthShell customer={customer} title={uiText("غيّر كلمة المرور المؤقتة")} subtitle={uiText("أنشأت الإدارة حسابك بكلمة مؤقتة. اختر كلمة خاصة بك قبل دخول المنظومة.")}><form className="stack" onSubmit={submit}>
     <label>{uiText("كلمة المرور المؤقتة")}<input name="currentPassword" type="password" required autoFocus dir="ltr" /></label>
     <label>{uiText("كلمة المرور الجديدة")}<input name="newPassword" type="password" minLength={10} required dir="ltr" /></label>
     <label>{uiText("تأكيد كلمة المرور الجديدة")}<input name="confirm" type="password" minLength={10} required dir="ltr" /></label>

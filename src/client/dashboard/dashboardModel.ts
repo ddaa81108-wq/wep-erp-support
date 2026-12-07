@@ -14,6 +14,7 @@ const ADMIN_SECTIONS = new Set<MainSection>([
   'treasury',
   'reports',
   'settings',
+  'vodafone',
 ]);
 
 export function dashboardErrorText(error: unknown) {
@@ -33,7 +34,7 @@ export function initialDashboardSection(user: User, stored: string | null): Main
 
 export function debtSectionFor(section: MainSection): DebtSection {
   if (
-    section === 'settings' ||
+    section === 'vodafone' || section === 'settings' ||
     section === 'collections' ||
     section === 'masraweya' ||
     section === 'purchases' ||

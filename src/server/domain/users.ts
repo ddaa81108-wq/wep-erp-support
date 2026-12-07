@@ -142,6 +142,7 @@ export async function updateEmployee(
       .prepare('SELECT * FROM users WHERE id = ? AND organization_id = ?')
       .get(userId, actor.organizationId) as Record<string, unknown> | undefined;
     if (!current) throw notFound('user');
+    if(current.account_type==='vodafone_customer') throw conflict('VF_ACCOUNT_MANAGEMENT','تُدار حسابات العملاء من قسم تحويلات فودافون فقط.');
     const currentRole = String(current.role) as 'admin' | 'employee';
     const currentIsOwner = Number(current.is_owner) === 1;
     if (currentIsOwner) {

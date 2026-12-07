@@ -31,7 +31,7 @@ test('one committed batch resolves access once per subscriber, preserves event o
     const before = JSON.stringify(db.prepare('SELECT id,current_balance_units,version FROM customers ORDER BY id').all());
     const prepare = db.prepare.bind(db);
     let authReads = 0;
-    db.prepare = (sql: string) => { if (sql.includes('SELECT u.role, u.organization_id FROM sessions')) authReads++; return prepare(sql); };
+    db.prepare = (sql: string) => { if (/SELECT u\.role, u\.organization_id,[\s\S]*?FROM sessions s/.test(sql)) authReads++; return prepare(sql); };
     hub.publishMany([...seq, seq[0]]);
     assert.equal(authReads, 2, 'Two subscribers need two access reads, rather than six for three events');
     assert.deepEqual(streams[0].frames.map(frame => Number(frame.match(/^id: (\d+)/)![1])), seq);

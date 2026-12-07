@@ -11,7 +11,16 @@
     "allowImportingTsExtensions": true,
     "jsx": "react-jsx",
     "skipLibCheck": true,
-    "types": ["node"]
+    "types": [
+      "node"
+    ]
   },
-  "include": ["src", "tests", "scripts/reconcile-financials.ts", "scripts/rollback-shade.ts"]
+  "include": [
+    "src",
+    "tests",
+    "scripts/reconcile-financials.ts",
+    "scripts/rollback-shade.ts",
+    "scripts/load",
+    "scripts/vodafone-load.mts"
+  ]
 }

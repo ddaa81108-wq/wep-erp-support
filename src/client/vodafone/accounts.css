@@ -1,0 +1,109 @@
+.vf-accounts-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--vf-line);
+  margin-bottom: 14px;
+}
+.vf-accounts-heading h2 {
+  margin-bottom: 4px;
+}
+.vf-accounts-heading > b {
+  white-space: nowrap;
+  border: 1px solid var(--vf-line);
+  padding: 8px 12px;
+  border-radius: 8px;
+  font-variant-numeric: tabular-nums;
+}
+.vf-accounts-layout {
+  display: grid;
+  grid-template-columns: minmax(280px, 0.8fr) minmax(0, 1.2fr);
+  gap: 18px;
+  align-items: start;
+}
+.vf-account-create-panel {
+  background: var(--vf-soft);
+  padding: 14px;
+  border: 1px solid var(--vf-line);
+  border-radius: 10px;
+  min-width: 0;
+}
+.vf-account-create-panel .vf-account-fields {
+  grid-template-columns: 1fr;
+  gap: 0;
+}
+.vf-account-create-panel p {
+  font-size: 0.8rem;
+}
+.vf-accounts-directory {
+  min-width: 0;
+}
+.vf-accounts-directory > label {
+  margin-top: 0;
+}
+.vf-accounts-workspace .vf-account-list {
+  display: grid;
+  gap: 10px;
+}
+.vf-accounts-workspace .vf-account-list article {
+  display: block;
+  padding: 12px;
+  border: 1px solid var(--vf-line);
+  border-radius: 10px;
+  background: var(--vf-bg);
+}
+.vf-account-identity {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 5px 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid var(--vf-line);
+}
+.vf-account-identity small {
+  grid-column: 1/-1;
+  overflow-wrap: anywhere;
+}
+.vf-account-status {
+  border-radius: 6px;
+  padding: 3px 8px;
+  font-size: 0.72rem;
+  background: var(--vf-soft);
+}
+.vf-account-list [data-status='active'] .vf-account-status {
+  color: #176443;
+  background: #d9f3e4;
+}
+.vf-account-list [data-status='disabled'] .vf-account-status {
+  color: #912d3c;
+  background: #ffe4e8;
+}
+.vf-account-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 8px;
+  padding-top: 8px;
+}
+.vf-account-controls label {
+  margin: 0;
+  font-size: 0.8rem;
+}
+.vf-account-controls > small {
+  flex-basis: 100%;
+}
+.vf-account-controls button {
+  font-size: 0.78rem;
+  min-height: 40px;
+  padding: 7px 10px;
+}
+.vf-account-controls .vf-initial-password {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 900px) {
+  .vf-accounts-layout {
+    grid-template-columns: 1fr;
+  }
+}

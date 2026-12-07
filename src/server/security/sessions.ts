@@ -3,6 +3,7 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AppDatabase } from '../db/database.ts';
 import { nowIso } from '../db/database.ts';
 import { unauthorized } from '../http/errors.ts';
+import { accountTypeSql } from './accountType.ts';
 
 export const SESSION_COOKIE = 'abdo_session';
 
@@ -13,6 +14,7 @@ export type AuthenticatedUser = {
   username: string;
   displayName: string;
   role: 'admin' | 'employee';
+  accountType?: 'staff' | 'vodafone_customer';
   isOwner?: boolean;
   organizationId: string;
   homeBranchId: string;
@@ -96,6 +98,7 @@ export function authenticate(
       s.token_hash, s.csrf_hash, s.expires_at, s.last_seen_at,
       u.id, u.username, u.display_name, u.role, u.is_owner, u.is_active,
       u.organization_id, u.home_branch_id, u.must_change_password,
+      ${accountTypeSql(database)} AS account_type,
       o.status AS organization_status, b.is_active AS branch_is_active
     FROM sessions s
     JOIN users u ON u.id = s.user_id
@@ -122,6 +125,7 @@ export function authenticate(
     username: String(row.username),
     displayName: String(row.display_name),
     role: String(row.role) as AuthenticatedUser['role'],
+    accountType: row.account_type === 'vodafone_customer' ? 'vodafone_customer' : 'staff',
     isOwner: Number(row.is_owner) === 1,
     organizationId: String(row.organization_id),
     homeBranchId: String(row.home_branch_id),

@@ -8,6 +8,8 @@ type Listener = {
   resync: () => void;
 };
 const topics = [
+  'vodafone.changed',
+  'vodafone.rate.changed',
   'customer.changed',
   'customer.ledger.changed',
   'company.changed',
@@ -25,6 +27,7 @@ const topics = [
 ];
 const listeners = new Set<Listener>();
 let source: EventSource | null = null;
+let customerTransport=false;
 let checkpoint = 0,
   generation = 0,
   lastRecovery = 0;
@@ -51,8 +54,9 @@ function stop() {
   document.removeEventListener('visibilitychange', resume);
 }
 /** Login/me captures this before section reads, closing the initial snapshot gap. */
-export function resetRealtimeSession(sequence?: number) {
+export function resetRealtimeSession(sequence?: number, vodafoneCustomer=false) {
   stop();
+  customerTransport=vodafoneCustomer;
   listeners.clear();
   checkpoint = typeof sequence === 'number' && Number.isSafeInteger(sequence) && sequence >= 0 ? sequence : 0;
 }
@@ -70,7 +74,7 @@ async function recover() {
   const run = generation;
   try {
     const result = await request<{ fullResync: boolean; latest: number; events: LiveChange[] }>(
-      `/api/event-changes?after=${checkpoint}`,
+      `${customerTransport?'/api/vodafone/changes':'/api/event-changes'}?after=${checkpoint}`,
     );
     if (run !== generation) return;
     for (const event of result.events) dispatch(event);
@@ -96,7 +100,7 @@ function resume() {
 function start() {
   if (source) return;
   const run = ++generation;
-  source = new EventSource(`/api/events?after=${checkpoint}`);
+  source = new EventSource(`${customerTransport?'/api/vodafone/events':'/api/events'}?after=${checkpoint}`);
   lastRecovery = Date.now();
   for (const topic of topics)
     source.addEventListener(topic, (event) => {

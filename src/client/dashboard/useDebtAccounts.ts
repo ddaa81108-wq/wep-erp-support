@@ -257,7 +257,7 @@ export function useDebtAccounts({ activeSection, debtSection, canRead, onNotice 
   }, [activeSection]);
   useEffect(() => {
     if (
-      activeSection === 'settings' ||
+      activeSection === 'vodafone' || activeSection === 'settings' ||
       activeSection === 'collections' ||
       activeSection === 'masraweya' ||
       activeSection === 'purchases' ||

@@ -1,0 +1,137 @@
+.vf-customer-auth {
+  --ca-paper: #fff;
+  --ca-ink: #183247;
+  --ca-line: #c2a361;
+  min-height: 100dvh;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+  background: radial-gradient(ellipse at top, #244356, #0b1e2c 70%);
+  color: var(--ca-ink);
+  font-family: inherit;
+}
+.vf-customer-auth > section {
+  width: min(430px, 100%);
+  background: var(--ca-paper);
+  border: 1px solid var(--ca-line);
+  border-radius: 18px;
+  padding: 30px;
+  box-shadow: 0 18px 60px #0004;
+}
+.vf-customer-auth header {
+  margin-bottom: 24px;
+  text-align: center;
+}
+.vf-customer-auth h1 {
+  font-size: 1.65rem;
+  margin: 0 0 8px;
+}
+.vf-customer-auth p {
+  line-height: 1.8;
+  font-size: 0.92rem;
+  opacity: 0.8;
+}
+.vf-customer-auth .stack {
+  display: grid;
+  gap: 16px;
+}
+.vf-customer-auth label {
+  display: grid;
+  gap: 7px;
+  font-size: 0.93rem;
+  font-weight: 700;
+}
+.vf-customer-auth input {
+  width: 100%;
+  min-width: 0;
+  height: 46px;
+  padding: 10px 12px;
+  border: 1px solid #acb8c4;
+  border-radius: 8px;
+  background: var(--ca-paper);
+  color: var(--ca-ink);
+  font: inherit;
+  font-size: 16px;
+}
+.vf-customer-auth .auth-l01-field {
+  display: flex;
+  align-items: center;
+  border: 1px solid #acb8c4;
+  border-radius: 8px;
+  padding-inline: 10px;
+  position: relative;
+  background: var(--ca-paper);
+}
+.vf-customer-auth .auth-l01-field input {
+  border: 0;
+  background: transparent;
+  padding: 10px 4px;
+  flex: 1;
+  outline: 0;
+}
+.vf-customer-auth .auth-l01-field:focus-within {
+  outline: 0;
+  border-color: #8093a2;
+}
+.vf-customer-auth .auth-l01-field > svg {
+  position: static;
+  transform: none;
+  flex-shrink: 0;
+  color: var(--ca-ink);
+}
+.vf-customer-auth .auth-l01-eye {
+  position: static;
+  transform: none;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ca-ink);
+}
+.vf-customer-auth .primary {
+  background: #193d50;
+  color: #fff;
+  border: 1px solid var(--ca-line);
+  border-radius: 8px;
+  padding: 12px;
+  min-height: 46px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+}
+.vf-customer-auth button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+.vf-customer-auth .vf-login-help {
+  margin: 0;
+  text-align: center;
+  font-size: 0.83rem;
+}
+.vf-customer-auth .alert {
+  font-size: 0.88rem;
+}
+[data-theme='dark'] .vf-customer-auth {
+  --ca-paper: #162b39;
+  --ca-ink: #edf3f6;
+  --ca-line: #bca46d;
+}
+@media (max-width: 480px) {
+  .vf-customer-auth {
+    padding: 16px;
+  }
+  .vf-customer-auth > section {
+    padding: 24px 20px;
+  }
+}
+
+/* The login field keeps a quiet focus border without the gold frame. */
+html:root[data-theme] .vf-customer-auth .auth-l01-field:focus-within,
+html:root[data-theme] .vf-customer-auth input:focus {
+  outline: none !important;
+  box-shadow: none !important;
+  border-color: #8093a2;
+}

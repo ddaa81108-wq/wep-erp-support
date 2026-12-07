@@ -1,0 +1,59 @@
+import { request } from '../apiTransport.ts';
+import type { VodafoneProfile, VodafoneRequest, VodafoneReceipt } from '../../shared/vodafone.ts';
+export type RequestPage = { items: VodafoneRequest[]; nextCursor: string | null };
+export type DepositCollection = {
+  id: string;
+  kind: 'linked' | 'unlinked';
+  status: string;
+  amountUnits: number;
+  submittedAt: string;
+  collectorName: string;
+};
+export type Account = {
+  id: string;
+  status: string;
+  version: number;
+  username: string;
+  displayName: string;
+  customerName: string;
+  priceTier: number;
+  mustChangePassword: number;
+  hasInitialPassword: number;
+};
+export const vfApi = {
+  profile: () => request<VodafoneProfile>('/api/vodafone/me'),
+  list: (before?: string, kind?: 'transfer' | 'payment') =>
+    request<RequestPage>(
+      '/api/vodafone/requests?' +
+        new URLSearchParams({ ...(before ? { before } : {}), ...(kind ? { kind } : {}) }).toString(),
+    ),
+  detail: (id: string) => request<VodafoneRequest>('/api/vodafone/requests/' + encodeURIComponent(id)),
+  depositCollections: (id: string) =>
+    request<{ items: DepositCollection[] }>(
+      '/api/vodafone/admin/requests/' + encodeURIComponent(id) + '/collections',
+    ),
+  receipt: (id: string) =>
+    request<VodafoneReceipt>('/api/vodafone/requests/' + encodeURIComponent(id) + '/receipt'),
+  write: <T = unknown>(path: string, body: Record<string, unknown>) =>
+    request<T>('/api/vodafone/' + path, { method: 'POST', body: JSON.stringify(body) }),
+  accounts: () => request<{ items: Account[] }>('/api/vodafone/admin/accounts'),
+  rate: () =>
+    request<{
+      rateMicros: number | null;
+      version: number;
+      tiers: { tier: number; rateMicros: number | null; version: number }[];
+    }>('/api/vodafone/admin/rate'),
+  cards: (q: string) =>
+    request<{ items: { id: string; name: string; balanceUnits: number }[] }>(
+      '/api/vodafone/admin/cards?q=' + encodeURIComponent(q),
+    ),
+};
+export const vfMoney = (value: number | null) =>
+  value === null ? '—' : new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 }).format(value);
+export const vfStatus: Record<VodafoneRequest['status'], string> = {
+  pending: 'بانتظار الإدارة',
+  executing: 'جارٍ التنفيذ',
+  completed: 'تمت العملية',
+  cancelled: 'ملغاة',
+  rejected: 'مرفوضة',
+};
