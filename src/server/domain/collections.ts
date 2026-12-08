@@ -10,6 +10,7 @@ import { asPositiveWholeUnits, normalizePartyName } from './customerMoney.ts';
 import { validateRequestId, readIdempotent, rememberIdempotent } from './customerTransactionSupport.ts';
 import { isValidCalendarDate } from './dates.ts';
 import { releaseUnusedCollectionBalance } from './collectionAssignmentBalance.ts';
+import { hasLinkedDepositReceipts } from './collectionBatchReferences.ts';
 
 const MAX_ASSIGNMENT_CARDS = 500;
 
@@ -538,9 +539,11 @@ export function closeCollectionDay(db: AppDatabase, actor: AuthenticatedUser, in
       WHERE a.batch_id=? AND c.organization_id=?`).all(batchId,actor.organizationId) as Array<{customerId:string;sectionKey:string}>;
     const assignmentCount=assignedCards.length;
     const closedAt=nowIso();
-    const archived=exceptional&&cashPendingCount>0;
+    const cashArchived=exceptional&&cashPendingCount>0;
+    const retainedForLinkedDeposits=hasLinkedDepositReceipts(db,batchId);
+    const archived=cashArchived||retainedForLinkedDeposits;
     if(archived){
-      // Keep the original approved receipts and their cash liability reachable.
+      // Keep original receipt evidence for outstanding cash or linked acknowledgements.
       // Cancelling the assignments removes work cards without marking cash received.
       db.prepare("UPDATE debt_assignments SET status='cancelled',cancelled_at=COALESCE(cancelled_at,?) WHERE batch_id=?").run(closedAt,batchId);
     }else{
@@ -551,7 +554,8 @@ export function closeCollectionDay(db: AppDatabase, actor: AuthenticatedUser, in
     const deletedAssignments=archived?0:assignmentCount,deletedSubmissions=archived?0:submissionCount,deletedUnlinkedReceipts=archived?0:unlinkedReceiptCount;
     db.prepare("UPDATE collection_batches SET status='closed',closed_by_user_id=?,closed_at=?,deleted_assignments=?,deleted_submissions=? WHERE id=?").run(actor.id,closedAt,deletedAssignments,deletedSubmissions,batchId);
     audit(db,actor.id,actor.organizationId,'collection.batch.close',batchId,correlationId,{businessDate,deletedAssignments,deletedSubmissions,deletedUnlinkedReceipts,
-      ...(archived?{exceptional:true,reason,cashPendingCount,cashPendingUnits,retainedAssignments:assignmentCount,retainedSubmissions:submissionCount,retainedUnlinkedReceipts:unlinkedReceiptCount}:{})});
+      ...(cashArchived?{exceptional:true,reason,cashPendingCount,cashPendingUnits}:{}),
+      ...(archived?{retainedForLinkedDeposits,retainedAssignments:assignmentCount,retainedSubmissions:submissionCount,retainedUnlinkedReceipts:unlinkedReceiptCount}:{})});
     const eventSequence=emitCollectionEvent(db,batchId,actor.id,actor.organizationId,'batch_closed',{businessDate});
     const customerEventSequences=assignedCards.map((card)=>emitDebtAssignmentEvent(db,String(card.customerId),actor.id,actor.organizationId,'unassigned',String(card.sectionKey)));
     return {batchId,businessDate,closed:true,deletedAssignments,deletedSubmissions,deletedUnlinkedReceipts,archived,cashPendingCount,cashPendingUnits,closedAt,eventSequences:[eventSequence,...customerEventSequences]};
