@@ -1,5 +1,6 @@
 import { request } from '../apiTransport.ts';
 import type { VodafoneProfile, VodafoneRequest, VodafoneReceipt } from '../../shared/vodafone.ts';
+import type { StatementPage } from '../../shared/vodafoneStatement.ts';
 export type RequestPage = { items: VodafoneRequest[]; nextCursor: string | null };
 export type DepositCollection = {
   id: string;
@@ -11,6 +12,7 @@ export type DepositCollection = {
 };
 export type Account = {
   id: string;
+  customerId: string;
   status: string;
   version: number;
   username: string;
@@ -21,6 +23,12 @@ export type Account = {
   hasInitialPassword: number;
 };
 export const vfApi = {
+  statement: (customerId?: string, before?: string) =>
+    request<StatementPage>(
+      '/api/vodafone/statement?' +
+        new URLSearchParams({ ...(customerId ? { customerId } : {}), ...(before ? { before } : {}) }),
+      { signal: AbortSignal.timeout(15_000) },
+    ),
   profile: () => request<VodafoneProfile>('/api/vodafone/me'),
   list: (before?: string, kind?: 'transfer' | 'payment') =>
     request<RequestPage>(
@@ -35,7 +43,13 @@ export const vfApi = {
   receipt: (id: string) =>
     request<VodafoneReceipt>('/api/vodafone/requests/' + encodeURIComponent(id) + '/receipt'),
   write: <T = unknown>(path: string, body: Record<string, unknown>) =>
-    request<T>('/api/vodafone/' + path, { method: 'POST', body: JSON.stringify(body) }),
+    // A committed request can lose its reply. End the wait, retaining its replay key
+    // in useSafeWrite; a timeout must never be treated as proof of failed saving.
+    request<T>('/api/vodafone/' + path, {
+      method: 'POST',
+      body: JSON.stringify(body),
+      signal: AbortSignal.timeout(20_000),
+    }),
   accounts: () => request<{ items: Account[] }>('/api/vodafone/admin/accounts'),
   rate: () =>
     request<{

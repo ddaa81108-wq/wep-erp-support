@@ -1,5 +1,5 @@
 // All checks run against synthetic databases; no production URL or credentials.
-export const RELEASE_PLAN_VERSION = 15;
+export const RELEASE_PLAN_VERSION = 16;
 export const releaseChecks = [
   { id: 'build', npm: 'build' },
   { id: 'lint', npm: 'lint' },
@@ -13,6 +13,8 @@ export const releaseChecks = [
   { id: 'vodafone-register', node: ['tests/vodafone-register-ui.ts'] },
   { id: 'vodafone-completion-recovery', node: ['tests/vodafone-inline-ui.ts'] },
   { id: 'vodafone-deposit-collection-link', node: ['tests/vodafone-deposit-collections-ui.ts'] },
+  { id: 'vodafone-write-recovery', node: ['tests/vodafone-write-recovery-ui.ts'] },
+  { id: 'vodafone-account-statement', node: ['tests/vodafone-statement-ui.ts'] },
   { id: 'vodafone-customer-layout', node: ['tests/vodafone-customer-layout-ui.ts'] },
   { id: 'owner-system-status', npm: 'test:system-status' },
   { id: 'static-cache-browser', node: ['tests/static-cache-ui.ts'] },

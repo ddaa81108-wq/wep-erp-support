@@ -72,7 +72,13 @@ export function useSafeWrite(userId: string, persist = false) {
         setPending(null);
         if (persist) sessionStorage.removeItem(storageKey);
       }
-      setError(cause instanceof Error ? cause.message : 'تعذر تأكيد الحفظ؛ أعد التحقق بنفس الطلب.');
+      setError(
+        current.current
+          ? 'لم يصل تأكيد الحفظ. قد يكون الطلب وصل للإدارة؛ اضغط «التحقق من الحفظ» لتأكيد نفس الطلب دون تكراره.'
+          : cause instanceof Error
+            ? cause.message
+            : 'تعذر تأكيد الحفظ؛ أعد التحقق بنفس الطلب.',
+      );
       return false;
     } finally {
       busyRef.current = false;

@@ -1,3 +1,4 @@
+import { submitRequest } from '../src/server/vodafone/commands.ts';
 import { prepareTransferCompletion } from './helpers/vodafoneUiActions.ts';
 import assert from 'node:assert/strict';
 import { mkdirSync } from 'node:fs';
@@ -89,10 +90,10 @@ try {
   await c.getByRole('button', { name: 'السجل', exact: true }).click();
   await expect(c.getByRole('button', { name: 'الوصل / مشاركة', exact: true })).toBeVisible();
   assert.equal(profile(db, clients[0]).balanceUnits, 50);
-  await c.getByRole('button', { name: 'الإيداعات الليبية', exact: true }).click();
-  await c.locator('[name=amountLyd]').fill('30');
-  await c.getByRole('button', { name: 'إرسال الإيداع للمراجعة', exact: true }).click();
-  await a.getByRole('button', { name: 'الإيداعات الليبية', exact: true }).click();
+  // Legacy claims remain reviewable, while customers now read their real ledger.
+  submitRequest(db, clients[0], { requestId: 'legacy-ui-payment', kind: 'payment', amountLyd: 30 }, 'test');
+  await c.getByRole('button', { name: 'كشف الحساب', exact: true }).click();
+  await a.getByRole('button', { name: 'طلبات الإيداع السابقة', exact: true }).click();
   await expect(a.getByRole('button', { name: 'مراجعة الطلب' })).toHaveCount(1);
   await a.getByRole('button', { name: 'مراجعة الطلب' }).click();
   const dialog = a.getByRole('dialog', { name: 'مراجعة طلب فودافون' });

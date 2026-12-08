@@ -1,3 +1,4 @@
+import { submitRequest } from '../src/server/vodafone/commands.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AddressInfo } from 'node:net';
@@ -107,11 +108,16 @@ test('VF HTTP: cookie/CSRF, 20 simultaneous retries, private evidence and scoped
     assert.equal(image.status, 200);
     assert.equal(image.headers.get('cache-control'), 'private, no-store');
     assert.equal(Buffer.from(await image.arrayBuffer()).toString('base64'), testProof);
-    const installment = await call(2, '/api/vodafone/requests', {
-      requestId: randomUUID(),
-      kind: 'payment',
-      amountLyd: 25,
-    });
+    const installment = {
+      body: {
+        data: submitRequest(
+          db,
+          clients[1],
+          { requestId: randomUUID(), kind: 'payment', amountLyd: 25 },
+          'legacy-test',
+        ).item,
+      },
+    };
     const racing = await Promise.all(
       Array.from({ length: 20 }, () =>
         call(0, '/api/vodafone/admin/requests/' + installment.body.data.id, {

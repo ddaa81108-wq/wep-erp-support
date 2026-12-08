@@ -106,9 +106,18 @@ app.on('request', (req, res) => {
     res.end();
     return;
   }
-  if (req.url === '/__vf-preview/admin' || req.url === '/__vf-preview/customer' || req.url === '/__vf-preview/customer-collection') {
+  if (
+    req.url === '/__vf-preview/admin' ||
+    req.url === '/__vf-preview/customer' ||
+    req.url === '/__vf-preview/customer-collection'
+  ) {
     const staff = req.url.endsWith('/admin'),
-      session = createSession(db, staff ? admin.id : clients[req.url.endsWith('customer-collection') ? 1 : 0].id, '1', 12);
+      session = createSession(
+        db,
+        staff ? admin.id : clients[req.url.endsWith('customer-collection') ? 1 : 0].id,
+        '1',
+        12,
+      );
     res.writeHead(302, {
       'Set-Cookie': `abdo_session=${session.token}; Path=/; HttpOnly; SameSite=Strict`,
       Location: staff ? '/erp' : '/vodafone',
@@ -119,7 +128,10 @@ app.on('request', (req, res) => {
   }
   handler(req, res);
 });
-await listen(app, '127.0.0.1', 5195);
+const previewPort = Number(process.env.VF_PREVIEW_PORT ?? '5195');
+if (!Number.isInteger(previewPort) || previewPort < 1024 || previewPort > 65535)
+  throw new Error('Invalid local preview port.');
+await listen(app, '127.0.0.1', previewPort);
 console.log(
-  'Synthetic preview: admin http://127.0.0.1:5195/__vf-preview/admin ; customer http://localhost:5195/__vf-preview/customer',
+  `Synthetic preview: admin http://127.0.0.1:${previewPort}/__vf-preview/admin ; customer http://localhost:${previewPort}/__vf-preview/customer`,
 );

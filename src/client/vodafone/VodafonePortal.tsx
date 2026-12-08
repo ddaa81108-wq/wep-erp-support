@@ -7,15 +7,17 @@ import { useRealtimeRefresh } from '../realtime/useRealtimeRefresh.ts';
 import { vfApi, vfMoney } from './api.ts';
 import { useSafeWrite } from './useSafeWrite.ts';
 import { CustomerHistory } from './CustomerHistory.tsx';
-import { isVodafoneRecipient, recipientDigits } from '../../shared/vodafoneRecipient.ts';
+import { isVodafoneRecipient } from '../../shared/vodafoneRecipient.ts';
 import { useTransferCooldown } from './useTransferCooldown.ts';
 import { TransferFields, transferQuote, type AmountSource } from './TransferFields.tsx';
 import { EditTransfer } from './EditTransfer.tsx';
+import { AccountStatement } from './AccountStatement.tsx';
 import { LatestRequests } from './LatestRequests.tsx';
 import './vodafone.css';
 import './customer-portal.css';
 import './customer-compact.css';
-type Page = 'transfer' | 'payment' | 'history';
+import './transfer-form.css';
+type Page = 'transfer' | 'statement' | 'history';
 export function VodafonePortal({
   user,
   onLogout,
@@ -28,8 +30,7 @@ export function VodafonePortal({
   const [profile, setProfile] = useState<VodafoneProfile | null>(null),
     [items, setItems] = useState<VodafoneRequest[]>([]),
     [cursor, setCursor] = useState<string | null>(null);
-  const [page, setPage] = useState<Page>('transfer'),
-    [historyKind, setHistoryKind] = useState<'transfer' | 'payment'>('transfer');
+  const [page, setPage] = useState<Page>('transfer');
   const [editing, setEditing] = useState<VodafoneRequest | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadedKind, setLoadedKind] = useState<string | null>(null);
@@ -40,7 +41,7 @@ export function VodafonePortal({
     [message, setMessage] = useState(''),
     [readError, setReadError] = useState('');
   const write = useSafeWrite(user.id, true),
-    kind = page === 'history' ? historyKind : page;
+    kind = 'transfer' as const;
   const pendingEditId = write.pending?.path.match(/^requests\/([\w-]+)\/edit$/)?.[1];
   useEffect(() => {
     if (!pendingEditId) return;
@@ -64,7 +65,7 @@ export function VodafonePortal({
     try {
       const p = await vfApi.profile();
       if (sequence !== readSequence.current) return;
-      if (p.status === 'active') {
+      if (p.status === 'active' && page !== 'statement') {
         const data = await vfApi.list(undefined, kind);
         if (sequence !== readSequence.current) return;
         setItems(data.items);
@@ -76,7 +77,7 @@ export function VodafonePortal({
     } catch (e) {
       setReadError(e instanceof Error ? e.message : 'تعذر تحديث البيانات.');
     }
-  }, [kind]);
+  }, [kind, page]);
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -89,15 +90,12 @@ export function VodafonePortal({
   const cooldown = useTransferCooldown(phone, quote.egp, page === 'transfer');
   const { acceptFailure } = cooldown;
   useEffect(() => acceptFailure(write.failure), [write.failure, acceptFailure]);
-  const validAmount =
-    page === 'transfer'
-      ? !!quote.egp && !!quote.lyd
-      : /^\d+$/.test(amount) && Number.isSafeInteger(Number(amount)) && Number(amount) > 0;
+  const validAmount = !!quote.egp && !!quote.lyd;
   async function submit() {
     if (
       frozen ||
       !validAmount ||
-      page === 'history' ||
+      page !== 'transfer' ||
       (page === 'transfer' && (!isVodafoneRecipient(phone) || cooldown.seconds > 0))
     )
       return;
@@ -105,7 +103,7 @@ export function VodafonePortal({
       path: 'requests',
       body: {
         requestId: crypto.randomUUID(),
-        kind: page,
+        kind: 'transfer',
         ...(page === 'transfer' && source === 'EGP'
           ? { amountEgp: Number(amount) }
           : { amountLyd: Number(amount) }),
@@ -208,7 +206,7 @@ export function VodafonePortal({
             {(
               [
                 ['transfer', 'حوالة جديدة'],
-                ['payment', 'الإيداعات الليبية'],
+                ['statement', 'كشف الحساب'],
                 ['history', 'السجل'],
               ] as const
             ).map(([key, label]) => (
@@ -217,10 +215,10 @@ export function VodafonePortal({
               </button>
             ))}
           </nav>
-          {page === 'history' ? (
+          {page === 'statement' ? (
+            <AccountStatement />
+          ) : page === 'history' ? (
             <CustomerHistory
-              kind={historyKind}
-              onKind={setHistoryKind}
               onEdit={(item) => {
                 if (!frozen) setEditing(item);
               }}
@@ -233,17 +231,7 @@ export function VodafonePortal({
           ) : (
             <div className="vf-customer-body">
               <section className="vf-panel vf-customer-entry">
-                <div className="vf-entry-title">
-                  <span>{page === 'transfer' ? '01' : '02'}</span>
-                  <div>
-                    <h2>{page === 'transfer' ? 'إرسال حوالة فودافون كاش' : 'إبلاغ عن إيداع ليبي'}</h2>
-                    <small>
-                      {page === 'transfer'
-                        ? 'اكتب المصري أو الليبي؛ يُحسب المقابل تلقائيًا.'
-                        : 'بعد تسليم النقدية للإدارة، سجّل المبلغ هنا.'}
-                    </small>
-                  </div>
-                </div>
+                <h2 className="vf-transfer-title">حوالة جديدة</h2>
                 <form
                   onSubmit={(e) => {
                     e.preventDefault();
@@ -251,45 +239,28 @@ export function VodafonePortal({
                   }}
                 >
                   <fieldset disabled={frozen}>
-                    {page === 'transfer' ? (
-                      <TransferFields
-                        phone={phone}
-                        onPhone={setPhone}
-                        value={amount}
-                        source={source}
-                        onAmount={(v, s) => {
-                          setAmount(v);
-                          setSource(s);
-                        }}
-                        rate={profile.rateMicros}
+                    <TransferFields
+                      compact
+                      phone={phone}
+                      onPhone={setPhone}
+                      value={amount}
+                      source={source}
+                      onAmount={(v, s) => {
+                        setAmount(v);
+                        setSource(s);
+                      }}
+                      rate={profile.rateMicros}
+                    />
+                    <label className="vf-transfer-note">
+                      ملاحظة
+                      <textarea
+                        value={note}
+                        maxLength={500}
+                        rows={1}
+                        placeholder="اختياري"
+                        onChange={(e) => setNote(e.target.value)}
                       />
-                    ) : (
-                      <label>
-                        المبلغ المسلّم بالدينار الليبي
-                        <input
-                          name="amountLyd"
-                          inputMode="numeric"
-                          dir="ltr"
-                          required
-                          value={amount}
-                          maxLength={12}
-                          onChange={(e) => setAmount(recipientDigits(e.target.value))}
-                        />
-                        <small>لن يُضاف إلى رصيدك إلا بعد موافقة الإدارة على الاستلام.</small>
-                      </label>
-                    )}
-                    <details className="vf-optional-note">
-                      <summary>ملاحظة اختيارية</summary>
-                      <label>
-                        ملاحظة اختيارية
-                        <textarea
-                          value={note}
-                          maxLength={500}
-                          rows={2}
-                          onChange={(e) => setNote(e.target.value)}
-                        />
-                      </label>
-                    </details>
+                    </label>
                     <button
                       className="vf-primary vf-send"
                       disabled={
@@ -299,13 +270,11 @@ export function VodafonePortal({
                     >
                       {write.busy
                         ? 'جارٍ الإرسال…'
-                        : page === 'payment'
-                          ? 'إرسال الإيداع للمراجعة'
-                          : cooldown.seconds > 0
-                            ? 'انتظار انتهاء المدة'
-                            : cooldown.hasNotice
-                              ? 'إرسال الحوالة مجددًا'
-                              : 'إرسال الحوالة'}
+                        : cooldown.seconds > 0
+                          ? 'انتظار انتهاء المدة'
+                          : cooldown.hasNotice
+                            ? 'إرسال الحوالة مجددًا'
+                            : 'إرسال الحوالة'}
                     </button>
                   </fieldset>
                 </form>
@@ -348,7 +317,6 @@ export function VodafonePortal({
                 loading={loadedKind !== kind}
                 onEdit={setEditing}
                 onHistory={() => {
-                  setHistoryKind(kind);
                   openPage('history');
                 }}
               />

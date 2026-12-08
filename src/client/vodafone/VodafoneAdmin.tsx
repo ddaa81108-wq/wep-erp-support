@@ -8,6 +8,7 @@ import { DecisionPanel } from './DecisionPanel.tsx';
 import { AccountManagement } from './AccountManagement.tsx';
 import { useStartTransfer } from './useStartTransfer.ts';
 import { PriceLevels } from './PriceLevels.tsx';
+import { AccountStatement } from './AccountStatement.tsx';
 import './vodafone.css';
 export function VodafoneAdmin({ user }: { user: User }) {
   const [tiers, setTiers] = useState<{ tier: number; rateMicros: number | null; version: number }[]>([]);
@@ -18,7 +19,7 @@ export function VodafoneAdmin({ user }: { user: User }) {
       rateMicros: null,
       version: 0,
     });
-  const [tab, setTab] = useState<'transfers' | 'deposits' | 'accounts' | 'rate'>('transfers'),
+  const [tab, setTab] = useState<'transfers' | 'statement' | 'deposits' | 'accounts' | 'rate'>('transfers'),
     [selected, setSelected] = useState<VodafoneRequest | null>(null),
     [error, setError] = useState('');
   const [loadedKind, setLoadedKind] = useState<string | null>(null);
@@ -69,8 +70,11 @@ export function VodafoneAdmin({ user }: { user: User }) {
         <button aria-pressed={tab === 'transfers'} onClick={() => setTab('transfers')}>
           حوالات فودافون
         </button>
+        <button aria-pressed={tab === 'statement'} onClick={() => setTab('statement')}>
+          كشف الحسابات
+        </button>
         <button aria-pressed={tab === 'deposits'} onClick={() => setTab('deposits')}>
-          الإيداعات الليبية
+          طلبات الإيداع السابقة
         </button>
         <button aria-pressed={tab === 'accounts'} onClick={() => setTab('accounts')}>
           حسابات العملاء
@@ -130,6 +134,7 @@ export function VodafoneAdmin({ user }: { user: User }) {
       {tab === 'accounts' && (
         <AccountManagement items={accounts} userId={user.id} onSaved={refreshAfterSave} />
       )}
+      {tab === 'statement' && <AccountStatement accounts={accounts} />}
       {tab === 'rate' && <PriceLevels tiers={tiers} userId={user.id} onSaved={refreshAfterSave} />}
       {selected && (
         <DecisionPanel

@@ -1,0 +1,85 @@
+.vf-account-statement {
+  min-width: 0;
+}
+.vf-account-statement header {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.vf-account-statement h2 {
+  font-size: 1rem;
+  margin: 0 0 6px;
+}
+.vf-account-statement header label {
+  display: grid;
+  gap: 4px;
+}
+.vf-statement-scroll {
+  overflow: auto;
+  max-height: 65dvh;
+  border: 1px solid var(--vf-line);
+  border-radius: 10px;
+}
+.vf-statement-scroll table {
+  width: 100%;
+  min-width: 850px;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.85rem;
+}
+.vf-statement-scroll th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--vf-bg);
+  white-space: nowrap;
+}
+.vf-statement-scroll td,
+.vf-statement-scroll th {
+  padding: 9px 10px;
+  text-align: right;
+  border-bottom: 1px solid var(--vf-line);
+}
+.vf-statement-scroll time,
+.vf-statement-scroll code {
+  white-space: nowrap;
+}
+.vf-statement-scroll td {
+  min-width: 90px;
+  overflow-wrap: break-word;
+}
+.vf-statement-scroll td:has(time) {
+  min-width: 175px;
+}
+.vf-statement-scroll .vf-statement-customer {
+  white-space: normal;
+  min-width: 100px;
+}
+.vf-statement-number {
+  font-variant-numeric: tabular-nums;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.vf-statement-scroll tbody tr:not([data-status='posted']) {
+  opacity: 0.7;
+}
+.vf-statement-scroll tbody tr:not([data-status='posted']) .vf-statement-number:not(:last-child) {
+  text-decoration: line-through;
+}
+.vf-statement-scroll tr[data-type='debt'] td:nth-child(3) {
+  font-weight: 700;
+}
+.vf-statement-balance {
+  font-size: 0.9rem;
+}
+@media (max-width: 600px) {
+  .vf-account-statement {
+    padding: 10px;
+  }
+  .vf-statement-scroll {
+    max-height: 60dvh;
+  }
+}

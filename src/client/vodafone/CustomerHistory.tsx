@@ -1,8 +1,6 @@
 import type { VodafoneRequest } from '../../shared/vodafone.ts';
 import { RequestRegister } from './RequestRegister.tsx';
 export function CustomerHistory({
-  kind,
-  onKind,
   visibleItems,
   loading,
   hasMore,
@@ -10,8 +8,6 @@ export function CustomerHistory({
   onMore,
   onEdit,
 }: {
-  kind: 'transfer' | 'payment';
-  onKind: (kind: 'transfer' | 'payment') => void;
   visibleItems: VodafoneRequest[];
   loading: boolean;
   hasMore: boolean;
@@ -21,15 +17,7 @@ export function CustomerHistory({
 }) {
   return (
     <section className="vf-client-history">
-      <div className="vf-tabs">
-        <button aria-pressed={kind === 'transfer'} onClick={() => onKind('transfer')}>
-          حوالات فودافون
-        </button>
-        <button aria-pressed={kind === 'payment'} onClick={() => onKind('payment')}>
-          الإيداعات
-        </button>
-      </div>
-      <RequestRegister kind={kind} items={visibleItems} loading={loading} onEdit={onEdit} />
+      <RequestRegister kind="transfer" items={visibleItems} loading={loading} onEdit={onEdit} />
       {hasMore && (
         <button disabled={loadingMore} onClick={onMore}>
           {loadingMore ? 'جارٍ التحميل…' : 'عرض الأقدم'}

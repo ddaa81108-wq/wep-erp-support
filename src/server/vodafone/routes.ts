@@ -22,6 +22,7 @@ import { amendTransfer } from './amendTransfer.ts';
 import { revealInitialCredential } from './initialCredential.ts';
 import { createClientAccount } from './createAccount.ts';
 import { depositCollections } from './depositCollections.ts';
+import { accountStatement } from './statement.ts';
 
 export function guardVodafoneAccess(user: AuthenticatedUser, path: string) {
   if (
@@ -93,9 +94,22 @@ export async function routeVodafone(
     return reply(events.changesAfter(cursor, viewer));
   }
   if (method === 'GET' && path === '/api/vodafone/me') return reply(profile(db, user));
+  if (method === 'GET' && path === '/api/vodafone/statement') return reply(accountStatement(db, user, url));
   if (method === 'GET' && path === '/api/vodafone/requests') return reply(listRequests(db, user, url));
   if (method === 'POST' && path === '/api/vodafone/requests') {
-    const result = submitRequest(db, user, await readJson(request, 8192), correlation);
+    const input = await readJson(request, 8192);
+    // Old pending commands may replay their saved identity; no new customer deposit claims.
+    if (
+      input.kind === 'payment' &&
+      !db
+        .prepare('SELECT 1 FROM vf_requests WHERE user_id=? AND request_key=?')
+        .get(user.id, typeof input.requestId === 'string' ? input.requestId : '')
+    )
+      throw badRequest(
+        'VF_PAYMENTS_READ_ONLY',
+        'التسديدات تسجلها الإدارة أو موظف التحصيل، وتظهر تلقائيًا في كشف حسابك.',
+      );
+    const result = submitRequest(db, user, input, correlation);
     events.publishMany(result.events);
     return reply(result.item);
   }
@@ -166,7 +180,7 @@ export async function routeVodafone(
     return reply({
       items: db
         .prepare(
-          'SELECT a.user_id AS id,a.status,a.version,a.price_tier AS priceTier,u.must_change_password AS mustChangePassword,EXISTS(SELECT 1 FROM vf_initial_credentials ic WHERE ic.user_id=u.id) AS hasInitialPassword,u.username,u.display_name AS displayName,c.name AS customerName FROM vf_accounts a JOIN users u ON u.id=a.user_id JOIN customers c ON c.id=a.customer_id WHERE a.organization_id=? ORDER BY a.created_at DESC LIMIT 100',
+          'SELECT a.user_id AS id,a.customer_id AS customerId,a.status,a.version,a.price_tier AS priceTier,u.must_change_password AS mustChangePassword,EXISTS(SELECT 1 FROM vf_initial_credentials ic WHERE ic.user_id=u.id) AS hasInitialPassword,u.username,u.display_name AS displayName,c.name AS customerName FROM vf_accounts a JOIN users u ON u.id=a.user_id JOIN customers c ON c.id=a.customer_id WHERE a.organization_id=? ORDER BY a.created_at DESC LIMIT 100',
         )
         .all(user.organizationId),
     });

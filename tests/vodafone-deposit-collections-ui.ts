@@ -51,10 +51,9 @@ try {
         'Rate is a separate row after the Egyptian amount',
       );
       await c.screenshot({ path: resolve(shots, 'customer-rate.png') });
-      await c.getByRole('button', { name: 'الإيداعات الليبية', exact: true }).click();
-      await c.locator('[name=amountLyd]').fill('30');
-      await c.getByRole('button', { name: 'إرسال الإيداع للمراجعة', exact: true }).click();
-      await a.getByRole('button', { name: 'الإيداعات الليبية', exact: true }).click();
+      f.payment('legacy-collection-ui');
+      await c.getByRole('button', { name: 'كشف الحساب', exact: true }).click();
+      await a.getByRole('button', { name: 'طلبات الإيداع السابقة', exact: true }).click();
       const row = a.locator('.vf-request');
       await expect(row).toHaveCount(1);
       await row.getByRole('button', { name: 'مراجعة الطلب', exact: true }).click();

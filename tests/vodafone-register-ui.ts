@@ -182,7 +182,7 @@ try {
   );
   await expect(row(large.id)).toContainText('جارٍ التنفيذ');
   assert.equal(db.prepare('SELECT version FROM vf_requests WHERE id=?').get(large.id)!.version, 2);
-  await page.getByRole('button', { name: 'الإيداعات الليبية', exact: true }).click();
+  await page.getByRole('button', { name: 'طلبات الإيداع السابقة', exact: true }).click();
   await expect(table.locator('tbody tr')).toHaveCount(1);
   await expect(table.getByRole('columnheader', { name: 'رقم المستلم', exact: true })).toHaveCount(0);
   await expect(table).toContainText('30');

@@ -56,7 +56,7 @@ try {
   await page.locator('[name=amountEgp]').fill('1045000');
   await expect(page.locator('[name=amountLyd]')).toHaveValue('200000');
   assert.ok(
-    await page.locator('.vf-client-rate').evaluate((el) => {
+    await page.locator('.vf-client-rate .vf-rate-value').evaluate((el) => {
       const style = getComputedStyle(el);
       return parseFloat(style.borderTopWidth) > 0 && style.borderTopStyle === 'solid';
     }),
@@ -72,6 +72,30 @@ try {
       await page.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
       const bounds = await page.getByRole('button', { name: 'إرسال الحوالة', exact: true }).boundingBox();
       assert.ok(bounds && bounds.y + bounds.height <= height, 'Send is visible without scrolling');
+      const form = page.locator('.vf-transfer-compact');
+      const phone = form.locator('[name=phone]');
+      const formBounds = (await form.boundingBox())!,
+        phoneBounds = (await phone.boundingBox())!;
+      assert.ok(phoneBounds.width <= formBounds.width * 0.65, 'Recipient field is approximately half width');
+      assert.ok(
+        Math.abs(phoneBounds.x + phoneBounds.width / 2 - formBounds.x - formBounds.width / 2) < 2,
+        'Recipient centered',
+      );
+      assert.equal(await phone.evaluate((el) => getComputedStyle(el).textAlign), 'center');
+      await expect(form.locator('.vf-conversion-note, #vf-phone-help, i')).toHaveCount(0);
+      await expect(page.getByRole('textbox', { name: 'ملاحظة', exact: true })).toBeVisible();
+      const rate = (await form.locator('.vf-rate-value').boundingBox())!;
+      assert.ok(Math.abs(rate.x + rate.width / 2 - formBounds.x - formBounds.width / 2) < 2, 'Rate centered');
+      const arrows = await form.locator('.vf-rate-display svg').all();
+      assert.equal(arrows.length, 2);
+      assert.ok((await arrows[0].boundingBox())!.x > rate.x + rate.width, 'Up arrow on right');
+      assert.ok((await arrows[1].boundingBox())!.x < rate.x, 'Down arrow on left');
+      assert.ok(
+        await form
+          .locator('input')
+          .evaluateAll((inputs) => inputs.every((el) => el.scrollWidth <= el.clientWidth)),
+        'All digits fit',
+      );
       assert.ok(
         await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth),
         'No page horizontal overflow',

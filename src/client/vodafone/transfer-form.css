@@ -1,0 +1,94 @@
+/* Customer new-transfer presentation only; edit forms keep their existing layout. */
+.vf-customer-entry .vf-transfer-title {
+  text-align: center;
+  font-size: 1.05rem;
+  margin: 0 0 10px;
+}
+.vf-customer-entry .vf-transfer-fields.vf-transfer-compact {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+}
+.vf-customer-entry .vf-transfer-compact > label {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.vf-customer-entry .vf-transfer-compact > label > span {
+  justify-content: center;
+}
+.vf-customer-entry .vf-transfer-compact input {
+  width: min(100%, max(62%, 15ch));
+  min-height: 40px;
+  height: 40px;
+  line-height: 1.35;
+  padding: 6px 8px;
+  text-align: center;
+  letter-spacing: 0;
+  font-size: 1.05rem;
+  border-radius: 7px;
+}
+.vf-customer-entry .vf-transfer-compact > label:first-child input {
+  width: min(100%, max(50%, 14ch));
+}
+.vf-customer-entry .vf-transfer-compact .vf-client-rate {
+  display: grid;
+  justify-items: center;
+  justify-content: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  border: 0;
+  padding: 0;
+  gap: 4px;
+  background: transparent;
+  min-height: 0;
+}
+.vf-transfer-compact .vf-rate-display {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  direction: rtl;
+  color: var(--vf-line);
+}
+.vf-customer-entry .vf-transfer-compact .vf-rate-value {
+  display: block;
+  min-width: 7ch;
+  text-align: center;
+  border: 1px solid var(--vf-line);
+  border-radius: 7px;
+  padding: 5px 12px;
+  color: var(--vf-ink);
+  background: var(--vf-soft);
+  font-size: 1.05rem;
+  line-height: 1.35;
+}
+.vf-customer-entry .vf-transfer-note {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 8px 0 0;
+  font-size: 0.9rem;
+  line-height: 1.4;
+}
+.vf-customer-entry .vf-transfer-note textarea {
+  width: min(100%, max(72%, 17ch));
+  min-height: 38px;
+  height: 38px;
+  line-height: 1.35;
+  padding: 6px 10px;
+  text-align: center;
+  border-radius: 7px;
+  font-size: 1rem;
+}
+.vf-customer-entry .vf-send {
+  display: block;
+  width: 72%;
+  margin: 10px auto 0;
+  min-height: 42px;
+  line-height: 1.35;
+  padding: 6px 10px;
+  border-radius: 7px;
+}

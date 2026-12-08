@@ -8,7 +8,7 @@ import { vodafoneFixture } from './helpers/vodafoneFixture.ts';
 import { createApp, listen } from '../src/server/app.ts';
 import { loadConfig } from '../src/server/config.ts';
 import { createSession } from '../src/server/security/sessions.ts';
-import { setRate } from '../src/server/vodafone/commands.ts';
+import { setRate, submitRequest } from '../src/server/vodafone/commands.ts';
 import { profile } from '../src/server/vodafone/reads.ts';
 const { db, admin, clients } = await vodafoneFixture();
 setRate(db, admin, { tier: 2, rate: '5', expectedVersion: 0 }, 'ui');
@@ -122,8 +122,8 @@ try {
       animations: 'disabled',
     });
   }
-  await p.getByRole('button', { name: 'الإيداعات الليبية', exact: true }).click();
-  await p.locator('[name=amountLyd]').fill('96');
+  await p.getByRole('button', { name: 'كشف الحساب', exact: true }).click();
+  await expect(p.locator('.vf-account-statement')).toBeVisible();
   for (const theme of ['light', 'dark']) {
     await p.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
     await p.screenshot({
@@ -132,10 +132,14 @@ try {
       animations: 'disabled',
     });
   }
-  await p.getByRole('button', { name: 'إرسال الإيداع للمراجعة', exact: true }).click();
-  await expect(p.locator('.vf-latest')).toContainText('96');
+  submitRequest(
+    db,
+    clients[0],
+    { requestId: 'mobile-legacy-payment', kind: 'payment', amountLyd: 96 },
+    'test',
+  );
   assert.equal(profile(db, clients[0]).balanceUnits, 96);
-  await a.getByRole('button', { name: 'الإيداعات الليبية', exact: true }).click();
+  await a.getByRole('button', { name: 'طلبات الإيداع السابقة', exact: true }).click();
   await a.getByRole('button', { name: 'مراجعة الطلب', exact: true }).click();
   await dialog.locator('input[type=checkbox]').check();
   await dialog.getByRole('button', { name: 'اعتماد السداد', exact: true }).click();
@@ -152,7 +156,7 @@ try {
     for (const width of [320, 360, 390, 430, 768, 1366]) {
       await p.setViewportSize({ width, height: 900 });
       await p.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
-      for (const tab of ['حوالة جديدة', 'الإيداعات الليبية', 'السجل']) {
+      for (const tab of ['حوالة جديدة', 'كشف الحساب', 'السجل']) {
         await p.getByRole('button', { name: tab, exact: true }).click();
         assert.equal(
           await p.locator('.vf-portal').evaluate((el) => el.scrollWidth > el.clientWidth + 2),

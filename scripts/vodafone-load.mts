@@ -132,9 +132,10 @@ try {
         sentAt[i] = performance.now();
         return request(s, '/api/vodafone/requests', {
           requestId: `load-${phase}-${i}`,
-          kind: i % 2 ? 'transfer' : 'payment',
+          kind: 'transfer',
           amountLyd: i % 2 ? 100 : 50,
-          ...(i % 2 ? { phone: '010' + String(phase * 10000 + i).padStart(8, '0'), rateVersion: 1 } : {}),
+          phone: '010' + String(phase * 10000 + i).padStart(8, '0'),
+          rateVersion: 1,
           note: 'اختبار ضغط معزول',
         });
       }),
@@ -154,11 +155,10 @@ try {
       beforeCompletion = streams.map((s) => s.events.length);
     const decisions = submissions.map((r, i) => ({
       requestId: `decision-${phase}-${i}`,
-      action: i % 2 ? 'complete' : 'approve',
+      action: 'complete',
       expectedVersion: r.data.version,
-      ...(i % 2
-        ? { senderPhone: '1234', confirmExecution: true }
-        : { confirmCash: true, paymentSource: 'direct' }),
+      senderPhone: '1234',
+      confirmExecution: true,
     }));
     const approvals = await Promise.all(
       submissions.map((r, i) => {
@@ -278,7 +278,7 @@ try {
   }
   report.passwordLogin = { concurrency: 4, ...stats(loginTimes) };
   if (phase) {
-    const own = await request(ready.clients[0], '/api/vodafone/requests?kind=payment');
+    const own = await request(ready.clients[0], '/api/vodafone/requests?kind=transfer');
     const foreign = await request(ready.clients[1], '/api/vodafone/requests/' + own.data.items[0].id);
     assert.equal(foreign.status, 404);
     const denied = await request(ready.clients[0], '/api/vodafone/admin/accounts');
