@@ -1,3 +1,5 @@
+import { queueAhramPay, recheckAhramPay } from './ahrampay/queue.ts';
+import { loadAhramPay, providerSettings, saveProviderSettings } from './ahrampay/config.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AppDatabase } from '../db/database.ts';
 import type { AuthenticatedUser } from '../security/sessions.ts';
@@ -145,6 +147,32 @@ export async function routeVodafone(
   }
   if (!path.startsWith('/api/vodafone/admin/')) throw notFound('vf-route');
   admin(user);
+  if (path === '/api/vodafone/admin/ahrampay' && method === 'GET')
+    return reply({ available: !!loadAhramPay(db, user.organizationId) });
+  if (path === '/api/vodafone/admin/ahrampay/settings') {
+    if (method === 'GET') return reply(providerSettings(db, user));
+    if (method === 'POST')
+      return reply(saveProviderSettings(db, user, await readJson(request, 8192), correlation));
+  }
+  const providerCheck = path.match(/^\/api\/vodafone\/admin\/requests\/([\w-]+)\/ahrampay-check$/);
+  if (providerCheck && method === 'POST') {
+    if (!loadAhramPay(db, user.organizationId))
+      throw badRequest('VF_PROVIDER_DISABLED', 'ربط الأهرام غير مفعّل.');
+    const result = recheckAhramPay(db, user, providerCheck[1], await readJson(request, 8192), correlation);
+    events.publishMany(result.events);
+    return reply({ queued: true });
+  }
+  const providerDispatch = path.match(/^\/api\/vodafone\/admin\/requests\/([\w-]+)\/ahrampay$/);
+  if (providerDispatch && method === 'POST') {
+    if (!loadAhramPay(db, user.organizationId))
+      throw badRequest(
+        'VF_PROVIDER_DISABLED',
+        'ربط الأهرام غير مفعّل؛ يلزم إعداد بيانات المزوّد على الخادم.',
+      );
+    const result = queueAhramPay(db, user, providerDispatch[1], await readJson(request, 8192), correlation);
+    events.publishMany(result.events);
+    return reply({ queued: true });
+  }
   const depositMatches = path.match(/^\/api\/vodafone\/admin\/requests\/([\w-]+)\/collections$/);
   if (depositMatches && method === 'GET') return reply(depositCollections(db, user, depositMatches[1]));
   if (method === 'GET' && path === '/api/vodafone/admin/rate') {

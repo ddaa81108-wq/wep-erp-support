@@ -1,0 +1,57 @@
+import type { VodafoneRequest } from '../../shared/vodafone.ts';
+import { useSafeWrite } from './useSafeWrite.ts';
+import { vfMoney } from './api.ts';
+export function AhramPayDispatch({
+  item,
+  userId,
+  onClose,
+  onSaved,
+}: {
+  item: VodafoneRequest;
+  userId: string;
+  onClose: () => void;
+  onSaved: () => Promise<void>;
+}) {
+  const checking = !!item.providerState;
+  const write = useSafeWrite(userId);
+  return (
+    <div className="vf-modal">
+      <section className="vf-panel" role="dialog" aria-modal="true" aria-label="توجيه للأهرام" dir="rtl">
+        <h3>{checking ? 'التحقق من نتيجة المزوّد' : 'توجيه للأهرام'}</h3>
+        <p>
+          رقم المستلم: <b dir="ltr">{item.phone}</b>
+        </p>
+        <p>
+          المبلغ: <b>{vfMoney(item.egpUnits ?? 0)}</b> ج.م
+        </p>
+        <p>تُتابع النتيجة آليًا، ويُسجَّل الدين عند نجاح التحويل فقط.</p>
+        {write.error && <p role="alert">{write.error}</p>}
+        <button
+          disabled={write.busy}
+          onClick={async () => {
+            if (
+              await write.run({
+                path: 'admin/requests/' + item.id + (checking ? '/ahrampay-check' : '/ahrampay'),
+                body: { requestId: crypto.randomUUID(), expectedVersion: item.version },
+              })
+            ) {
+              await onSaved();
+              onClose();
+            }
+          }}
+        >
+          {write.busy
+            ? 'جارٍ التأكيد…'
+            : write.pending
+              ? 'التحقق من نفس الطلب'
+              : checking
+                ? 'تحقق من الفاتورة دون إعادة التحويل'
+                : 'تأكيد التوجيه'}
+        </button>
+        <button disabled={write.busy || !!write.pending} onClick={onClose}>
+          رجوع
+        </button>
+      </section>
+    </div>
+  );
+}

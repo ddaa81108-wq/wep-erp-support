@@ -8,7 +8,7 @@ import { admin } from './support.ts';
 import { notFound } from '../http/errors.ts';
 import { audit } from '../domain/customerTransactionSupport.ts';
 const memoryKeys = new WeakMap<AppDatabase, Buffer>();
-function credentialKey(db: AppDatabase) {
+export function credentialKey(db: AppDatabase) {
   const configured = process.env.ABDO_SECURITY_KEY_FILE;
   const file = String(
     db

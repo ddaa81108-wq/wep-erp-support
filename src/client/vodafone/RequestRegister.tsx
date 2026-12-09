@@ -200,6 +200,15 @@ function RequestRegisterView({
                   )}
                   <td className="vf-actions-cell">
                     <div className="vf-row-actions">
+                      {staff && item.providerState && (
+                        <span title={item.providerMessage || 'متابعة آلية لدى الأهرام'}>
+                          {item.providerState === 'review'
+                            ? 'مراجعة المزوّد'
+                            : item.status === 'executing'
+                              ? 'جارٍ التنفيذ لدى الأهرام'
+                              : 'الأهرام'}
+                        </span>
+                      )}
                       {transfer && !staff && item.canEdit && onEdit && (
                         <button
                           className="vf-icon-action"
@@ -212,6 +221,7 @@ function RequestRegisterView({
                       )}
                       {transfer &&
                         staff &&
+                        !item.providerState &&
                         startControl &&
                         (item.status === 'pending' || startControl.pendingId === item.id) && (
                           <button
@@ -244,30 +254,36 @@ function RequestRegisterView({
                             )}
                           </button>
                         )}
-                      {transfer && staff && adminUserId && ['pending', 'executing'].includes(item.status) && (
-                        <>
-                          {item.status === 'executing' && (
+                      {transfer &&
+                        staff &&
+                        !item.providerState &&
+                        adminUserId &&
+                        ['pending', 'executing'].includes(item.status) && (
+                          <>
+                            {item.status === 'executing' && (
+                              <button
+                                className="vf-start-transfer"
+                                disabled={
+                                  operationLocked || !!startControl?.pendingId || !!startControl?.busy
+                                }
+                                aria-label="إتمام العملية"
+                                title="إتمام العملية"
+                                onClick={() => openOperation(item, 'complete')}
+                              >
+                                <Check size={14} aria-hidden="true" />
+                                إتمام
+                              </button>
+                            )}
                             <button
-                              className="vf-start-transfer"
+                              className="vf-cancel-transfer"
                               disabled={operationLocked || !!startControl?.pendingId || !!startControl?.busy}
-                              aria-label="إتمام العملية"
-                              title="إتمام العملية"
-                              onClick={() => openOperation(item, 'complete')}
+                              onClick={() => openOperation(item, 'cancel')}
                             >
-                              <Check size={14} aria-hidden="true" />
-                              إتمام
+                              <X size={14} aria-hidden="true" />
+                              إلغاء
                             </button>
-                          )}
-                          <button
-                            className="vf-cancel-transfer"
-                            disabled={operationLocked || !!startControl?.pendingId || !!startControl?.busy}
-                            onClick={() => openOperation(item, 'cancel')}
-                          >
-                            <X size={14} aria-hidden="true" />
-                            إلغاء
-                          </button>
-                        </>
-                      )}
+                          </>
+                        )}
                       {!transfer && onSelect && ['pending', 'executing'].includes(item.status) && (
                         <button
                           disabled={!!startControl && (startControl.busy || !!startControl.pendingId)}
@@ -276,9 +292,14 @@ function RequestRegisterView({
                           مراجعة الطلب
                         </button>
                       )}
-                      {transfer && onDispatch && ['pending', 'executing'].includes(item.status) && (
-                        <button onClick={() => onDispatch(item)}>تجهيز توجيه API</button>
-                      )}
+                      {transfer &&
+                        onDispatch &&
+                        ((!item.dispatchState && item.status === 'pending') ||
+                          (item.providerState === 'review' && item.providerInvoice)) && (
+                          <button onClick={() => onDispatch(item)}>
+                            {item.providerState ? 'التحقق من المزوّد' : 'توجيه للأهرام'}
+                          </button>
+                        )}
                       {transfer && ['completed', 'cancelled'].includes(item.status) && (
                         <button
                           className="vf-icon-action"

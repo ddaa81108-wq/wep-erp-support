@@ -1,3 +1,6 @@
+import { ProviderSettings } from './ProviderSettings.tsx';
+import { AhramPayDispatch } from './AhramPayDispatch.tsx';
+import { request } from '../apiTransport.ts';
 import { useCallback, useEffect, useState, useRef } from 'react';
 import type { User } from '../api.ts';
 import type { VodafoneRequest } from '../../shared/vodafone.ts';
@@ -11,6 +14,13 @@ import { PriceLevels } from './PriceLevels.tsx';
 import { AccountStatement } from './AccountStatement.tsx';
 import './vodafone.css';
 export function VodafoneAdmin({ user }: { user: User }) {
+  const [dispatch, setDispatch] = useState<VodafoneRequest | null>(null);
+  const [providerAvailable, setProviderAvailable] = useState(false);
+  useEffect(() => {
+    void request<{ available: boolean }>('/api/vodafone/admin/ahrampay')
+      .then((r) => setProviderAvailable(r.available))
+      .catch(() => setProviderAvailable(false));
+  }, []);
   const [tiers, setTiers] = useState<{ tier: number; rateMicros: number | null; version: number }[]>([]);
   const [items, setItems] = useState<VodafoneRequest[]>([]),
     [cursor, setCursor] = useState<string | null>(null),
@@ -19,7 +29,9 @@ export function VodafoneAdmin({ user }: { user: User }) {
       rateMicros: null,
       version: 0,
     });
-  const [tab, setTab] = useState<'transfers' | 'statement' | 'deposits' | 'accounts' | 'rate'>('transfers'),
+  const [tab, setTab] = useState<'transfers' | 'statement' | 'deposits' | 'accounts' | 'rate' | 'provider'>(
+      'transfers',
+    ),
     [selected, setSelected] = useState<VodafoneRequest | null>(null),
     [error, setError] = useState('');
   const [loadedKind, setLoadedKind] = useState<string | null>(null);
@@ -82,6 +94,9 @@ export function VodafoneAdmin({ user }: { user: User }) {
         <button aria-pressed={tab === 'rate'} onClick={() => setTab('rate')}>
           سعر التحويل
         </button>
+        <button onClick={() => setTab('provider')} aria-pressed={tab === 'provider'}>
+          ربط الأهرام
+        </button>
       </nav>
       {error && (
         <p role="alert">
@@ -105,6 +120,7 @@ export function VodafoneAdmin({ user }: { user: User }) {
             loading={loadedKind !== kind}
             items={items.filter((item) => item.kind === kind)}
             onSelect={setSelected}
+            onDispatch={providerAvailable ? setDispatch : undefined}
             startControl={startControl}
             adminUserId={user.id}
             onOperationSaved={refreshAfterSave}
@@ -131,11 +147,20 @@ export function VodafoneAdmin({ user }: { user: User }) {
           )}
         </>
       )}
+      {tab === 'provider' && <ProviderSettings onSaved={() => setProviderAvailable(true)} />}
       {tab === 'accounts' && (
         <AccountManagement items={accounts} userId={user.id} onSaved={refreshAfterSave} />
       )}
       {tab === 'statement' && <AccountStatement accounts={accounts} />}
       {tab === 'rate' && <PriceLevels tiers={tiers} userId={user.id} onSaved={refreshAfterSave} />}
+      {dispatch && (
+        <AhramPayDispatch
+          item={dispatch}
+          userId={user.id}
+          onClose={() => setDispatch(null)}
+          onSaved={refreshAfterSave}
+        />
+      )}
       {selected && (
         <DecisionPanel
           key={selected.id + ':' + selected.version}

@@ -6,7 +6,17 @@ import type { VodafoneRequest, VodafoneProfile } from '../../shared/vodafone.ts'
 import { tierRate, quoteToken } from './pricing.ts';
 import { badRequest } from '../http/errors.ts';
 export function projectRequest(db: AppDatabase, row: Row, staff = false): VodafoneRequest {
+  const provider = staff
+    ? db.prepare('SELECT state,message,invoice FROM vf_provider_jobs WHERE request_id=?').get(String(row.id))
+    : null;
   return {
+    ...(staff
+      ? {
+          providerInvoice: provider?.invoice ? String(provider.invoice) : null,
+          providerState: provider ? String(provider.state) : null,
+          providerMessage: String(provider?.message ?? ''),
+        }
+      : {}),
     id: String(row.id),
     kind: row.kind as VodafoneRequest['kind'],
     status: row.status as VodafoneRequest['status'],

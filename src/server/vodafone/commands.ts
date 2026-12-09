@@ -180,6 +180,11 @@ export function decideRequest(
       if (old.signature !== signature) throw conflict('VF_KEY_REUSED', 'استُخدم معرّف القرار لمحتوى مختلف.');
       return { item: JSON.parse(String(old.result_json)), events: [] as number[] };
     }
+    if (db.prepare('SELECT 1 FROM vf_provider_jobs WHERE request_id=?').get(id))
+      throw conflict(
+        'VF_PROVIDER_LOCKED',
+        'العملية موجهة للمزوّد؛ تُتابع نتيجتها آليًا ولا تُلغى أو تُنفذ يدويًا.',
+      );
     expected(row, input);
     if (!['pending', 'executing'].includes(String(row.status)))
       throw conflict('VF_FINAL', 'الطلب منتهٍ ولا يقبل تسجيلًا آخر.');

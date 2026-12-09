@@ -1,11 +1,12 @@
 // All checks run against synthetic databases; no production URL or credentials.
-export const RELEASE_PLAN_VERSION = 17;
+export const RELEASE_PLAN_VERSION = 18;
 export const releaseChecks = [
   { id: 'build', npm: 'build' },
   { id: 'lint', npm: 'lint' },
   { id: 'unit-and-contracts', node: ['--test', '--test-concurrency=2', 'tests/*.test.ts'] },
   { id: 'vodafone-load-harness-lint', npm: 'lint:load' },
   { id: 'vodafone-customer-admin', node: ['tests/vodafone-ui.ts'] },
+  { id: 'ahrampay-dispatch-and-result', node: ['tests/ahrampay-ui.ts'] },
   { id: 'vodafone-accounts', node: ['tests/vodafone-account-ui.ts'] },
   { id: 'vodafone-pricing-mobile', node: ['tests/vodafone-mobile-ui.ts'] },
   { id: 'vodafone-cooldown', node: ['tests/vodafone-cooldown-ui.ts'] },

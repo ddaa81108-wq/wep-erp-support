@@ -17,7 +17,10 @@ export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
     line += character;
   }
   if (line) reasonLines.push(line);
-  const extra = data.status === 'cancelled' ? Math.max(0, reasonLines.length - 1) * 38 : 0;
+  const extra =
+    data.status === 'cancelled'
+      ? Math.max(0, reasonLines.length - 1) * 38
+      : Math.max(0, (data.senders?.length ?? 1) - 1) * 180;
   const baseHeight = 1500 + extra;
   canvas.width = 240;
   canvas.height = 400 + Math.ceil(extra * scale);
@@ -62,7 +65,9 @@ export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
     ['رقم المستلم', data.recipientPhone],
     ['المبلغ', new Intl.NumberFormat('en-US').format(data.amountEgp)],
   ];
-  if (success)
+  if (success && data.senders?.length) {
+    for (const sender of data.senders) rows.push(['رقم المرسل · ' + sender.amountEgp, sender.phone]);
+  } else if (success)
     rows.push([
       'رقم المرسل',
       data.senderPhone

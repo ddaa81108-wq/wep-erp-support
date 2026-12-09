@@ -1,3 +1,4 @@
+import { startAhramPayWorker } from './vodafone/ahrampay/worker.ts';
 import {
   startDatabaseActivity,
   databaseActivity,
@@ -134,7 +135,7 @@ async function route(
   observeClient(database, request, response, user);
 
   if (MUTATING_METHODS.has(method)) requireMutationSafety(request, user);
-  guardVodafoneAccess(user,url.pathname);
+  guardVodafoneAccess(user, url.pathname);
 
   if (
     await routeAuthenticatedAccount({
@@ -146,7 +147,7 @@ async function route(
       method,
       correlationId,
       user,
-      publish: sequence=>events.publishMany([sequence]),
+      publish: (sequence) => events.publishMany([sequence]),
     })
   )
     return;
@@ -158,7 +159,7 @@ async function route(
       'يجب تغيير كلمة المرور المؤقتة قبل استخدام المنظومة.',
     );
   }
-  if (await routeVodafone(database,events,user,request,response,url,correlationId)) return;
+  if (await routeVodafone(database, events, user, request, response, url, correlationId)) return;
   if (await personalVault.route({ user, request, response, url })) return;
 
   if (
@@ -343,6 +344,7 @@ export function createApp(
   const activity = startDatabaseActivity(database);
   const personalVault = createPersonalVaultRouter(database, config);
   const events = new EventHub(database);
+  const stopProvider = startAhramPayWorker(database, (sequences) => events.publishMany(sequences));
   const stopReports = startReportScheduler(database);
   const pushDispatcher = createPushDispatcher(database, config, options.pushSend);
   const mobilePush = createMobilePushDispatcher(database, loadFcmAccount());
@@ -398,6 +400,7 @@ export function createApp(
     }
   }) as Server & { closeRealtimeConnections: () => void };
   server.closeRealtimeConnections = () => {
+    stopProvider();
     stopReports();
     pushDispatcher.stop();
     mobilePush.stop();

@@ -1,3 +1,4 @@
+import { ahramPayMigrations } from './migrationsAhramPay.ts';
 import { webPushMigrations } from './migrationsWebPush.ts';
 import { reportClosingMigrations } from './migrationsReportClosing.ts';
 import { securityMigrations } from './migrationsSecurity.ts';
@@ -54,4 +55,5 @@ export const migrations: Migration[] = [
   ...mobilePushMigrations,
   ...payrollCancellationMigrations,
   ...vodafoneMigrations,
+  ...ahramPayMigrations,
 ];

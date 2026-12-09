@@ -15,11 +15,15 @@ export type VodafoneRequest = {
   canEdit: boolean;
   ledgerTransactionId: string | null;
   senderPhone: string;
+  providerInvoice?: string | null;
+  providerState?: string | null;
+  providerMessage?: string;
   dispatchState?: string | null;
   customerName?: string;
   userName?: string;
 };
 export type VodafoneReceipt = {
+  senders?: { phone: string; amountEgp: number }[];
   id: string;
   status: 'completed' | 'cancelled';
   recipientPhone: string;

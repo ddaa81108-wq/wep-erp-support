@@ -8,7 +8,11 @@ export function resultReceipt(db: AppDatabase, user: AuthenticatedUser, id: stri
   const row = requestRow(db, user, id);
   if (row.kind !== 'transfer' || !['completed', 'cancelled'].includes(String(row.status)))
     throw conflict('VF_RESULT_PENDING', 'صورة النتيجة متاحة بعد اكتمال التحويل أو إلغائه فقط.');
+  const job = db
+    .prepare("SELECT result_json FROM vf_provider_jobs WHERE request_id=? AND state='completed'")
+    .get(id);
   return {
+    ...(job && row.status === 'completed' ? { senders: JSON.parse(String(job.result_json)).senders } : {}),
     id,
     status: row.status as VodafoneReceipt['status'],
     recipientPhone: String(row.phone),
