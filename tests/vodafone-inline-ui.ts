@@ -31,7 +31,7 @@ try {
     [ac, admin],
   ] as const) {
     await ctx.addCookies([
-      { name: 'abdo_session', value: createSession(db, user.id, '1', 12).token, url: base },
+      { name: user.accountType === 'vodafone_customer' ? 'abdo_vodafone_session' : 'abdo_session', value: createSession(db, user.id, '1', 12).token, url: base },
     ]);
     await ctx.addInitScript(() => {
       const draws: { text: string; y: number }[] = [];

@@ -34,7 +34,7 @@ try {
         [cc, f.clients[1]],
       ] as const)
         await ctx.addCookies([
-          { name: 'abdo_session', value: createSession(f.db, u.id, '1', 12).token, url: base },
+          { name: u.accountType === 'vodafone_customer' ? 'abdo_vodafone_session' : 'abdo_session', value: createSession(f.db, u.id, '1', 12).token, url: base },
         ]);
       const a = await ac.newPage(),
         c = await cc.newPage(),

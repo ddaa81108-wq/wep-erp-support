@@ -26,7 +26,7 @@ try {
     [cc, clients[0]],
     [ac, admin],
   ] as const)
-    await c.addCookies([{ name: 'abdo_session', value: createSession(db, u.id, '1', 12).token, url: base }]);
+    await c.addCookies([{ name: u.accountType === 'vodafone_customer' ? 'abdo_vodafone_session' : 'abdo_session', value: createSession(db, u.id, '1', 12).token, url: base }]);
   const c = await cc.newPage(),
     a = await ac.newPage(),
     errors: string[] = [];
@@ -90,7 +90,7 @@ try {
   const id = String(db.prepare('SELECT id FROM vf_requests').get()!.id),
     other = await browser.newContext();
   await other.addCookies([
-    { name: 'abdo_session', value: createSession(db, clients[1].id, '1', 12).token, url: base },
+    { name: 'abdo_vodafone_session', value: createSession(db, clients[1].id, '1', 12).token, url: base },
   ]);
   assert.equal((await other.request.get(base + '/api/vodafone/requests/' + id)).status(), 404);
   assert.equal(

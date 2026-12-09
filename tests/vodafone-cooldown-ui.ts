@@ -55,7 +55,7 @@ try {
     [manager, admin],
   ] as const)
     await context.addCookies([
-      { name: 'abdo_session', value: createSession(db, user.id, '1', 12).token, url: base },
+      { name: user.accountType === 'vodafone_customer' ? 'abdo_vodafone_session' : 'abdo_session', value: createSession(db, user.id, '1', 12).token, url: base },
     ]);
   const p = await client.newPage(),
     a = await manager.newPage();

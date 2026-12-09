@@ -33,7 +33,7 @@ try {
     [otherContext, clients[1]],
   ] as const)
     await context.addCookies([
-      { name: 'abdo_session', value: createSession(db, user.id, '1', 12).token, url: base },
+      { name: user.accountType === 'vodafone_customer' ? 'abdo_vodafone_session' : 'abdo_session', value: createSession(db, user.id, '1', 12).token, url: base },
     ]);
   const a = await adminContext.newPage(),
     c = await clientContext.newPage(),
@@ -63,7 +63,7 @@ try {
   await c.getByRole('button', { name: 'التحقق من الحفظ', exact: true }).click();
   await expect(c.getByRole('button', { name: 'التحقق من الحفظ', exact: true })).toBeVisible();
   await clientContext.addCookies([
-    { name: 'abdo_session', value: createSession(db, clients[0].id, '1', 12).token, url: base },
+    { name: 'abdo_vodafone_session', value: createSession(db, clients[0].id, '1', 12).token, url: base },
   ]);
   // Reload after losing the reply: the same pending command must survive.
   await c.reload();

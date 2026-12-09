@@ -193,7 +193,7 @@ test('VF concurrent fresh request ids to the same recipient accept one request o
         fetch(base + '/api/vodafone/requests', {
           method: 'POST',
           headers: {
-            cookie: 'abdo_session=' + session.token,
+            cookie: 'abdo_vodafone_session=' + session.token, 'x-abdo-portal': 'vodafone',
             'content-type': 'application/json',
             'x-client-api-version': '1',
             'x-csrf-token': session.csrfToken,

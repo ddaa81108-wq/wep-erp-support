@@ -46,7 +46,7 @@ mkdirSync(shots, { recursive: true });
 try {
   const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
   await context.addCookies([
-    { name: 'abdo_session', value: createSession(db, clients[0].id, '1', 12).token, url: base },
+    { name: 'abdo_vodafone_session', value: createSession(db, clients[0].id, '1', 12).token, url: base },
   ]);
   const page = await context.newPage(),
     errors: string[] = [];

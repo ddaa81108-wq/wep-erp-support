@@ -25,7 +25,7 @@ try {
   const adminSession = createSession(f.db, f.admin.id, '1', 12);
   await ac.addCookies([{ name: 'abdo_session', value: adminSession.token, url: base }]);
   await cc.addCookies([
-    { name: 'abdo_session', value: createSession(f.db, f.clients[1].id, '1', 12).token, url: base },
+    { name: 'abdo_vodafone_session', value: createSession(f.db, f.clients[1].id, '1', 12).token, url: base },
   ]);
   const a = await ac.newPage(),
     c = await cc.newPage(),

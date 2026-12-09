@@ -150,7 +150,7 @@ test('VF HTTP rejects new deposit claims, safely replays a legacy claim and prot
   const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
   const session = createSession(f.db, f.clients[1].id, '1', 12);
   const headers = {
-    Cookie: 'abdo_session=' + session.token,
+    Cookie: 'abdo_vodafone_session=' + session.token, 'x-abdo-portal': 'vodafone',
     'X-CSRF-Token': session.csrfToken,
     'X-Client-Api-Version': '1',
     'Content-Type': 'application/json',

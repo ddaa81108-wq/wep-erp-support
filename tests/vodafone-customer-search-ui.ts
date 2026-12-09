@@ -15,7 +15,7 @@ const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
 const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
 try {
   const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
-  await mobile.addCookies([{ name: 'abdo_session', value: createSession(db, clients[0].id, '1', 12).token, url: base }]);
+  await mobile.addCookies([{ name: 'abdo_vodafone_session', value: createSession(db, clients[0].id, '1', 12).token, url: base }]);
   const page = await mobile.newPage();
   const errors: string[] = [];
   page.on('pageerror', (error) => errors.push(error.message));

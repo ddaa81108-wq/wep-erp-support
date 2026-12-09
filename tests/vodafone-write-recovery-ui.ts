@@ -29,7 +29,7 @@ try {
     try {
       await context.addCookies([
         {
-          name: 'abdo_session',
+          name: 'abdo_vodafone_session',
           value: createSession(f.db, f.clients[1].id, '1', 12).token,
           url: base,
         },
