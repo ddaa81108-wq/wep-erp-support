@@ -16,6 +16,7 @@ function RequestRegisterView({
   onOperationSaved,
   kind,
   loading = false,
+  readOnlyAdmin = false,
 }: {
   items: VodafoneRequest[];
   onSelect?: (item: VodafoneRequest) => void;
@@ -26,6 +27,7 @@ function RequestRegisterView({
   onDispatch?: (item: VodafoneRequest) => void;
   kind: 'transfer' | 'payment';
   loading?: boolean;
+  readOnlyAdmin?: boolean;
 }) {
   const [message, setMessage] = useState(''),
     [manualCopy, setManualCopy] = useState(''),
@@ -40,7 +42,7 @@ function RequestRegisterView({
     setOperation({ item, mode });
   }
   const transfer = kind === 'transfer',
-    staff = Boolean(onSelect);
+    staff = Boolean(onSelect || readOnlyAdmin);
   const columnWidths: (number | undefined)[] = staff
     ? transfer
       ? [64, 72, 128, 120, 120, 94, 62, 88, 124, 112, 116, 184]

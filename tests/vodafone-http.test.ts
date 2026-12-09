@@ -7,7 +7,6 @@ import { vodafoneFixture, testProof } from './helpers/vodafoneFixture.ts';
 import { createApp, listen } from '../src/server/app.ts';
 import { loadConfig } from '../src/server/config.ts';
 import { createSession } from '../src/server/security/sessions.ts';
-import { hash } from '../src/server/vodafone/support.ts';
 import { profile } from '../src/server/vodafone/reads.ts';
 test('VF HTTP: cookie/CSRF, 20 simultaneous retries, private evidence and scoped API', async () => {
   const { db, admin, clients } = await vodafoneFixture();
@@ -27,7 +26,8 @@ test('VF HTTP: cookie/CSRF, 20 simultaneous retries, private evidence and scoped
     const response = await fetch(base + path, {
       method: body ? 'POST' : 'GET',
       headers: {
-        cookie: 'abdo_session=' + sessions[who].token,
+        cookie: who ? 'abdo_vodafone_session=' + sessions[who].token + '; abdo_session=' + sessions[0].token : 'abdo_session=' + sessions[0].token,
+        ...(who ? { 'x-abdo-portal': 'vodafone' } : {}),
         'content-type': 'application/json',
         'x-client-api-version': '1',
         'x-csrf-token': sessions[who].csrfToken,
@@ -75,6 +75,15 @@ test('VF HTTP: cookie/CSRF, 20 simultaneous retries, private evidence and scoped
     );
     assert.equal(new Set(retries.map((r) => r.body.data.id)).size, 1);
     const id = retries[0].body.data.id;
+    const localDay = new Intl.DateTimeFormat('en-US', { timeZone: 'Africa/Tripoli', year: 'numeric', month: '2-digit', day: '2-digit' }).formatToParts(new Date());
+    const datePart = (type: string) => localDay.find((part) => part.type === type)!.value;
+    const today = `${datePart('year')}-${datePart('month')}-${datePart('day')}`;
+    const filtered = await call(1, `/api/vodafone/requests?kind=transfer&from=${today}&to=${today}`);
+    assert.equal(filtered.response.status, 200);
+    assert.equal(filtered.body.data.items[0].id, id);
+    assert.equal((await call(1, '/api/vodafone/requests?from=2000-01-01&to=2000-01-31')).body.data.items.length, 0);
+    assert.equal((await call(1, '/api/vodafone/requests?from=2026-02-31')).response.status, 400);
+    assert.equal((await call(2, `/api/vodafone/requests?kind=transfer&from=${today}&to=${today}`)).body.data.items.some((item: {id: string}) => item.id === id), false);
     assert.equal(db.prepare('SELECT COUNT(*) n FROM vf_requests').get()!.n, 1);
     assert.equal((await call(1, '/api/vodafone/requests/' + id + '/receipt')).response.status, 409);
     assert.equal(profile(db, clients[0]).balanceUnits, -100);
@@ -101,10 +110,10 @@ test('VF HTTP: cookie/CSRF, 20 simultaneous retries, private evidence and scoped
     const proof = '/api/vodafone/requests/' + id + '/proof';
     assert.equal((await fetch(base + proof)).status, 401);
     assert.equal(
-      (await fetch(base + proof, { headers: { cookie: 'abdo_session=' + sessions[2].token } })).status,
+      (await fetch(base + proof, { headers: { 'x-abdo-portal': 'vodafone', cookie: 'abdo_vodafone_session=' + sessions[2].token } })).status,
       404,
     );
-    const image = await fetch(base + proof, { headers: { cookie: 'abdo_session=' + sessions[1].token } });
+    const image = await fetch(base + proof, { headers: { 'x-abdo-portal': 'vodafone', cookie: 'abdo_vodafone_session=' + sessions[1].token } });
     assert.equal(image.status, 200);
     assert.equal(image.headers.get('cache-control'), 'private, no-store');
     assert.equal(Buffer.from(await image.arrayBuffer()).toString('base64'), testProof);
@@ -141,10 +150,12 @@ test('VF HTTP: cookie/CSRF, 20 simultaneous retries, private evidence and scoped
     db.prepare("UPDATE users SET role='admin' WHERE id=?").run(clients[0].id);
     assert.equal((await call(1, '/api/customers')).response.status, 403);
     assert.equal((await call(1, '/api/vodafone/admin/accounts')).response.status, 403);
-    db.prepare('UPDATE sessions SET revoked_at=? WHERE token_hash=?').run(
-      new Date().toISOString(),
-      hash(sessions[1].token),
-    );
+    assert.equal((await call(1, '/api/me')).body.data.user.id, clients[0].id);
+    assert.equal((await call(1, '/api/me', undefined, { 'x-abdo-portal': '' })).body.data.user.id, admin.id);
+    const logout = await call(1, '/api/auth/logout', {});
+    assert.equal(logout.response.status, 200);
+    assert.match(logout.response.headers.get('set-cookie') ?? '', /^abdo_vodafone_session=;/);
+    assert.equal((await call(0, '/api/me')).body.data.user.id, admin.id);
     assert.equal((await call(1, '/api/vodafone/me')).response.status, 401);
   } finally {
     await new Promise<void>((resolve) => server.close(() => resolve()));

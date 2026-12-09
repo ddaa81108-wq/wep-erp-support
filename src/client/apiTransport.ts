@@ -36,10 +36,14 @@ function clearConditionalReads() {
 export function invalidatePendingReads() {
   pendingReads.clear();
 }
+const vodafonePortal =
+  typeof window !== 'undefined' &&
+  (/^\/vodafone(?:\/|$)/.test(window.location.pathname) ||
+    new URLSearchParams(window.location.search).has('vfInvite'));
 const csrfChannel =
   typeof window === 'undefined' || typeof BroadcastChannel === 'undefined'
     ? null
-    : new BroadcastChannel('abdo-erp-session');
+    : new BroadcastChannel(vodafonePortal ? 'abdo-vodafone-session' : 'abdo-erp-session');
 if (csrfChannel) {
   csrfChannel.onmessage = (event: MessageEvent<unknown>) => {
     if (typeof event.data === 'string') {
@@ -94,6 +98,7 @@ export async function request<T>(path: string, init: RequestInit = {}) {
 
 async function performRequest<T>(path: string, init: RequestInit) {
   const headers = new Headers(init.headers);
+  if (vodafonePortal) headers.set('X-Abdo-Portal', 'vodafone');
   const conditional = (!init.method || init.method === 'GET') && /^\/api\/notifications(?:\?|$)/.test(path);
   const generation = conditionalGeneration;
   const cached = conditional ? conditionalReads.get(path) : undefined;

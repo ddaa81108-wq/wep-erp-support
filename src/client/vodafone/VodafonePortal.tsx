@@ -13,11 +13,13 @@ import { TransferFields, transferQuote, type AmountSource } from './TransferFiel
 import { EditTransfer } from './EditTransfer.tsx';
 import { AccountStatement } from './AccountStatement.tsx';
 import { LatestRequests } from './LatestRequests.tsx';
+import { RequestDateSearch } from './RequestDateSearch.tsx';
 import './vodafone.css';
 import './customer-portal.css';
 import './customer-compact.css';
 import './transfer-form.css';
-type Page = 'transfer' | 'statement' | 'history';
+import './customer-search-mobile.css';
+type Page = 'transfer' | 'statement' | 'history' | 'search';
 export function VodafonePortal({
   user,
   onLogout,
@@ -31,6 +33,25 @@ export function VodafonePortal({
     [items, setItems] = useState<VodafoneRequest[]>([]),
     [cursor, setCursor] = useState<string | null>(null);
   const [page, setPage] = useState<Page>('transfer');
+  const [mobileView, setMobileView] = useState<'entry' | 'follow'>('entry');
+  useEffect(() => {
+    const base = { page: 'transfer' as Page, view: 'entry' as const, guard: false };
+    history.replaceState({ ...history.state, vfPortal: base }, '');
+    history.pushState({ ...history.state, vfPortal: { ...base, guard: true } }, '');
+    const onBack = (event: PopStateEvent) => {
+      const state = event.state?.vfPortal as { page?: Page; view?: 'entry' | 'follow'; guard?: boolean } | undefined;
+      if (!state?.guard) {
+        history.pushState({ ...history.state, vfPortal: { ...base, guard: true } }, '');
+        setPage('transfer');
+        setMobileView('entry');
+        return;
+      }
+      setPage(state.page ?? 'transfer');
+      setMobileView(state.view ?? 'entry');
+    };
+    window.addEventListener('popstate', onBack);
+    return () => window.removeEventListener('popstate', onBack);
+  }, []);
   const [editing, setEditing] = useState<VodafoneRequest | null>(null);
   const [loadingMore, setLoadingMore] = useState(false);
   const [loadedKind, setLoadedKind] = useState<string | null>(null);
@@ -139,9 +160,21 @@ export function VodafonePortal({
   function openPage(next: Page) {
     if (frozen) return;
     setPage(next);
+    setMobileView('entry');
+    history.pushState({ ...history.state, vfPortal: { page: next, view: 'entry', guard: true } }, '');
     setAmount('');
     setNote('');
     setMessage('');
+  }
+  function showFollow() {
+    setMobileView('follow');
+    history.pushState({ ...history.state, vfPortal: { page: 'transfer', view: 'follow', guard: true } }, '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function showEntry() {
+    setMobileView('entry');
+    history.pushState({ ...history.state, vfPortal: { page: 'transfer', view: 'entry', guard: true } }, '');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
   }
   const visibleItems = loadedKind === kind ? items.filter((i) => i.kind === kind) : [];
   return (
@@ -208,6 +241,7 @@ export function VodafonePortal({
                 ['transfer', 'حوالة جديدة'],
                 ['statement', 'كشف الحساب'],
                 ['history', 'السجل'],
+                ['search', 'بحث'],
               ] as const
             ).map(([key, label]) => (
               <button key={key} disabled={frozen} aria-pressed={page === key} onClick={() => openPage(key)}>
@@ -215,7 +249,9 @@ export function VodafonePortal({
               </button>
             ))}
           </nav>
-          {page === 'statement' ? (
+          {page === 'search' ? (
+            <RequestDateSearch admin={false} />
+          ) : page === 'statement' ? (
             <AccountStatement />
           ) : page === 'history' ? (
             <CustomerHistory
@@ -229,7 +265,7 @@ export function VodafonePortal({
               onMore={() => void loadMore()}
             />
           ) : (
-            <div className="vf-customer-body">
+            <div className="vf-customer-body" data-mobile-view={mobileView}>
               <section className="vf-panel vf-customer-entry">
                 <h2 className="vf-transfer-title">حوالة جديدة</h2>
                 <form
@@ -309,7 +345,10 @@ export function VodafonePortal({
                     التحقق من الحفظ
                   </button>
                 )}
+                <button type="button" className="vf-mobile-follow-trigger" onClick={showFollow}>متابعة العمليات ←</button>
               </section>
+              <div className="vf-customer-follow">
+                <button type="button" className="vf-mobile-return" onClick={showEntry}>→ العودة إلى حوالة جديدة</button>
               <LatestRequests
                 items={visibleItems}
                 userId={user.id}
@@ -320,6 +359,7 @@ export function VodafonePortal({
                   openPage('history');
                 }}
               />
+              </div>
             </div>
           )}
         </>

@@ -83,21 +83,38 @@ export function listRequests(db: AppDatabase, user: AuthenticatedUser, url: URL)
   if (staff) admin(user);
   else binding(db, user);
   const before = url.searchParams.get('before'),
-    kind = url.searchParams.get('kind');
+    kind = url.searchParams.get('kind'),
+    from = url.searchParams.get('from'),
+    to = url.searchParams.get('to');
   if (
     (before !== null && !/^[1-9]\d{0,14}$/.test(before)) ||
-    (kind !== null && !['transfer', 'payment'].includes(kind))
+    (kind !== null && !['transfer', 'payment'].includes(kind)) ||
+    (from !== null && !/^\d{4}-\d{2}-\d{2}$/.test(from)) ||
+    (to !== null && !/^\d{4}-\d{2}-\d{2}$/.test(to)) ||
+    (from !== null && to !== null && from > to)
   )
     throw badRequest('VF_FILTER', 'مرشح غير صالح.');
+  const dayBound = (date: string, next: boolean) => {
+    const [year, month, day] = date.split('-').map(Number);
+    if (new Date(Date.UTC(year, month - 1, day)).toISOString().slice(0, 10) !== date)
+      throw badRequest('VF_FILTER', 'تاريخ غير صالح.');
+    const utc = Date.UTC(year, month - 1, day + (next ? 1 : 0), -2);
+    return new Date(utc).toISOString();
+  };
+  const fromBound = from ? dayBound(from, false) : null;
+  const toBound = to ? dayBound(to, true) : null;
   const rows = db
     .prepare(
       `SELECT r.*,r.rowid AS cursor,c.name AS customer_name,u.display_name AS user_name,
        EXISTS(SELECT 1 FROM vf_proofs p WHERE p.request_id=r.id) AS has_proof,
        (SELECT state FROM vf_dispatches d WHERE d.request_id=r.id) AS dispatch_state
        FROM vf_requests r JOIN customers c ON c.id=r.customer_id JOIN users u ON u.id=r.user_id
-       WHERE r.organization_id=? ${staff ? '' : 'AND r.user_id=?'} AND (? IS NULL OR r.rowid<?) AND (? IS NULL OR r.kind=?) ORDER BY r.rowid DESC LIMIT 51`,
+       WHERE r.organization_id=? ${staff ? '' : 'AND r.user_id=?'} AND (? IS NULL OR r.rowid<?) AND (? IS NULL OR r.kind=?)
+       AND (? IS NULL OR r.created_at>=?) AND (? IS NULL OR r.created_at<?)
+       ORDER BY r.rowid DESC LIMIT 51`,
     )
-    .all(user.organizationId, ...(staff ? [] : [user.id]), before, before, kind, kind);
+    .all(user.organizationId, ...(staff ? [] : [user.id]), before, before, kind, kind,
+      fromBound, fromBound, toBound, toBound);
   const visible = rows.slice(0, 50);
   const last = visible.at(-1);
   return {

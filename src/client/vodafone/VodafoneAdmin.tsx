@@ -12,6 +12,7 @@ import { AccountManagement } from './AccountManagement.tsx';
 import { useStartTransfer } from './useStartTransfer.ts';
 import { PriceLevels } from './PriceLevels.tsx';
 import { AccountStatement } from './AccountStatement.tsx';
+import { RequestDateSearch } from './RequestDateSearch.tsx';
 import './vodafone.css';
 export function VodafoneAdmin({ user }: { user: User }) {
   const [dispatch, setDispatch] = useState<VodafoneRequest | null>(null);
@@ -29,14 +30,14 @@ export function VodafoneAdmin({ user }: { user: User }) {
       rateMicros: null,
       version: 0,
     });
-  const [tab, setTab] = useState<'transfers' | 'statement' | 'deposits' | 'accounts' | 'rate' | 'provider'>(
+  const [tab, setTab] = useState<'transfers' | 'statement' | 'accounts' | 'rate' | 'provider' | 'search'>(
       'transfers',
     ),
     [selected, setSelected] = useState<VodafoneRequest | null>(null),
     [error, setError] = useState('');
   const [loadedKind, setLoadedKind] = useState<string | null>(null);
 
-  const kind = tab === 'deposits' ? 'payment' : 'transfer';
+  const kind = 'transfer' as const;
   const readSequence = useRef(0);
   const refresh = useCallback(async () => {
     const sequence = ++readSequence.current;
@@ -85,9 +86,7 @@ export function VodafoneAdmin({ user }: { user: User }) {
         <button aria-pressed={tab === 'statement'} onClick={() => setTab('statement')}>
           كشف الحسابات
         </button>
-        <button aria-pressed={tab === 'deposits'} onClick={() => setTab('deposits')}>
-          طلبات الإيداع السابقة
-        </button>
+        <button aria-pressed={tab === 'search'} onClick={() => setTab('search')}>بحث بالتاريخ</button>
         <button aria-pressed={tab === 'accounts'} onClick={() => setTab('accounts')}>
           حسابات العملاء
         </button>
@@ -112,7 +111,8 @@ export function VodafoneAdmin({ user }: { user: User }) {
           </button>
         </p>
       )}
-      {(tab === 'transfers' || tab === 'deposits') && (
+      {tab === 'search' && <RequestDateSearch admin />}
+      {tab === 'transfers' && (
         <>
           <RequestRegister
             key={kind}

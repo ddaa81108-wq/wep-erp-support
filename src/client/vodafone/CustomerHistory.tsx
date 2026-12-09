@@ -1,5 +1,6 @@
 import type { VodafoneRequest } from '../../shared/vodafone.ts';
 import { RequestRegister } from './RequestRegister.tsx';
+import { CustomerMobileHistory } from './CustomerMobileHistory.tsx';
 export function CustomerHistory({
   visibleItems,
   loading,
@@ -13,11 +14,14 @@ export function CustomerHistory({
   hasMore: boolean;
   loadingMore: boolean;
   onMore: () => void;
-  onEdit: (item: VodafoneRequest) => void;
+  onEdit?: (item: VodafoneRequest) => void;
 }) {
   return (
     <section className="vf-client-history">
-      <RequestRegister kind="transfer" items={visibleItems} loading={loading} onEdit={onEdit} />
+      <div className="vf-history-desktop"><RequestRegister kind="transfer" items={visibleItems} loading={loading} onEdit={onEdit} /></div>
+      <CustomerMobileHistory items={visibleItems} onEdit={onEdit} />
+      {loading && <p role="status">جارٍ تحميل السجل…</p>}
+      {!loading && visibleItems.length === 0 && <p>لا توجد عمليات في هذه الصفحة.</p>}
       {hasMore && (
         <button disabled={loadingMore} onClick={onMore}>
           {loadingMore ? 'جارٍ التحميل…' : 'عرض الأقدم'}

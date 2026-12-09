@@ -1,0 +1,56 @@
+import assert from 'node:assert/strict';
+import { chromium, expect } from '@playwright/test';
+import type { AddressInfo } from 'node:net';
+import { vodafoneFixture } from './helpers/vodafoneFixture.ts';
+import { submitRequest } from '../src/server/vodafone/commands.ts';
+import { createApp, listen } from '../src/server/app.ts';
+import { loadConfig } from '../src/server/config.ts';
+import { createSession } from '../src/server/security/sessions.ts';
+
+const { db, admin, clients } = await vodafoneFixture();
+submitRequest(db, clients[0], { requestId: 'search-ui-one', kind: 'transfer', amountLyd: 100, phone: '01012345678', rateVersion: 1 }, 'test');
+const server = createApp(db, loadConfig({ databasePath: ':memory:', internetRequired: false, publicOrigin: '', secureCookie: false }));
+await listen(server, '127.0.0.1', 0);
+const base = 'http://127.0.0.1:' + (server.address() as AddressInfo).port;
+const browser = await chromium.launch({ executablePath: 'C:/Program Files/Google/Chrome/Application/chrome.exe' });
+try {
+  const mobile = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  await mobile.addCookies([{ name: 'abdo_session', value: createSession(db, clients[0].id, '1', 12).token, url: base }]);
+  const page = await mobile.newPage();
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  await page.goto(base + '/vodafone');
+  await expect(page.getByRole('button', { name: 'متابعة العمليات ←' })).toBeVisible();
+  await page.getByRole('button', { name: 'متابعة العمليات ←' }).click();
+  await expect(page.locator('.vf-customer-entry')).toBeHidden();
+  await expect(page.getByRole('button', { name: '→ العودة إلى حوالة جديدة' })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.vf-customer-entry')).toBeVisible();
+  await page.getByRole('button', { name: 'السجل', exact: true }).click();
+  await expect(page.locator('.vf-mobile-history-card')).toHaveCount(1);
+  await expect(page.locator('.vf-history-desktop')).toBeHidden();
+  await page.getByRole('button', { name: 'بحث', exact: true }).click();
+  await page.getByRole('button', { name: 'عرض النتائج' }).click();
+  await expect(page.locator('.vf-mobile-history-card')).toHaveCount(1);
+  await page.getByRole('button', { name: 'من وإلى' }).click();
+  await page.locator('input[type=date]').first().fill('2000-01-01');
+  await page.locator('input[type=date]').last().fill('2000-01-31');
+  await page.getByRole('button', { name: 'عرض النتائج' }).click();
+  await expect(page.locator('.vf-client-history > p').filter({ hasText: 'لا توجد عمليات' })).toBeVisible();
+  await page.goBack();
+  await expect(page.locator('.vf-mobile-history-card')).toHaveCount(1);
+  assert.deepEqual(errors, []);
+  const desktop = await browser.newContext({ viewport: { width: 1366, height: 768 } });
+  await desktop.addCookies([{ name: 'abdo_session', value: createSession(db, admin.id, '1', 12).token, url: base }]);
+  const manager = await desktop.newPage();
+  await manager.goto(base + '/erp');
+  await manager.getByRole('button', { name: 'استلامات تحويلات فودافون كاش', exact: true }).click();
+  await manager.getByRole('button', { name: 'بحث بالتاريخ' }).click();
+  await manager.getByRole('button', { name: 'عرض النتائج' }).click();
+  await expect(manager.locator('.vf-date-search .vf-request')).toHaveCount(1);
+  assert.equal(await manager.getByRole('button', { name: 'طلبات الإيداع السابقة' }).count(), 0);
+} finally {
+  await browser.close();
+  server.close();
+  db.close();
+}

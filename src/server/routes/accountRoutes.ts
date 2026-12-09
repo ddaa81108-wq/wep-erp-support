@@ -1,3 +1,4 @@
+import { accountTypeSql } from '../security/accountType.ts';
 import { randomUUID } from 'node:crypto';
 import { emitEvent } from '../domain/customerTransactionSupport.ts';
 import { latestEventSequence } from '../events.ts';
@@ -31,6 +32,7 @@ import { beginMfa, confirmMfa, consumeMfaChallenge, createMfaChallenge, hasMfa, 
 import { forbidden } from '../http/errors.ts';
 import {
   clearSessionCookie,
+  isVodafonePortal,
   createSession,
   revokeSession,
   rotateCsrfToken,
@@ -63,9 +65,10 @@ function finishLogin(context: AccountRouteContext, userId: string) {
   const row = database.prepare('SELECT * FROM users WHERE id=?').get(userId)!;
   const session = createSession(database, userId, String(request.headers['x-client-api-version'] ?? API_VERSION), config.sessionHours,
     { remoteAddress: remoteAddress(request), userAgent: String(request.headers['user-agent'] ?? '') });
-  setSessionCookie(response, session.token, session.expiresAt, config.secureCookie);
+  const vodafone = row.account_type === 'vodafone_customer';
+  setSessionCookie(response, session.token, session.expiresAt, config.secureCookie, vodafone);
   // Keep both cookies when clearing the short-lived challenge.
-  response.setHeader('Set-Cookie', [String(response.getHeader('Set-Cookie')),
+  if (!vodafone) response.setHeader('Set-Cookie', [String(response.getHeader('Set-Cookie')),
     `${MFA_COOKIE}=; Path=/api/auth; HttpOnly; SameSite=Lax; Max-Age=0${config.secureCookie ? '; Secure' : ''}`]);
   const permissions = database.prepare('SELECT permission FROM user_permissions WHERE user_id=? AND allowed=1 ORDER BY permission')
     .all(userId).map(item => String(item.permission));
@@ -211,7 +214,7 @@ export async function routePublicAccount(context: AccountRouteContext) {
     }
     const row = database.prepare(`
       SELECT u.id, u.username, u.display_name, u.password_hash, u.role, u.is_owner, u.is_active,
-        u.must_change_password, u.password_login_enabled,
+        u.must_change_password, u.password_login_enabled, ${accountTypeSql(database)} AS account_type,
         o.status AS organization_status, b.is_active AS branch_is_active
       FROM users u
       JOIN organizations o ON o.id = u.organization_id
@@ -231,7 +234,7 @@ export async function routePublicAccount(context: AccountRouteContext) {
     }
     if (!row || Number(row.is_active) !== 1 || Number(row.password_login_enabled) !== 1
       || String(row.organization_status) !== 'active' || Number(row.branch_is_active) !== 1
-      || !passwordValid) {
+      || !passwordValid || (row.account_type === 'vodafone_customer') !== isVodafonePortal(request)) {
       recordLoginFailure(database, username, address);
       throw new HttpError(401, 'INVALID_CREDENTIALS', 'اسم المستخدم أو كلمة المرور غير صحيحة.');
     }
@@ -292,7 +295,7 @@ export async function routeAuthenticatedAccount(
   }
   if (method === 'POST' && url.pathname === '/api/auth/logout') {
     revokeSession(database, user);
-    clearSessionCookie(response, config.secureCookie);
+    clearSessionCookie(response, config.secureCookie, user.accountType === 'vodafone_customer');
     sendJson(response, 200, { ok: true, data: { loggedOut: true } });
     return true;
   }

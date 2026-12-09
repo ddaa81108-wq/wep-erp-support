@@ -69,7 +69,7 @@ test('admin-created customer is card-bound, idempotent, credential-safe and forc
         method: 'POST',
         headers: {
           'content-type': 'application/json',
-          'x-client-api-version': '1',
+          'x-client-api-version': '1', 'x-abdo-portal': 'vodafone',
           cookie,
           'x-csrf-token': csrf,
         },
@@ -78,7 +78,7 @@ test('admin-created customer is card-bound, idempotent, credential-safe and forc
       return {
         status: response.status,
         body: (await response.json()) as any,
-        cookie: response.headers.get('set-cookie')?.match(/abdo_session=([^;]+)/)?.[1],
+        cookie: response.headers.get('set-cookie')?.match(/abdo_vodafone_session=([^;]+)/)?.[1],
       };
     }
     const login = await post('/api/auth/login', {
@@ -87,9 +87,9 @@ test('admin-created customer is card-bound, idempotent, credential-safe and forc
     });
     assert.equal(login.status, 200);
     assert.equal(login.body.data.user.mustChangePassword, true);
-    const cookie = 'abdo_session=' + login.cookie,
+    const cookie = 'abdo_vodafone_session=' + login.cookie,
       csrf = login.body.data.csrfToken;
-    const denied = await fetch(base + '/api/vodafone/me', { headers: { cookie } });
+    const denied = await fetch(base + '/api/vodafone/me', { headers: { cookie, 'x-abdo-portal': 'vodafone' } });
     assert.equal(denied.status, 403);
     assert.equal((await denied.json()).error.code, 'PASSWORD_CHANGE_REQUIRED');
     const extra = createSession(db, id, '1', 12);
@@ -115,11 +115,11 @@ test('admin-created customer is card-bound, idempotent, credential-safe and forc
       ).status,
       200,
     );
-    const me = await fetch(base + '/api/vodafone/me', { headers: { cookie } });
+    const me = await fetch(base + '/api/vodafone/me', { headers: { cookie, 'x-abdo-portal': 'vodafone' } });
     assert.equal(me.status, 200);
     assert.equal((await me.json()).data.balanceUnits, 75);
     assert.equal(
-      (await fetch(base + '/api/me', { headers: { cookie: 'abdo_session=' + extra.token } })).status,
+      (await fetch(base + '/api/me', { headers: { cookie: 'abdo_vodafone_session=' + extra.token, 'x-abdo-portal': 'vodafone' } })).status,
       401,
     );
     assert.equal(

@@ -1,11 +1,13 @@
+import { useState } from 'react';
 import { uiText } from '../../i18n/language.ts';
 import type { PersonalVaultController } from './usePersonalVault.ts';
 
 export function PersonalPasswordSettings({ vault }: { vault: PersonalVaultController }) {
+  const [expanded, setExpanded] = useState(false);
   return (
-    <details className="pv-panel pv-password-settings">
+    <details className="pv-panel pv-password-settings" onToggle={(event) => setExpanded(event.currentTarget.open)}>
       <summary>{uiText('تغيير كلمة مرور القسم الخاص')}</summary>
-      <form
+      {expanded && <form
         className="pv-password-form"
         autoComplete="off"
         onSubmit={(event) => {
@@ -44,7 +46,7 @@ export function PersonalPasswordSettings({ vault }: { vault: PersonalVaultContro
         <button disabled={vault.busy || vault.pending} type="submit">
           {uiText('حفظ كلمة المرور وقفل القسم')}
         </button>
-      </form>
+      </form>}
     </details>
   );
 }

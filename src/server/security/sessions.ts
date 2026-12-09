@@ -6,6 +6,11 @@ import { unauthorized } from '../http/errors.ts';
 import { accountTypeSql } from './accountType.ts';
 
 export const SESSION_COOKIE = 'abdo_session';
+const VODAFONE_SESSION_COOKIE = 'abdo_vodafone_session';
+
+export function isVodafonePortal(request: IncomingMessage) {
+  return request.headers['x-abdo-portal'] === 'vodafone';
+}
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');
 
@@ -61,19 +66,20 @@ export function setSessionCookie(
   token: string,
   expiresAt: string,
   secure: boolean,
+  vodafone = false,
 ) {
   const securePart = secure ? '; Secure' : '';
   response.setHeader(
     'Set-Cookie',
-    `${SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Expires=${new Date(expiresAt).toUTCString()}${securePart}`,
+    `${vodafone ? VODAFONE_SESSION_COOKIE : SESSION_COOKIE}=${token}; Path=/; HttpOnly; SameSite=Strict; Expires=${new Date(expiresAt).toUTCString()}${securePart}`,
   );
 }
 
-export function clearSessionCookie(response: ServerResponse, secure: boolean) {
+export function clearSessionCookie(response: ServerResponse, secure: boolean, vodafone = false) {
   const securePart = secure ? '; Secure' : '';
   response.setHeader(
     'Set-Cookie',
-    `${SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${securePart}`,
+    `${vodafone ? VODAFONE_SESSION_COOKIE : SESSION_COOKIE}=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0${securePart}`,
   );
 }
 
@@ -90,7 +96,8 @@ export function authenticate(
   database: AppDatabase,
   request: IncomingMessage,
 ): AuthenticatedUser | null {
-  const token = cookieValue(request, SESSION_COOKIE);
+  const vodafone = isVodafonePortal(request);
+  const token = cookieValue(request, vodafone ? VODAFONE_SESSION_COOKIE : SESSION_COOKIE);
   if (!token) return null;
   const tokenHash = sha256(token);
   const row = database.prepare(`
@@ -106,7 +113,8 @@ export function authenticate(
     JOIN branches b ON b.id = u.home_branch_id AND b.organization_id = o.id
     WHERE s.token_hash = ? AND s.revoked_at IS NULL
   `).get(tokenHash) as Record<string, unknown> | undefined;
-  if (!row || Number(row.is_active) !== 1 || String(row.organization_status) !== 'active'
+  if (!row || (row.account_type === 'vodafone_customer') !== vodafone ||
+    Number(row.is_active) !== 1 || String(row.organization_status) !== 'active'
     || Number(row.branch_is_active) !== 1 || String(row.expires_at) <= nowIso()) {
     return null;
   }

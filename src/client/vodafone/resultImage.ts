@@ -3,7 +3,8 @@ import type { VodafoneReceipt } from '../../shared/vodafone.ts';
 export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
   await document.fonts.ready;
   const canvas = document.createElement('canvas');
-  const scale = 240 / 900;
+  // Export at the design resolution so numbers remain legible when shared or zoomed.
+  const scale = 1;
   const measure = canvas.getContext('2d');
   if (!measure) throw new Error('تعذر إنشاء الصورة.');
   measure.font = '700 30px Cairo,Arial';
@@ -22,8 +23,8 @@ export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
       ? Math.max(0, reasonLines.length - 1) * 38
       : Math.max(0, (data.senders?.length ?? 1) - 1) * 180;
   const baseHeight = 1500 + extra;
-  canvas.width = 240;
-  canvas.height = 400 + Math.ceil(extra * scale);
+  canvas.width = 900;
+  canvas.height = 1500 + Math.ceil(extra * scale);
   const height = canvas.height / scale,
     vertical = height / baseHeight;
   const ctx = canvas.getContext('2d');
@@ -65,15 +66,17 @@ export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
     ['رقم المستلم', data.recipientPhone],
     ['المبلغ', new Intl.NumberFormat('en-US').format(data.amountEgp)],
   ];
+  const senderLabel = (phone: string) => {
+    const tail = phone.length >= 11 ? phone.slice(-4) : phone;
+    return `01${'•'.repeat(5)}${tail}`;
+  };
   if (success && data.senders?.length) {
-    for (const sender of data.senders) rows.push(['رقم المرسل · ' + sender.amountEgp, sender.phone]);
+    for (const sender of data.senders) rows.push(['رقم المرسل · ' + sender.amountEgp, senderLabel(sender.phone)]);
   } else if (success)
     rows.push([
       'رقم المرسل',
       data.senderPhone
-        ? data.senderPhone.length === 4
-          ? 'آخر 4 أرقام: ' + data.senderPhone
-          : data.senderPhone
+        ? senderLabel(data.senderPhone)
         : 'غير مسجل في العملية السابقة',
     ]);
   if (!success) rows.push(['سبب الإلغاء', data.reason || 'لم تتم العملية']);

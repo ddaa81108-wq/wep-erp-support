@@ -46,7 +46,7 @@ test('customer login accepts digits and usernames without @ or domain, without c
       assert.equal((await createClientAccount(db, admin, input, 'retry')).account.id, created.account.id);
       const res = await fetch(base + '/api/auth/login', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', 'X-Client-Api-Version': '1' },
+        headers: { 'Content-Type': 'application/json', 'X-Client-Api-Version': '1', 'X-Abdo-Portal': 'vodafone' },
         body: JSON.stringify({ username: login, password: 'SyntheticTemp123!' }),
       });
       assert.equal(res.status, 200);

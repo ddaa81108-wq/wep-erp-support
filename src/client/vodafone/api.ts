@@ -30,10 +30,10 @@ export const vfApi = {
       { signal: AbortSignal.timeout(15_000) },
     ),
   profile: () => request<VodafoneProfile>('/api/vodafone/me'),
-  list: (before?: string, kind?: 'transfer' | 'payment') =>
+  list: (before?: string, kind?: 'transfer' | 'payment', from?: string, to?: string) =>
     request<RequestPage>(
       '/api/vodafone/requests?' +
-        new URLSearchParams({ ...(before ? { before } : {}), ...(kind ? { kind } : {}) }).toString(),
+        new URLSearchParams({ ...(before ? { before } : {}), ...(kind ? { kind } : {}), ...(from ? { from } : {}), ...(to ? { to } : {}) }).toString(),
     ),
   detail: (id: string) => request<VodafoneRequest>('/api/vodafone/requests/' + encodeURIComponent(id)),
   depositCollections: (id: string) =>
