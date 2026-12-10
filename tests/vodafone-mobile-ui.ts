@@ -139,6 +139,8 @@ try {
     'test',
   );
   assert.equal(profile(db, clients[0]).balanceUnits, 96);
+  await a.reload();
+  await a.getByRole('button', { name: 'استلامات تحويلات فودافون كاش', exact: true }).click({ timeout: 15_000 });
   await a.getByRole('button', { name: 'طلبات الإيداع السابقة', exact: true }).click();
   await a.getByRole('button', { name: 'مراجعة الطلب', exact: true }).click();
   await dialog.locator('input[type=checkbox]').check();

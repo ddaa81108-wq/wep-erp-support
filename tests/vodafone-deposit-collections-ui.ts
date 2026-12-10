@@ -53,6 +53,8 @@ try {
       await c.screenshot({ path: resolve(shots, 'customer-rate.png') });
       f.payment('legacy-collection-ui');
       await c.getByRole('button', { name: 'كشف الحساب', exact: true }).click();
+      await a.reload();
+      await a.getByRole('button', { name: 'استلامات تحويلات فودافون كاش', exact: true }).click({ timeout: 15_000 });
       await a.getByRole('button', { name: 'طلبات الإيداع السابقة', exact: true }).click();
       const row = a.locator('.vf-request');
       await expect(row).toHaveCount(1);

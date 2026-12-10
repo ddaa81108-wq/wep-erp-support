@@ -93,6 +93,8 @@ try {
   // Legacy claims remain reviewable, while customers now read their real ledger.
   submitRequest(db, clients[0], { requestId: 'legacy-ui-payment', kind: 'payment', amountLyd: 30 }, 'test');
   await c.getByRole('button', { name: 'كشف الحساب', exact: true }).click();
+  await a.reload();
+  await a.getByRole('button', { name: 'استلامات تحويلات فودافون كاش', exact: true }).click({ timeout: 15_000 });
   await a.getByRole('button', { name: 'طلبات الإيداع السابقة', exact: true }).click();
   await expect(a.getByRole('button', { name: 'مراجعة الطلب' })).toHaveCount(1);
   await a.getByRole('button', { name: 'مراجعة الطلب' }).click();

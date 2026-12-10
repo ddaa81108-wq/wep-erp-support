@@ -30,18 +30,23 @@ export function VodafoneAdmin({ user }: { user: User }) {
       rateMicros: null,
       version: 0,
     });
-  const [tab, setTab] = useState<'transfers' | 'statement' | 'accounts' | 'rate' | 'provider' | 'search'>(
+  const [hasLegacyDeposits, setHasLegacyDeposits] = useState(false);
+  const [tab, setTab] = useState<'transfers' | 'deposits' | 'statement' | 'accounts' | 'rate' | 'provider' | 'search'>(
       'transfers',
     ),
     [selected, setSelected] = useState<VodafoneRequest | null>(null),
     [error, setError] = useState('');
   const [loadedKind, setLoadedKind] = useState<string | null>(null);
 
-  const kind = 'transfer' as const;
+  const kind = tab === 'deposits' ? 'payment' : 'transfer';
   const readSequence = useRef(0);
   const refresh = useCallback(async () => {
     const sequence = ++readSequence.current;
-    const [page, a, r] = await Promise.all([vfApi.list(undefined, kind), vfApi.accounts(), vfApi.rate()]);
+    const pageRequest = vfApi.list(undefined, kind);
+    const [page, a, r, legacy] = await Promise.all([
+      pageRequest, vfApi.accounts(), vfApi.rate(),
+      kind === 'payment' ? pageRequest : vfApi.list(undefined, 'payment'),
+    ]);
     if (sequence !== readSequence.current) return;
     setItems(page.items);
     setLoadedKind(kind);
@@ -49,6 +54,7 @@ export function VodafoneAdmin({ user }: { user: User }) {
     setAccounts(a.items);
     setRate(r);
     setTiers(r.tiers);
+    setHasLegacyDeposits(legacy.items.length > 0);
     setError('');
   }, [kind]);
   const refreshAfterSave = async () => {
@@ -87,6 +93,9 @@ export function VodafoneAdmin({ user }: { user: User }) {
           كشف الحسابات
         </button>
         <button aria-pressed={tab === 'search'} onClick={() => setTab('search')}>بحث بالتاريخ</button>
+        {hasLegacyDeposits && <button aria-pressed={tab === 'deposits'} onClick={() => setTab('deposits')}>
+          طلبات الإيداع السابقة
+        </button>}
         <button aria-pressed={tab === 'accounts'} onClick={() => setTab('accounts')}>
           حسابات العملاء
         </button>
@@ -112,7 +121,7 @@ export function VodafoneAdmin({ user }: { user: User }) {
         </p>
       )}
       {tab === 'search' && <RequestDateSearch admin />}
-      {tab === 'transfers' && (
+      {(tab === 'transfers' || tab === 'deposits') && (
         <>
           <RequestRegister
             key={kind}
