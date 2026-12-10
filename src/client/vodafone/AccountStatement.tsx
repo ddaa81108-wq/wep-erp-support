@@ -11,10 +11,21 @@ export function AccountStatement({ accounts }: { accounts?: Account[] }) {
   const [error, setError] = useState('');
   const [more, setMore] = useState(false);
   const sequence = useRef(0);
+  const pageCount = useRef(1);
   const refresh = useCallback(async () => {
     const id = ++sequence.current;
     try {
-      const page = await vfApi.statement(customerId || undefined);
+      let page = await vfApi.statement(customerId || undefined);
+      for (let loaded = 1; loaded < pageCount.current && page.nextCursor; loaded++) {
+        if (id !== sequence.current) return;
+        const next = await vfApi.statement(customerId || undefined, page.nextCursor);
+        const existing = new Set(page.items.map((item) => item.id));
+        page = {
+          ...page,
+          nextCursor: next.nextCursor,
+          items: [...page.items, ...next.items.filter((item) => !existing.has(item.id))],
+        };
+      }
       if (id !== sequence.current) return;
       setData(page);
       setError('');
@@ -26,6 +37,7 @@ export function AccountStatement({ accounts }: { accounts?: Account[] }) {
     sequence.current++;
   }, []);
   useEffect(() => {
+    pageCount.current = 1;
     setData(null);
     void refresh();
     return invalidate;
@@ -43,24 +55,10 @@ export function AccountStatement({ accounts }: { accounts?: Account[] }) {
   });
   async function loadMore() {
     if (!data?.nextCursor || more) return;
-    const id = sequence.current;
+    pageCount.current++;
     setMore(true);
     try {
-      const next = await vfApi.statement(customerId || undefined, data.nextCursor);
-      if (id !== sequence.current) return;
-      setData(
-        (old) =>
-          old && {
-            ...next,
-            items: [
-              ...old.items,
-              ...next.items.filter((row) => !old.items.some((item) => item.id === row.id)),
-            ],
-          },
-      );
-      setError('');
-    } catch (e) {
-      if (id === sequence.current) setError(String(e));
+      await refresh();
     } finally {
       setMore(false);
     }
