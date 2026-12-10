@@ -1,4 +1,5 @@
 import { startAhramPayWorker } from './vodafone/ahrampay/worker.ts';
+import { routeVodafoneHost } from './http/vodafoneHost.ts';
 import {
   startDatabaseActivity,
   databaseActivity,
@@ -58,6 +59,7 @@ async function route(
 ) {
   const method = request.method ?? 'GET';
   const url = new URL(request.url ?? '/', `http://${request.headers.host ?? 'localhost'}`);
+  if (routeVodafoneHost(request, response, url)) return;
 
   if ((method === 'GET' || method === 'HEAD') && !url.pathname.startsWith('/api/')) {
     if (await serveWebAsset(url.pathname, response, request)) return;

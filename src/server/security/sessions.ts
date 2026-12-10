@@ -4,12 +4,13 @@ import type { AppDatabase } from '../db/database.ts';
 import { nowIso } from '../db/database.ts';
 import { unauthorized } from '../http/errors.ts';
 import { accountTypeSql } from './accountType.ts';
+import { isVodafoneHost } from '../http/vodafoneHost.ts';
 
 export const SESSION_COOKIE = 'abdo_session';
 const VODAFONE_SESSION_COOKIE = 'abdo_vodafone_session';
 
 export function isVodafonePortal(request: IncomingMessage) {
-  return request.headers['x-abdo-portal'] === 'vodafone';
+  return isVodafoneHost(request) || request.headers['x-abdo-portal'] === 'vodafone';
 }
 
 const sha256 = (value: string) => createHash('sha256').update(value).digest('hex');

@@ -2,6 +2,7 @@ import { submitRequest } from '../src/server/vodafone/commands.ts';
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import type { AddressInfo } from 'node:net';
+import { get } from 'node:http';
 import { randomUUID } from 'node:crypto';
 import { vodafoneFixture, testProof } from './helpers/vodafoneFixture.ts';
 import { createApp, listen } from '../src/server/app.ts';
@@ -38,6 +39,26 @@ test('VF HTTP: cookie/CSRF, 20 simultaneous retries, private evidence and scoped
     return { response, body: (await response.json()) as { data: any; error?: any } };
   }
   try {
+    const cashHost = { host: 'cash.vip2100.com' };
+    const cashGet = (path: string, cookie?: string) => new Promise<{
+      status?: number; location?: string; body: string;
+    }>((resolve, reject) => {
+      get(base + path, { headers: { ...cashHost, ...(cookie ? { cookie } : {}) } }, (res) => {
+        res.setEncoding('utf8');
+        let body = '';
+        res.on('data', (chunk) => { body += chunk; });
+        res.on('end', () => resolve({ status: res.statusCode, location: res.headers.location, body }));
+        res.on('error', reject);
+      }).on('error', reject);
+    });
+    const entry = await cashGet('/?vfInvite=example');
+    assert.equal(entry.status, 302);
+    assert.equal(entry.location, '/vodafone?vfInvite=example');
+    for (const path of ['/erp', '/api/customers', '/api/vodafone/admin/accounts']) {
+      assert.equal((await cashGet(path)).status, 404);
+    }
+    const cashProfile = await cashGet('/api/me', 'abdo_vodafone_session=' + sessions[1].token);
+    assert.equal(JSON.parse(cashProfile.body).data.user.id, clients[0].id);
     assert.equal((await fetch(base + '/api/vodafone/me')).status, 401);
     for (const path of [
       '/api/customers',
