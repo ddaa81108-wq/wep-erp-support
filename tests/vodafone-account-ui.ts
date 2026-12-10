@@ -83,7 +83,7 @@ try {
   await p.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
   await expect(p.getByRole('heading', { name: 'غيّر كلمة المرور المؤقتة', exact: true })).toBeVisible();
   await p.screenshot({ path: resolve(shots, 'first-login-change.png'), animations: 'disabled' });
-  assert.equal((await client.request.get(base + '/api/vodafone/me')).status(), 403);
+  assert.equal((await client.request.get(base + '/api/vodafone/me', { headers: { 'x-abdo-portal': 'vodafone' } })).status(), 403);
   await p.locator('[name=currentPassword]').fill('SyntheticTemp123!');
   await p.locator('[name=newPassword]').fill('PrivateCustomer456!');
   await p.locator('[name=confirm]').fill('PrivateCustomer456!');

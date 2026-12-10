@@ -76,7 +76,7 @@ try {
       }
       const requestId = String(f.db.prepare('SELECT id FROM vf_requests').get()!.id);
       assert.equal(
-        (await cc.request.get(base + '/api/vodafone/admin/requests/' + requestId + '/collections')).status(),
+        (await cc.request.get(base + '/api/vodafone/admin/requests/' + requestId + '/collections', { headers: { 'x-abdo-portal': 'vodafone' } })).status(),
         403,
       );
       let lost = true;

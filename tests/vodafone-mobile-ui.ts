@@ -56,7 +56,7 @@ try {
   await a.screenshot({ path: resolve(shots, 'admin-account-tier.png') });
   await p.goto(base + '/vodafone');
   await expect(p.locator('.vf-client-rate strong')).toContainText('5.1');
-  const me = await (await context.request.get(base + '/api/vodafone/me')).json();
+  const me = await (await context.request.get(base + '/api/vodafone/me', { headers: { 'x-abdo-portal': 'vodafone' } })).json();
   assert.ok(!JSON.stringify(me.data).includes('priceTier'));
   assert.ok(!(await p.locator('body').innerText()).includes('المستوى'));
   await p.locator('[name=phone]').fill('٠١٠١٢٣٤٥٦٧٨');

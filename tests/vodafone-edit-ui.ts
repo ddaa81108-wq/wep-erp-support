@@ -37,6 +37,7 @@ try {
   await c.locator('[name=phone]').fill('01011111111');
   await c.locator('[name=amountEgp]').fill('1045');
   await c.getByRole('button', { name: 'إرسال الحوالة', exact: true }).click();
+  await c.getByRole('button', { name: 'متابعة العمليات ←', exact: true }).click();
   await expect(
     c.locator('.vf-latest').getByRole('button', { name: 'تعديل الحوالة', exact: true }),
   ).toBeVisible();
@@ -70,7 +71,7 @@ try {
   await expect(a.locator('.vf-request')).toContainText('01111111111');
   await expect(a.locator('.vf-request')).toContainText('2,090');
   await c.getByRole('button', { name: 'السجل', exact: true }).click();
-  await c.locator('.vf-row-actions').getByRole('button', { name: 'تعديل الحوالة', exact: true }).click();
+  await c.locator('.vf-mobile-history-card:visible').getByRole('button', { name: 'تعديل', exact: true }).click();
   // Administrative execution races a customer who already opened the edit form.
   await edit.locator('[name=amountEgp]').fill('3135');
   const decision = a.getByRole('dialog', { name: 'مراجعة طلب فودافون' });
@@ -81,7 +82,7 @@ try {
   assert.equal(db.prepare('SELECT egp_units FROM vf_requests').get()!.egp_units, 2090);
   await edit.getByRole('button', { name: 'إغلاق', exact: true }).click();
   await expect(
-    c.locator('.vf-row-actions').getByRole('button', { name: 'تعديل الحوالة', exact: true }),
+    c.locator('.vf-mobile-history-card:visible').getByRole('button', { name: 'تعديل', exact: true }),
   ).toHaveCount(0);
   const editor = await prepareTransferCompletion(a, a.locator('.vf-request'), '1234');
   await editor.getByRole('button', { name: 'تأكيد نجاح الحوالة', exact: true }).click();
@@ -92,9 +93,9 @@ try {
   await other.addCookies([
     { name: 'abdo_vodafone_session', value: createSession(db, clients[1].id, '1', 12).token, url: base },
   ]);
-  assert.equal((await other.request.get(base + '/api/vodafone/requests/' + id)).status(), 404);
+  assert.equal((await other.request.get(base + '/api/vodafone/requests/' + id, { headers: { 'x-abdo-portal': 'vodafone' } })).status(), 404);
   assert.equal(
-    (await cc.request.post(base + '/api/vodafone/requests/' + id + '/edit', { data: {} })).status(),
+    (await cc.request.post(base + '/api/vodafone/requests/' + id + '/edit', { data: {}, headers: { 'x-abdo-portal': 'vodafone' } })).status(),
     403,
   );
   // A LYD-origin quote loses a unit if blindly divided back. Note-only saves must preserve it.
@@ -103,6 +104,7 @@ try {
   await c.locator('[name=amountLyd]').fill('150');
   await expect(c.locator('[name=amountEgp]')).toHaveValue('783');
   await c.getByRole('button', { name: 'إرسال الحوالة', exact: true }).click();
+  await c.getByRole('button', { name: 'متابعة العمليات ←', exact: true }).click();
   await c.locator('.vf-latest').getByRole('button', { name: 'تعديل الحوالة', exact: true }).click();
   await expect(edit.locator('[name=amountEgp]')).toHaveValue('783');
   await expect(edit.locator('[name=amountLyd]')).toHaveValue('150');
