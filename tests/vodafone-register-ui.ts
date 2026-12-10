@@ -82,8 +82,8 @@ try {
   await downloadGeneratedReceipt(page, row(failed.id), resolve(dir, 'failed-result.png'));
   for (const file of ['successful-result.png', 'failed-result.png']) {
     const bytes = readFileSync(resolve(dir, file));
-    assert.equal(bytes.readUInt32BE(16), 240);
-    assert.equal(bytes.readUInt32BE(20), 400);
+    assert.equal(bytes.readUInt32BE(16), 900);
+    assert.equal(bytes.readUInt32BE(20), 1500);
     assert.ok(bytes.length > 1000);
   }
   const large = submitRequest(

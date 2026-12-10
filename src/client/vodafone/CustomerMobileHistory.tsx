@@ -16,7 +16,7 @@ export function CustomerMobileHistory({ items, onEdit }: { items: VodafoneReques
       <footer>
         <button type="button" aria-expanded={tracking === item.id} onClick={() => setTracking(tracking === item.id ? null : item.id)}>متابعة العملية</button>
         {item.canEdit && onEdit && <button type="button" onClick={() => onEdit(item)}>تعديل</button>}
-        {['completed', 'cancelled'].includes(item.status) && <button type="button" onClick={() => setReceipt(item)}>الوصل</button>}
+        {['completed', 'cancelled'].includes(item.status) && <button type="button" aria-label="الوصل / مشاركة" onClick={() => setReceipt(item)}>الوصل</button>}
       </footer>
       {tracking === item.id && <TransferProgress item={item} />}
     </article>)}

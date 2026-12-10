@@ -110,10 +110,10 @@ try {
   await expect(p.locator('.vf-customer-balance')).toContainText('96');
   await expect(p.locator('.vf-latest')).toContainText('تمت العملية');
   await p.getByRole('button', { name: 'السجل', exact: true }).click();
-  await expect(p.locator('.vf-register .vf-request')).toHaveCount(1);
+  await expect(p.locator('.vf-mobile-history-card:visible')).toHaveCount(1);
   await expect(p.getByRole('button', { name: 'الوصل / مشاركة', exact: true })).toBeVisible();
-  await p.locator('.vf-request').getByRole('button', { name: 'متابعة', exact: true }).click();
-  await expect(p.locator('.vf-tracking-row')).toContainText('تم اعتماد العملية');
+  await p.locator('.vf-mobile-history-card:visible').getByRole('button', { name: 'متابعة العملية', exact: true }).click();
+  await expect(p.locator('.vf-mobile-history-card:visible .vf-tracking')).toContainText('تم اعتماد العملية');
   for (const theme of ['light', 'dark']) {
     await p.evaluate((t) => (document.documentElement.dataset.theme = t), theme);
     await p.screenshot({

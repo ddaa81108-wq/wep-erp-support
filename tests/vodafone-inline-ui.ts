@@ -38,7 +38,7 @@ try {
       Object.defineProperty(window, 'receiptDraws', { value: draws });
       const fillText = CanvasRenderingContext2D.prototype.fillText;
       CanvasRenderingContext2D.prototype.fillText = function (text, x, y, maxWidth) {
-        if (this.canvas.width === 240) draws.push({ text, y });
+        if (this.canvas.width === 900) draws.push({ text, y });
         if (maxWidth === undefined) fillText.call(this, text, x, y);
         else fillText.call(this, text, x, y, maxWidth);
       };
@@ -114,7 +114,7 @@ try {
   await expect(viewer.getByRole('img')).toBeVisible();
   await expect
     .poll(() => viewer.getByRole('img').evaluate((el) => (el as HTMLImageElement).naturalWidth))
-    .toBe(240);
+    .toBe(900);
   const receiptDraws = await c.evaluate(
     () => (window as unknown as { receiptDraws: { text: string; y: number }[] }).receiptDraws,
   );
@@ -133,9 +133,9 @@ try {
       ctx.drawImage(img, 0, 0);
       return [
         [0, 0],
-        [239, 0],
-        [0, 399],
-        [239, 399],
+        [img.naturalWidth - 1, 0],
+        [0, img.naturalHeight - 1],
+        [img.naturalWidth - 1, img.naturalHeight - 1],
       ].every(([x, y]) => {
         const p = ctx.getImageData(x, y, 1, 1).data;
         return p[0] === 255 && p[1] === 255 && p[2] === 255 && p[3] === 255;
@@ -162,7 +162,7 @@ try {
   const download = c.waitForEvent('download');
   await viewer.getByRole('button', { name: 'مشاركة', exact: true }).click();
   await (await download).saveAs(resolve(shots, 'shared-success.png'));
-  assert.equal(readFileSync(resolve(shots, 'shared-success.png')).readUInt32BE(20), 400);
+  assert.equal(readFileSync(resolve(shots, 'shared-success.png')).readUInt32BE(20), 1500);
   await viewer.getByRole('button', { name: 'إغلاق', exact: true }).click();
   await c.getByRole('button', { name: 'حوالة جديدة', exact: true }).click();
   await c.locator('[name=phone]').fill('01111111111');
@@ -190,7 +190,7 @@ try {
   await expect(cancelledRow).toContainText('ملغاة');
   assert.equal(profile(db, clients[0]).balanceUnits, 100);
   await c.getByRole('button', { name: 'السجل', exact: true }).click();
-  const customerCancelled = c.locator('.vf-request').filter({ hasText: '01111111111' });
+  const customerCancelled = c.locator('.vf-mobile-history-card:visible').filter({ hasText: '01111111111' });
   await customerCancelled.getByRole('button', { name: 'الوصل / مشاركة', exact: true }).click();
   await expect(viewer.getByRole('img')).toBeVisible();
   await expect
