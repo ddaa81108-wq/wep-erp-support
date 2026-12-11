@@ -10,7 +10,6 @@ import { createApp, listen } from '../src/server/app.ts';
 import { loadConfig } from '../src/server/config.ts';
 import { createSession } from '../src/server/security/sessions.ts';
 import { profile } from '../src/server/vodafone/reads.ts';
-import { inviteClient } from '../src/server/vodafone/accounts.ts';
 import { createCustomer } from '../src/server/domain/customers.ts';
 const { db, admin, clients, cards } = await vodafoneFixture();
 const server = createApp(
@@ -114,11 +113,16 @@ try {
       ).body.customer as { id: string }
     ).id,
   );
-  const invite = inviteClient(db, admin, { customerId: card }, 'test');
-  const registration = await browser.newContext(),
-    r = await registration.newPage();
+  await a.getByRole('button', { name: 'حسابات العملاء', exact: true }).click();
+  await a.getByRole('textbox', { name: 'البحث عن كارت العميل' }).fill('عميل تسجيل تجريبي');
+  await a.getByRole('button', { name: 'بحث الكروت', exact: true }).click();
+  await a.getByLabel('الكارت المرتبط', { exact: true }).selectOption(card);
+  await a.getByRole('button', { name: 'إنشاء دعوة', exact: true }).click();
+  const invite = a.getByRole('textbox', { name: /رابط الدعوة للاستخدام مرة واحدة/ });
+  await expect(invite).toHaveValue(/\/vodafone\?vfInvite=/);
+  const r = await adminContext.newPage();
   r.on('pageerror', (e) => errors.push(e.message));
-  await r.goto(base + '/vodafone?vfInvite=' + invite.token);
+  await r.goto(await invite.inputValue());
   await r.locator('[name=displayName]').fill('عميل التسجيل');
   await r.locator('[name=username]').fill('vf-ui-register');
   await r.locator('[name=password]').fill('SyntheticRegister123!');
@@ -128,7 +132,8 @@ try {
   await r.locator('[name=password]').fill('SyntheticRegister123!');
   await r.getByRole('button', { name: 'تسجيل الدخول', exact: true }).click();
   await expect(r.getByText('حسابك بانتظار اعتماد الإدارة', { exact: true })).toBeVisible();
-  await a.getByRole('button', { name: 'حسابات العملاء', exact: true }).click();
+  await a.reload();
+  await a.getByRole('button', { name: 'حسابات العملاء', exact: true }).click({ timeout: 15_000 });
   await expect(a.getByRole('button', { name: 'اعتماد ربط الحساب', exact: true })).toHaveCount(1);
   await a.getByRole('button', { name: 'اعتماد ربط الحساب', exact: true }).click();
   await expect(r.locator('.vf-customer-balance')).toContainText('75');

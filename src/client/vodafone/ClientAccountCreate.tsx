@@ -10,10 +10,31 @@ export function ClientAccountCreate({ userId, onSaved }: { userId: string; onSav
     [login, setLogin] = useState(''),
     [password, setPassword] = useState(''),
     [searching, setSearching] = useState(false),
+    [inviting, setInviting] = useState(false),
+    [invite, setInvite] = useState(''),
     [error, setError] = useState(''),
     [message, setMessage] = useState('');
   const write = useSafeWrite(userId),
-    locked = searching || write.busy || !!write.pending;
+    locked = searching || inviting || write.busy || !!write.pending;
+  async function createInvite() {
+    if (locked || !selected) return;
+    setInviting(true);
+    setInvite('');
+    setError('');
+    try {
+      const { token } = await vfApi.write<{ token: string }>('admin/invites', { customerId: selected });
+      const origin = window.location.hostname === 'vip2100.com'
+        ? 'https://cash.vip2100.com'
+        : window.location.origin;
+      const link = new URL('/vodafone', origin);
+      link.searchParams.set('vfInvite', token);
+      setInvite(link.href);
+    } catch (error) {
+      setError(error instanceof Error ? error.message : 'تعذر إنشاء الدعوة.');
+    } finally {
+      setInviting(false);
+    }
+  }
   async function finish() {
     setPassword('');
     setMessage('تم إنشاء حساب ' + login + '؛ سيغيّر العميل كلمة المرور عند أول دخول.');
@@ -31,6 +52,7 @@ export function ClientAccountCreate({ userId, onSaved }: { userId: string; onSav
           try {
             setCards((await vfApi.cards(query)).items);
             setSelected('');
+            setInvite('');
           } catch (e) {
             setError(String(e));
           } finally {
@@ -79,6 +101,7 @@ export function ClientAccountCreate({ userId, onSaved }: { userId: string; onSav
                 setName(cards.find((c) => c.id === e.target.value)?.name ?? '');
                 setPassword('');
                 setMessage('');
+                setInvite('');
               }}
             >
               <option value="">ابحث ثم اختر الكارت</option>
@@ -152,6 +175,14 @@ export function ClientAccountCreate({ userId, onSaved }: { userId: string; onSav
           </button>
         </fieldset>
       </form>
+      <button type="button" disabled={locked || !selected} onClick={() => void createInvite()}>
+        {inviting ? 'جارٍ إنشاء الدعوة…' : 'إنشاء دعوة'}
+      </button>
+      {invite && <label>
+        رابط الدعوة للاستخدام مرة واحدة
+        <input value={invite} readOnly dir="ltr" onFocus={(event) => event.currentTarget.select()} />
+        <small>صالح لمدة ٧ أيام. بعد التسجيل، اعتمد ربط الحساب من قائمة العملاء.</small>
+      </label>}
       {(error || write.error) && <p role="alert">{error || write.error}</p>}
       {message && <p role="status">{message}</p>}
       {write.pending && (
