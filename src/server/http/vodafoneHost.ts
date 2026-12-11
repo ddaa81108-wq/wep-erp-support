@@ -10,15 +10,24 @@ const customerEndpoints = new Set([
 ]);
 
 export function routeVodafoneHost(request: IncomingMessage, response: ServerResponse, url: URL) {
+  const navigation = request.method === 'GET' || request.method === 'HEAD';
+  const portalPath = url.pathname === '/vodafone' || url.pathname === '/vodafone/';
+  if (request.headers.host?.toLowerCase() === 'vip2100.com' && navigation && portalPath) {
+    response.writeHead(302, {
+      Location: `https://${customerHost}/vodafone${url.search}`,
+      'Cache-Control': 'no-store',
+    });
+    response.end();
+    return true;
+  }
   if (!isVodafoneHost(request)) return false;
 
   if (url.pathname.startsWith('/api/')) {
     const portalApi = url.pathname.startsWith('/api/vodafone/')
       && !url.pathname.startsWith('/api/vodafone/admin/');
     if (portalApi || customerEndpoints.has(url.pathname)) return false;
-  } else if (request.method === 'GET' || request.method === 'HEAD') {
-    if (url.pathname === '/vodafone' || url.pathname === '/vodafone/' ||
-        url.pathname.startsWith('/assets/')) return false;
+  } else if (navigation) {
+    if (portalPath || url.pathname.startsWith('/assets/')) return false;
     if (url.pathname === '/') {
       response.writeHead(302, { Location: '/vodafone' + url.search, 'Cache-Control': 'no-store' });
       response.end();

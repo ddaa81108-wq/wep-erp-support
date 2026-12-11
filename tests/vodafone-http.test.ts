@@ -40,10 +40,10 @@ test('VF HTTP: cookie/CSRF, 20 simultaneous retries, private evidence and scoped
   }
   try {
     const cashHost = { host: 'cash.vip2100.com' };
-    const cashGet = (path: string, cookie?: string) => new Promise<{
+    const cashGet = (path: string, cookie?: string, host = cashHost.host) => new Promise<{
       status?: number; location?: string; body: string;
     }>((resolve, reject) => {
-      get(base + path, { headers: { ...cashHost, ...(cookie ? { cookie } : {}) } }, (res) => {
+      get(base + path, { headers: { host, ...(cookie ? { cookie } : {}) } }, (res) => {
         res.setEncoding('utf8');
         let body = '';
         res.on('data', (chunk) => { body += chunk; });
@@ -54,6 +54,13 @@ test('VF HTTP: cookie/CSRF, 20 simultaneous retries, private evidence and scoped
     const entry = await cashGet('/?vfInvite=example');
     assert.equal(entry.status, 302);
     assert.equal(entry.location, '/vodafone?vfInvite=example');
+    for (const path of ['/vodafone', '/vodafone/']) {
+      const legacy = await cashGet(path + '?vfInvite=example', undefined, 'vip2100.com');
+      assert.equal(legacy.status, 302);
+      assert.equal(legacy.location, 'https://cash.vip2100.com/vodafone?vfInvite=example');
+    }
+    const adminEntry = await cashGet('/erp', undefined, 'vip2100.com');
+    assert.equal(adminEntry.location, undefined);
     for (const path of ['/erp', '/api/customers', '/api/vodafone/admin/accounts']) {
       assert.equal((await cashGet(path)).status, 404);
     }
