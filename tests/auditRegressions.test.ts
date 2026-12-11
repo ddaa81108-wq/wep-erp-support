@@ -37,6 +37,8 @@ test('public HTTP redirects to a fixed HTTPS origin, forwarded HTTPS gets HSTS, 
     return { ...result, redirected };
   }
   assert.equal(check('vip2100.com','http').status, 308);
+  assert.equal(check('cash.vip2100.com', 'http', '/vodafone?vfInvite=example').headers.Location,
+    'https://cash.vip2100.com/vodafone?vfInvite=example');
   assert.equal(check('attacker.invalid','http','//attacker.invalid/x').headers.Location,'https://vip2100.com/attacker.invalid/x');
   assert.equal(check('vip2100.com','https').headers['Strict-Transport-Security'],'max-age=15552000');
   assert.equal(check('127.0.0.1:4310').redirected,false);

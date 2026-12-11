@@ -1,4 +1,5 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
+import { isVodafoneHost } from './vodafoneHost.ts';
 
 export function enforcePublicHttps(request: IncomingMessage, response: ServerResponse, publicOrigin?: string) {
   if (!publicOrigin) return false;
@@ -13,7 +14,8 @@ export function enforcePublicHttps(request: IncomingMessage, response: ServerRes
     response.setHeader('Strict-Transport-Security', 'max-age=15552000');
     return false;
   }
-  response.writeHead(308, { Location: origin.origin + '/' + (request.url ?? '/').replace(/^\/+/, ''), 'Cache-Control': 'no-store' });
+  const destination = isVodafoneHost(request) ? 'https://cash.vip2100.com' : origin.origin;
+  response.writeHead(308, { Location: destination + '/' + (request.url ?? '/').replace(/^\/+/, ''), 'Cache-Control': 'no-store' });
   response.end();
   return true;
 }
