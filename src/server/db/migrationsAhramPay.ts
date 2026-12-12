@@ -24,4 +24,25 @@ export const ahramPayMigrations: Migration[] = [
     name: 'ahrampay_private_settings',
     sql: `CREATE TABLE vf_provider_settings(organization_id TEXT PRIMARY KEY REFERENCES organizations(id), secret BLOB NOT NULL, updated_at TEXT NOT NULL);`,
   },
+  {
+    version: 72,
+    name: 'ahrampay_masked_sender_receipts',
+    sql: `
+DROP TRIGGER vf_completed_sender_required;
+CREATE TRIGGER vf_completed_sender_required
+BEFORE UPDATE OF status ON vf_requests
+WHEN NEW.status='completed' AND NEW.kind='transfer' AND NEW.sender_phone=''
+AND NOT EXISTS (
+  SELECT 1 FROM vf_provider_jobs j
+  WHERE j.request_id=NEW.id AND j.state='completed' AND j.invoice IS NOT NULL
+    AND json_extract(j.result_json,'$.invoice')=j.invoice
+    AND json_extract(j.result_json,'$.status')='completed'
+    AND json_extract(j.result_json,'$.amountEgp')=NEW.egp_units
+    AND json_array_length(j.result_json,'$.senders')=1
+    AND json_extract(j.result_json,'$.senders[0].amountEgp')=NEW.egp_units
+    AND json_extract(j.result_json,'$.senders[0].phone') GLOB '01[0125][0-9][*][*][*][*][0-9][0-9][0-9]'
+)
+BEGIN SELECT RAISE(ABORT,'vf_sender_required'); END;
+`,
+  },
 ];

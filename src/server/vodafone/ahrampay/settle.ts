@@ -84,7 +84,8 @@ export function settleAhramPay(db: AppDatabase, id: string, result: ProviderResu
       ).run(
         successful ? 'completed' : 'cancelled',
         ledger,
-        successful ? result.senders[0].phone : '',
+        // The provider receipt retains masked numbers; this legacy column accepts digits only.
+        successful && !result.senders[0].phone.includes('*') ? result.senders[0].phone : '',
         failed ? result.reason || 'تعذر التنفيذ لدى المزوّد' : '',
         now,
         id,

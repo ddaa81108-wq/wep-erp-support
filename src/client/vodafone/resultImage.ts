@@ -67,6 +67,7 @@ export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
     ['المبلغ', new Intl.NumberFormat('en-US').format(data.amountEgp)],
   ];
   const senderLabel = (phone: string) => {
+    if (/^01[0125]\d\*{4}\d{3}$/.test(phone)) return phone;
     const tail = phone.length >= 11 ? phone.slice(-4) : phone;
     return `01${'•'.repeat(5)}${tail}`;
   };

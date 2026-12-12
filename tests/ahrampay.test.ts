@@ -180,6 +180,29 @@ test('AhramPay adapter uses exact contract, private key header, no redirects and
   });
   assert.equal((calls[0].init.headers as Record<string, string>)['Idempotency-Key'], 'stable-key');
   assert.equal(calls[0].init.redirect, 'error');
+  const resultWithDirectionMarks = parseProviderResult({
+    status: 'success',
+    data: {
+      reference_id: 'ATT-1',
+      status: 'completed',
+      amount_egp: 100,
+      executed_numbers: [],
+      executor_number: '\u200e01011111111\u200e',
+    },
+  });
+  assert.equal(resultWithDirectionMarks.invoice, 'ATT-1');
+  assert.deepEqual(resultWithDirectionMarks.senders, [{ phone: '01011111111', amountEgp: 100 }]);
+  const masked = parseProviderResult({
+    status: 'success',
+    data: {
+      reference_id: 'ATT-2',
+      status: 'completed',
+      amount_egp: 100,
+      executed_numbers: [],
+      executor_number: '\u200e0101****111\u200e',
+    },
+  });
+  assert.deepEqual(masked.senders, [{ phone: '0101****111', amountEgp: 100 }]);
   assert.throws(() => createAhramPayAdapter('http://host', 'key'));
   assert.throws(() => createAhramPayAdapter('https://example.invalid', 'key'));
   assert.throws(() =>
@@ -336,7 +359,7 @@ test('AhramPay review resumes by invoice only; publication failures cannot reope
           return success;
         },
         async lookup() {
-          return success;
+          return { ...success, senders: [{ phone: '0101****111', amountEgp: success.amountEgp }] };
         },
       },
       () => {
@@ -346,6 +369,8 @@ test('AhramPay review resumes by invoice only; publication failures cannot reope
     assert.equal(posts, 0);
     assert.equal(profile(db, clients[0]).balanceUnits, 100);
     assert.equal(db.prepare('SELECT state FROM vf_provider_jobs').get()!.state, 'completed');
+    assert.equal(db.prepare('SELECT sender_phone FROM vf_requests WHERE id=?').get(item.id)!.sender_phone, '');
+    assert.equal(resultReceipt(db, clients[0], item.id).senders?.[0].phone, '0101****111');
   } finally {
     db.close();
   }

@@ -59,12 +59,12 @@ export function parseProviderResult(body: unknown): ProviderResult {
       throw new Error('PROVIDER_INVALID_SENDERS');
     return { phone: item.phone_number, amountEgp: Number(item.amount_egp) };
   });
-  if (
-    !senders.length &&
-    typeof data.executor_number === 'string' &&
-    /^(?:01[0125]\d{8}|\d{4})$/.test(data.executor_number)
-  )
-    senders.push({ phone: data.executor_number, amountEgp: Number(data.amount_egp) });
+  // AhramPay can wrap the executor number in left-to-right or right-to-left marks.
+  const executor = typeof data.executor_number === 'string'
+    ? data.executor_number.replace(/^[\u200e\u200f]+|[\u200e\u200f]+$/gu, '')
+    : '';
+  if (!senders.length && /^(?:01[0125]\d{8}|\d{4}|01[0125]\d\*{4}\d{3})$/.test(executor))
+    senders.push({ phone: executor, amountEgp: Number(data.amount_egp) });
   if (
     data.status === 'completed' &&
     (!senders.length || senders.reduce((n, p) => n + p.amountEgp, 0) !== data.amount_egp)
