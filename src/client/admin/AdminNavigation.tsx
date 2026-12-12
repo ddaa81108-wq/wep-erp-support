@@ -20,7 +20,7 @@ export function AdminNavigation({ active, open }: Props) {
   const cockpit = useCockpitAppearance();
   return (
     <nav>
-      <button className={active==='vodafone'?'active':''} onClick={()=>open('vodafone')} title="استلامات تحويلات فودافون كاش" aria-label="استلامات تحويلات فودافون كاش"><WalletCards size={20}/><span className="navigation-section-label">تحويلات فودافون</span></button>
+      <button className={active==='vodafone'?'active':''} onPointerEnter={() => preloadSection('vodafone')} onFocus={() => preloadSection('vodafone')} onPointerDown={() => preloadSection('vodafone')} onClick={()=>open('vodafone')} title="استلامات تحويلات فودافون كاش" aria-label="استلامات تحويلات فودافون كاش"><WalletCards size={20}/><span className="navigation-section-label">تحويلات فودافون</span></button>
       <button className={active === 'customers' ? 'active' : ''} onPointerEnter={() => preloadSection('customers')} onFocus={() => preloadSection('customers')} onPointerDown={() => preloadSection('customers')} title={uiText("قسم ديون العملاء")} aria-label={uiText("قسم ديون العملاء")} onClick={() => open('customers')}>
         <Users size={20} />
         <span className="navigation-section-label">{navigationSectionLabel('customers', uiText("قسم ديون العملاء"), cockpit)}</span></button>
