@@ -1,6 +1,26 @@
 .vf-customer-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .vf-mobile-follow-trigger, .vf-mobile-return, .vf-mobile-history { display: none; }
-.vf-completion-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.vf-portal .vf-completion-notice {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 4px 8px;
+  font-size: 0.875rem;
+}
+@media (min-width: 701px) {
+  .vf-portal .vf-completion-notice {
+    position: fixed;
+    inset-inline-end: 16px;
+    inset-block-end: 16px;
+    z-index: 5;
+  }
+}
+.vf-portal .vf-completion-notice > button {
+  min-height: 32px;
+  padding: 4px 8px;
+  font-size: inherit;
+}
 .vf-date-search { display: grid; gap: 12px; min-width: 0; }
 .vf-date-search header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .vf-date-search h2 { margin: 0; }
