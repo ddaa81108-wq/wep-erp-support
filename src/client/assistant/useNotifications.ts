@@ -1,10 +1,10 @@
 import { uiText, displayLocale } from '../i18n/language.ts';
+import { enqueueNotificationSpeech } from './notificationSpeech.ts';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { api, type NotificationItem, type NotificationPreferences } from '../api.ts';
 import { useRealtimeRefresh } from '../realtime/useRealtimeRefresh.ts';
 import { RefreshQueue } from '../realtime/queuedRefresh.ts';
 import { notificationSentence } from './notificationModel.ts';
-import { enqueueNotificationSpeech } from './notificationSpeech.ts';
 import {
   NOTIFICATION_REALTIME_TOPICS,
   NOTIFICATION_SAFETY_POLL_INTERVAL_MS,
@@ -92,13 +92,11 @@ export function useNotifications(enabled: boolean, speakForAccount?: (text: stri
         setAnnouncement(result.items[0]);
         if (announcementTimer.current) window.clearTimeout(announcementTimer.current);
         announcementTimer.current = window.setTimeout(() => setAnnouncement(null), 8_000);
-        if (preferencesRef.current.soundEnabled) void playNoticeTone();
-        if (preferencesRef.current.speechEnabled) {
+        if (speakForAccount && preferencesRef.current.soundEnabled) void playNoticeTone();
+        if (speakForAccount && preferencesRef.current.speechEnabled) {
           const text = notificationSentence(result.items[0]);
           try {
-            if (!speakForAccount?.(text)) {
-              enqueueNotificationSpeech(text, displayLocale, 1);
-            }
+            if (!speakForAccount(text)) enqueueNotificationSpeech(text, displayLocale, 1);
           } catch {
             // Optional speech must not invalidate successfully loaded notices.
           }

@@ -72,6 +72,10 @@ try {
   assert.equal(db.prepare('SELECT COUNT(*) n FROM vf_requests').get()!.n, 1);
   await expect(a.locator('.vf-request')).toHaveCount(1);
   await expect(o.locator('.vf-request')).toHaveCount(0);
+  const notifications = a.getByRole('button', { name: 'الإشعارات', exact: true });
+  await notifications.click();
+  await expect(a.locator('.notification-panel').getByText('عميل الاختبار 0 — حوالة فودافون كاش', { exact: true })).toBeVisible();
+  await notifications.click();
   const editor = await prepareTransferCompletion(a, a.locator('.vf-request'), '1234');
   let lostDecision = true;
   await a.route('**/api/vodafone/admin/requests/*', async (route) => {
@@ -87,6 +91,7 @@ try {
   await expect(editor).toHaveCount(0);
   await expect(c.locator('.vf-customer-balance')).toContainText('50');
   await c.getByRole('button', { name: 'السجل', exact: true }).click();
+  await expect(o.getByRole('button', { name: 'اطّلع على الوصل', exact: true })).toHaveCount(0);
   await expect(c.getByRole('button', { name: 'الوصل / مشاركة', exact: true })).toBeVisible();
   assert.equal(profile(db, clients[0]).balanceUnits, 50);
   // Legacy claims remain reviewable, while customers now read their real ledger.

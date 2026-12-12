@@ -109,6 +109,15 @@ try {
   await expect(editor).toHaveCount(0);
   await expect(p.locator('.vf-customer-balance')).toContainText('96');
   await expect(p.locator('.vf-latest')).toContainText('تمت العملية');
+  await p.getByRole('button', { name: 'اطّلع على الوصل', exact: true }).click();
+  const completionReceipt = p.getByRole('dialog', { name: 'وصل العملية', exact: true });
+  await expect(completionReceipt.getByRole('img')).toBeVisible();
+  await completionReceipt.getByRole('button', { name: 'إغلاق', exact: true }).click();
+  await p.getByRole('button', { name: 'متابعة العمليات ←', exact: true }).click();
+  await p.locator('.vf-latest-progress summary').first().click();
+  const mobileTracking = p.locator('.vf-latest-progress ol').first();
+  await expect(mobileTracking).toHaveCSS('flex-direction', 'column');
+  await expect(p.locator('.vf-latest-list')).toHaveCSS('max-height', 'none');
   await p.getByRole('button', { name: 'السجل', exact: true }).click();
   await expect(p.locator('.vf-mobile-history-card:visible')).toHaveCount(1);
   await expect(p.getByRole('button', { name: 'الوصل / مشاركة', exact: true })).toBeVisible();

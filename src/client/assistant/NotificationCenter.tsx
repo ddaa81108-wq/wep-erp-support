@@ -75,6 +75,7 @@ export function NotificationCenter({
           <div className="notification-actions">
             <button className="notification-mark-all" aria-label={uiText("تعليم الكل كمقروء")} disabled={!notifications.unreadCount} onClick={() => void notifications.markAllRead()}>
               <CheckCheck size={15} /> {uiText(" قراءة الكل")}</button>
+            {user.role === 'admin' && <>
             <button
               className="notification-toggle"
               disabled={!notifications.preferencesReady || notifications.preferencesSaving}
@@ -103,6 +104,7 @@ export function NotificationCenter({
               <MessageSquareText size={15} />
               <span>{uiText("النطق")}<strong>{!notifications.preferencesReady ? uiText("جارٍ التحميل…") : notifications.preferences.speechEnabled ? uiText("مفعّل") : uiText("متوقف")}</strong></span>
             </button>
+            </>}
           </div>
           {user.role === 'admin' && <AdminNotificationSpeech speech={speech} onToggle={setSpeechSettingsOpen} />}
           <BrowserPushControls />

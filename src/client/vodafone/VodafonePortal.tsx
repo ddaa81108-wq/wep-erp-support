@@ -13,6 +13,7 @@ import { TransferFields, transferQuote, type AmountSource } from './TransferFiel
 import { EditTransfer } from './EditTransfer.tsx';
 import { AccountStatement } from './AccountStatement.tsx';
 import { LatestRequests } from './LatestRequests.tsx';
+import { TransferCompletionNotice } from './TransferCompletionNotice.tsx';
 import { RequestDateSearch } from './RequestDateSearch.tsx';
 import './vodafone.css';
 import './customer-portal.css';
@@ -86,7 +87,7 @@ export function VodafonePortal({
     try {
       const p = await vfApi.profile();
       if (sequence !== readSequence.current) return;
-      if (p.status === 'active' && page !== 'statement') {
+      if (p.status === 'active') {
         const data = await vfApi.list(undefined, kind);
         if (sequence !== readSequence.current) return;
         setItems(data.items);
@@ -98,7 +99,7 @@ export function VodafonePortal({
     } catch (e) {
       setReadError(e instanceof Error ? e.message : 'تعذر تحديث البيانات.');
     }
-  }, [kind, page]);
+  }, [kind]);
   useEffect(() => {
     void refresh();
   }, [refresh]);
@@ -218,6 +219,7 @@ export function VodafonePortal({
         </section>
       ) : (
         <>
+          <TransferCompletionNotice key={user.id} userId={user.id} items={items} />
           <section className="vf-customer-balance" data-balance={Math.sign(profile.balanceUnits ?? 0)}>
             <div>
               <small>{profile.customerName}</small>

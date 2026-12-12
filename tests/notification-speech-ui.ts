@@ -179,6 +179,7 @@ try {
   await employeePage.goto(base + '/erp');
   await employeePage.getByRole('button', { name: 'الإشعارات', exact: true }).click();
   await expect(employeePage.locator('.admin-notification-speech')).toHaveCount(0);
+  await expect(employeePage.locator('.notification-toggle')).toHaveCount(0);
   assert.deepEqual(errors, []);
   assert.deepEqual(db.prepare('SELECT id,current_balance_units FROM customers ORDER BY id').all(), balances);
   console.log(

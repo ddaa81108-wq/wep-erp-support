@@ -77,6 +77,9 @@ function payrollSentence(item: NotificationItem, actor: string) {
 }
 
 export function notificationSentence(item: NotificationItem) {
+  if (item.action === 'vodafone.request.create' && item.details.kind === 'transfer') {
+    return `${item.actorName} — حوالة فودافون كاش`;
+  }
   const actor = actorText(item);
   if (item.action === 'purchases.entry.create' || item.action === 'purchases.entry.update') {
     return purchaseEntrySentence(item, actor);

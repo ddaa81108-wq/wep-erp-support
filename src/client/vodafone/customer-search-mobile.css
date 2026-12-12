@@ -1,5 +1,6 @@
 .vf-customer-nav { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 .vf-mobile-follow-trigger, .vf-mobile-return, .vf-mobile-history { display: none; }
+.vf-completion-notice { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 .vf-date-search { display: grid; gap: 12px; min-width: 0; }
 .vf-date-search header { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
 .vf-date-search h2 { margin: 0; }
@@ -16,6 +17,22 @@
   .vf-customer-body[data-mobile-view='entry'] .vf-customer-follow,
   .vf-customer-body[data-mobile-view='follow'] .vf-customer-entry { display: none; }
   .vf-customer-body .vf-customer-follow { min-width: 0; }
+  .vf-customer-body[data-mobile-view='follow'] .vf-latest-list {
+    max-height: none;
+    overflow: visible;
+  }
+  .vf-customer-body[data-mobile-view='follow'] .vf-tracking ol {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .vf-customer-body[data-mobile-view='follow'] .vf-tracking li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    text-align: start;
+  }
+  .vf-customer-body[data-mobile-view='follow'] .vf-tracking li > span { margin: 0; flex: 0 0 22px; }
+  .vf-customer-body[data-mobile-view='follow'] .vf-tracking li:not(:last-child)::after { display: none; }
   .vf-mobile-follow-trigger, .vf-mobile-return { display: block; width: 100%; margin-top: 10px; background: #173b4e !important; color: #fff !important; border-color: #b79a5e !important; font-weight: 700; }
   .vf-mobile-return { margin: 0 0 12px; }
   .vf-history-desktop { display: none; }

@@ -104,6 +104,8 @@ try {
   await expect.poll(() => profile(db, clients[0]).balanceUnits, { timeout: 15000 }).toBe(100);
   await expect(row).toContainText('تمت العملية');
   await expect(c.locator('.vf-customer-balance')).toHaveAttribute('data-balance', '1', { timeout: 15000 });
+  await c.getByRole('button', { name: 'اطّلع على الوصل', exact: true }).click();
+  await expect(c.getByRole('dialog', { name: 'وصل العملية' }).getByRole('img')).toBeVisible({ timeout: 30000 });
   await row.getByRole('button', { name: 'الوصل / مشاركة', exact: true }).click();
   await expect(a.getByRole('dialog', { name: 'وصل العملية' }).getByRole('img')).toBeVisible({
     timeout: 30000,
