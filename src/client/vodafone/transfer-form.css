@@ -92,3 +92,56 @@
   padding: 6px 10px;
   border-radius: 7px;
 }
+
+@media (max-width: 700px) {
+  .vf-customer-entry .vf-transfer-fields.vf-transfer-compact {
+    gap: 6px;
+  }
+  .vf-customer-entry .vf-transfer-compact > label,
+  .vf-customer-entry .vf-transfer-note {
+    justify-items: stretch;
+    text-align: start;
+    font-weight: 700;
+  }
+  .vf-customer-entry .vf-transfer-compact > label > span {
+    justify-content: flex-start;
+  }
+  .vf-customer-entry .vf-transfer-compact input,
+  .vf-customer-entry .vf-transfer-compact > label:first-child input,
+  .vf-customer-entry .vf-transfer-note textarea {
+    width: 100%;
+    border-radius: 9px;
+  }
+  .vf-customer-entry .vf-transfer-note textarea {
+    text-align: start;
+  }
+  .vf-customer-entry .vf-transfer-compact input {
+    text-align: center;
+    padding-inline: 12px;
+    font-variant-numeric: tabular-nums;
+  }
+  .vf-customer-entry .vf-transfer-compact input[name='amountEgp'],
+  .vf-customer-entry .vf-transfer-compact input[name='amountLyd'] {
+    border-color: #a7884c;
+    background: var(--vf-soft);
+    font-size: 1.15rem;
+    font-weight: 800;
+  }
+  .vf-customer-entry .vf-transfer-compact .vf-client-rate {
+    width: fit-content;
+    margin-inline: auto;
+    gap: 1px;
+  }
+  .vf-customer-entry .vf-transfer-compact .vf-rate-display {
+    gap: 10px;
+    color: var(--vf-ink);
+  }
+  .vf-customer-entry .vf-transfer-compact .vf-rate-value {
+    border-color: #a7884c;
+    border-radius: 999px;
+    padding-block: 3px;
+  }
+  .vf-customer-entry .vf-send {
+    width: 100%;
+  }
+}

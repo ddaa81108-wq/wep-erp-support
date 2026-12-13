@@ -55,7 +55,11 @@ try {
     [cc, clients[0]],
   ] as const)
     await ctx.addCookies([
-      { name: user.accountType === 'vodafone_customer' ? 'abdo_vodafone_session' : 'abdo_session', value: createSession(db, user.id, '1', 12).token, url: base },
+      {
+        name: user.accountType === 'vodafone_customer' ? 'abdo_vodafone_session' : 'abdo_session',
+        value: createSession(db, user.id, '1', 12).token,
+        url: base,
+      },
     ]);
   const a = await ac.newPage(),
     c = await cc.newPage();
@@ -105,13 +109,51 @@ try {
   await expect(row).toContainText('تمت العملية');
   await expect(c.locator('.vf-customer-balance')).toHaveAttribute('data-balance', '1', { timeout: 15000 });
   await c.getByRole('button', { name: 'اطّلع على الوصل', exact: true }).click();
-  await expect(c.getByRole('dialog', { name: 'وصل العملية' }).getByRole('img')).toBeVisible({ timeout: 30000 });
+  await expect(c.getByRole('dialog', { name: 'وصل العملية' }).getByRole('img')).toBeVisible({
+    timeout: 30000,
+  });
   await row.getByRole('button', { name: 'الوصل / مشاركة', exact: true }).click();
   await expect(a.getByRole('dialog', { name: 'وصل العملية' }).getByRole('img')).toBeVisible({
     timeout: 30000,
   });
   await a.screenshot({ path: join(shots, 'provider-split-receipt.png') });
   await c.screenshot({ path: join(shots, 'customer-completed.png') });
+  for (const [page, role] of [
+    [a, 'admin'],
+    [c, 'customer'],
+  ] as const) {
+    const receipt = page.getByRole('dialog', { name: 'وصل العملية' });
+    const image = receipt.getByRole('img');
+    const first = await image.getAttribute('src');
+    await expect(receipt.getByRole('heading')).toHaveText('وصل الدفعة 1 من 2');
+    for (const [part, amount] of [
+      [1, 600],
+      [2, 445],
+    ] as const) {
+      await receipt.getByRole('button', { name: `الدفعة ${part} · ${amount}`, exact: true }).click();
+      await expect(image).toBeVisible();
+      if (part === 2) assert.notEqual(await image.getAttribute('src'), first);
+      const [download] = await Promise.all([
+        page.waitForEvent('download'),
+        receipt.getByRole('button', { name: 'حفظ الصورة' }).click(),
+      ]);
+      assert.ok(download.suggestedFilename().endsWith(`-part-${part}.png`));
+      await page.evaluate(() => {
+        Object.defineProperty(navigator, 'canShare', { configurable: true, value: () => true });
+        Object.defineProperty(navigator, 'share', {
+          configurable: true,
+          value: async ({ files }: ShareData) => {
+            document.documentElement.dataset.sharedReceipt = files?.[0]?.name;
+          },
+        });
+      });
+      await receipt.getByRole('button', { name: 'مشاركة', exact: true }).click();
+      await expect(page.locator('html')).toHaveAttribute('data-shared-receipt', download.suggestedFilename());
+      await page.screenshot({ path: join(shots, `${role}-receipt-part-${part}.png`) });
+    }
+  }
+  await expect(row).toHaveCount(1);
+  assert.equal(profile(db, clients[0]).balanceUnits, 100);
   assert.equal(posts, 1);
   assert.deepEqual(errors, []);
   console.log(

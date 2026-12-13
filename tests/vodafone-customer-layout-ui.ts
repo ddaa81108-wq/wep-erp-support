@@ -76,12 +76,21 @@ try {
       const phone = form.locator('[name=phone]');
       const formBounds = (await form.boundingBox())!,
         phoneBounds = (await phone.boundingBox())!;
-      assert.ok(phoneBounds.width <= formBounds.width * 0.65, 'Recipient field is approximately half width');
+      const mobile = width <= 700;
+      assert.ok(
+        mobile ? phoneBounds.width >= formBounds.width * 0.95 : phoneBounds.width <= formBounds.width * 0.65,
+        'Recipient uses the available width on mobile and stays compact on desktop',
+      );
       assert.ok(
         Math.abs(phoneBounds.x + phoneBounds.width / 2 - formBounds.x - formBounds.width / 2) < 2,
         'Recipient centered',
       );
-      assert.equal(await phone.evaluate((el) => getComputedStyle(el).textAlign), 'center');
+      assert.ok(
+        await form
+          .locator('input')
+          .evaluateAll((inputs) => inputs.every((input) => getComputedStyle(input).textAlign === 'center')),
+        'Recipient and both amounts are centered',
+      );
       await expect(form.locator('.vf-conversion-note, #vf-phone-help, i')).toHaveCount(0);
       await expect(page.getByRole('textbox', { name: 'ملاحظة', exact: true })).toBeVisible();
       const rate = (await form.locator('.vf-rate-value').boundingBox())!;

@@ -1,6 +1,9 @@
 import type { VodafoneReceipt } from '../../shared/vodafone.ts';
 /** Plain system acknowledgement; never an imitation of a wallet provider's receipt. */
-export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
+export async function resultImage(
+  data: VodafoneReceipt,
+  partNumber?: { number: number; count: number },
+): Promise<Blob> {
   await document.fonts.ready;
   const canvas = document.createElement('canvas');
   // Export at the design resolution so numbers remain legible when shared or zoomed.
@@ -59,9 +62,11 @@ export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
   ctx.fillStyle = color;
   ctx.font = '800 56px Cairo,Arial';
   text(success ? 'تم التحويل بنجاح' : 'تعذّر تنفيذ التحويل', 450, 205, 790);
-  ctx.fillStyle = '#697585';
-  ctx.font = '500 27px Cairo,Arial';
-  text(success ? 'إشعار إتمام الحوالة' : 'إشعار عدم إتمام الحوالة', 450, 260);
+  if (partNumber) {
+    ctx.fillStyle = '#536170';
+    ctx.font = '600 30px Cairo,Arial';
+    text(`الدفعة ${partNumber.number} من ${partNumber.count}`, 450, 260);
+  }
   const rows: [string, string][] = [
     ['رقم المستلم', data.recipientPhone],
     ['المبلغ', new Intl.NumberFormat('en-US').format(data.amountEgp)],
@@ -72,13 +77,12 @@ export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
     return `01${'•'.repeat(5)}${tail}`;
   };
   if (success && data.senders?.length) {
-    for (const sender of data.senders) rows.push(['رقم المرسل · ' + sender.amountEgp, senderLabel(sender.phone)]);
+    for (const sender of data.senders)
+      rows.push(['رقم المرسل · ' + sender.amountEgp, senderLabel(sender.phone)]);
   } else if (success)
     rows.push([
       'رقم المرسل',
-      data.senderPhone
-        ? senderLabel(data.senderPhone)
-        : 'غير مسجل في العملية السابقة',
+      data.senderPhone ? senderLabel(data.senderPhone) : 'غير مسجل في العملية السابقة',
     ]);
   if (!success) rows.push(['سبب الإلغاء', data.reason || 'لم تتم العملية']);
   const parts = new Intl.DateTimeFormat('en-GB', {
@@ -94,6 +98,7 @@ export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
   const part = (type: string) => parts.find((p) => p.type === type)!.value;
   rows.push(['التاريخ', `${part('year')}/${part('month')}/${part('day')}`]);
   rows.push(['الوقت', `${part('hour')}:${part('minute')}:${part('second')}`]);
+  rows.push(['الرقم المرجعي', data.id.length > 6 ? `…${data.id.slice(-6)}` : data.id]);
   let y = 345;
   for (const [label, value] of rows) {
     ctx.direction = 'rtl';
@@ -111,21 +116,20 @@ export async function resultImage(data: VodafoneReceipt): Promise<Blob> {
     const rowExtra = label === 'سبب الإلغاء' ? extra : 0;
     if (label === 'سبب الإلغاء') {
       reasonLines.forEach((line, index) => text(line, 450, y + 55 + index * 38, 760));
-    } else text(value, 450, y + 55, 760);
+    } else text(value, 450, y + (label === 'المبلغ' ? 75 : 55), 760);
+    const divider = y + (label === 'المبلغ' ? 105 : 85) + rowExtra;
     ctx.strokeStyle = '#e5dcc8';
     ctx.lineWidth = 1;
     ctx.beginPath();
-    ctx.moveTo(90, (y + 85 + rowExtra) * vertical);
-    ctx.lineTo(810, (y + 85 + rowExtra) * vertical);
+    ctx.moveTo(90, divider * vertical);
+    ctx.lineTo(810, divider * vertical);
     ctx.stroke();
     y += 180 + rowExtra;
   }
   ctx.fillStyle = '#536170';
   ctx.direction = 'rtl';
-  ctx.font = '500 22px Cairo,Arial';
-  text('إشعار نتيجة العملية', 450, baseHeight - 125);
-  ctx.font = '400 18px Cairo,Arial';
-  text('مرجع العملية: ' + data.id, 450, baseHeight - 85, 770);
+  ctx.font = '600 30px Cairo,Arial';
+  text('ثقة العميل وأمانه هي أولوية شركة vip', 450, baseHeight - 70, 770);
   return new Promise((resolve, reject) =>
     canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error('تعذر إنشاء الصورة.'))), 'image/png'),
   );

@@ -1,9 +1,58 @@
 import { X, Share2, Download } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
-import type { VodafoneRequest } from '../../shared/vodafone.ts';
+import type { VodafoneReceipt, VodafoneRequest } from '../../shared/vodafone.ts';
 import { vfApi } from './api.ts';
 import { resultImage } from './resultImage.ts';
 export function ReceiptView({ item, onClose }: { item: VodafoneRequest; onClose: () => void }) {
+  const [receipt, setReceipt] = useState<VodafoneReceipt | null>(null);
+  const [error, setError] = useState('');
+  const [selected, setSelected] = useState(0);
+  useEffect(() => {
+    let active = true;
+    void vfApi.receipt(item.id).then(
+      (data) => {
+        if (active) setReceipt(data);
+      },
+      (failure: unknown) => {
+        if (active) setError(failure instanceof Error ? failure.message : 'تعذر تحميل الوصل.');
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [item.id]);
+  const count = receipt?.senders?.length ?? 0;
+  return (
+    <ReceiptDialog
+      key={`${item.id}:${selected}`}
+      item={item}
+      receipt={receipt}
+      error={error}
+      selected={selected}
+      count={count}
+      onSelect={setSelected}
+      onClose={onClose}
+    />
+  );
+}
+
+function ReceiptDialog({
+  item,
+  receipt,
+  error,
+  selected,
+  count,
+  onSelect,
+  onClose,
+}: {
+  item: VodafoneRequest;
+  receipt: VodafoneReceipt | null;
+  error: string;
+  selected: number;
+  count: number;
+  onSelect: (index: number) => void;
+  onClose: () => void;
+}) {
   const [file, setFile] = useState<File | null>(null),
     [url, setUrl] = useState(''),
     [imageSrc, setImageSrc] = useState(''),
@@ -11,11 +60,15 @@ export function ReceiptView({ item, onClose }: { item: VodafoneRequest; onClose:
     [busy, setBusy] = useState(false);
   const running = useRef(false);
   useEffect(() => {
+    if (!receipt) return;
+    const sender = receipt.senders?.[selected];
+    const part =
+      count > 1 && sender
+        ? { ...receipt, amountEgp: sender.amountEgp, senderPhone: sender.phone, senders: undefined }
+        : receipt;
     let alive = true,
       objectUrl = '';
-    void vfApi
-      .receipt(item.id)
-      .then(resultImage)
+    void resultImage(part, count > 1 ? { number: selected + 1, count } : undefined)
       .then(async (blob) => {
         const preview = await new Promise<string>((resolve, reject) => {
           const reader = new FileReader();
@@ -28,9 +81,13 @@ export function ReceiptView({ item, onClose }: { item: VodafoneRequest; onClose:
         setUrl(objectUrl);
         setImageSrc(preview);
         setFile(
-          new File([blob], 'receipt-' + item.status + '-' + item.id.slice(0, 8) + '.png', {
-            type: 'image/png',
-          }),
+          new File(
+            [blob],
+            `receipt-${item.status}-${item.id.slice(0, 8)}${count > 1 ? `-part-${selected + 1}` : ''}.png`,
+            {
+              type: 'image/png',
+            },
+          ),
         );
       })
       .catch((e) => {
@@ -40,7 +97,7 @@ export function ReceiptView({ item, onClose }: { item: VodafoneRequest; onClose:
       alive = false;
       if (objectUrl) URL.revokeObjectURL(objectUrl);
     };
-  }, [item.id, item.status]);
+  }, [receipt, count, selected, item.id, item.status]);
   function save() {
     if (!file || !url) return;
     const link = document.createElement('a');
@@ -77,7 +134,11 @@ export function ReceiptView({ item, onClose }: { item: VodafoneRequest; onClose:
     <div className="vf-modal" role="dialog" aria-modal="true" aria-label="وصل العملية">
       <section className="vf-panel vf-receipt-view">
         <header>
-          <h2>وصل {item.status === 'completed' ? 'النجاح' : 'الإلغاء'}</h2>
+          <h2>
+            {count > 1
+              ? `وصل الدفعة ${selected + 1} من ${count}`
+              : `وصل ${item.status === 'completed' ? 'النجاح' : 'الإلغاء'}`}
+          </h2>
           <button
             className="vf-icon-action"
             aria-label="إغلاق"
@@ -88,13 +149,32 @@ export function ReceiptView({ item, onClose }: { item: VodafoneRequest; onClose:
             <X size={16} aria-hidden="true" />
           </button>
         </header>
+        {count > 1 && (
+          <div
+            className="vf-receipt-buttons vf-receipt-parts"
+            role="group"
+            aria-label={`الوصولات (${count})`}
+          >
+            {receipt?.senders?.map((sender, index) => (
+              <button
+                type="button"
+                key={index}
+                aria-pressed={selected === index}
+                disabled={busy}
+                onClick={() => onSelect(index)}
+              >
+                الدفعة {index + 1} · {sender.amountEgp.toLocaleString('en-US')}
+              </button>
+            ))}
+          </div>
+        )}
         {url ? (
           <img
             src={imageSrc}
             alt="الوصل المتولد من المنظومة"
             onError={() => setMessage('تعذرت المعاينة؛ يمكنك حفظ الصورة.')}
           />
-        ) : (
+        ) : error || message ? null : (
           <p>جارٍ تجهيز الوصل…</p>
         )}
         <div className="vf-receipt-buttons">
@@ -107,7 +187,7 @@ export function ReceiptView({ item, onClose }: { item: VodafoneRequest; onClose:
             حفظ الصورة
           </button>
         </div>
-        {message && <p role="status">{message}</p>}
+        {(error || message) && <p role="status">{error || message}</p>}
       </section>
     </div>
   );

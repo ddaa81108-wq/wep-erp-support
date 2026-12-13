@@ -84,6 +84,13 @@
   gap: 10px;
   justify-content: center;
 }
+.vf-receipt-parts {
+  flex-wrap: wrap;
+}
+.vf-receipt-parts button[aria-pressed='true'] {
+  border-color: currentColor;
+  text-decoration: underline;
+}
 .vf-receipt-buttons button {
   min-height: 44px;
   flex: 1;
