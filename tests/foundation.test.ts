@@ -3045,7 +3045,7 @@ test('organization boundary isolates every permanent account section and blocks 
   assert.equal(inactiveBranchLogin.status, 401);
 });
 
-test('server closes requests silently when the internet check fails', async () => {
+test('server returns a retryable 503 without routing requests when the internet check fails', async () => {
   const database = temporaryDatabase();
   const config: ServerConfig = {
     host: '127.0.0.1',
@@ -3062,7 +3062,11 @@ test('server closes requests silently when the internet check fails', async () =
   await listen(server, config.host, 0);
   cleanups.push(() => server.close());
   const address = server.address() as AddressInfo;
-  await assert.rejects(fetch(`http://127.0.0.1:${address.port}/api/health`));
+  const response = await fetch(`http://127.0.0.1:${address.port}/api/health`);
+  assert.equal(response.status, 503);
+  assert.equal(response.headers.get('retry-after'), '5');
+  assert.equal(response.headers.get('cache-control'), 'no-store');
+  assert.equal((await response.json()).error.code, 'INTERNET_UNAVAILABLE');
 });
 
 test('four employees work concurrently while section permissions stay isolated', async () => {

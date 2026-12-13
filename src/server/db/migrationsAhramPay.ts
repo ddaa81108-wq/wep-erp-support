@@ -45,4 +45,27 @@ AND NOT EXISTS (
 BEGIN SELECT RAISE(ABORT,'vf_sender_required'); END;
 `,
   },
+  {
+    version: 73,
+    name: 'ahrampay_approved_amount_reconciliation',
+    sql: `
+DROP TRIGGER vf_request_pending_amendment;
+CREATE TRIGGER vf_request_pending_amendment
+BEFORE UPDATE OF phone,lyd_units,egp_units,note ON vf_requests
+WHEN NOT (
+  OLD.kind='transfer' AND NEW.version=OLD.version+1 AND (
+    (OLD.status='pending' AND NEW.status='pending' AND NOT EXISTS(SELECT 1 FROM vf_dispatches WHERE request_id=OLD.id))
+    OR (OLD.status='executing' AND NEW.status='completed' AND NEW.phone=OLD.phone AND NEW.note=OLD.note AND EXISTS (
+      SELECT 1 FROM vf_provider_jobs j WHERE j.request_id=OLD.id AND j.state='completed'
+        AND j.invoice=json_extract(j.result_json,'$.invoice')
+        AND json_extract(j.result_json,'$.status')='completed'
+        AND json_extract(j.result_json,'$.amountEgp')=NEW.egp_units
+        AND json_extract(j.result_json,'$.approvedAmountLyd')=NEW.lyd_units
+        AND NEW.lyd_units=(NEW.egp_units*1000000)/OLD.rate_micros
+    ))
+  )
+)
+BEGIN SELECT RAISE(ABORT,'vf_request_not_editable'); END;
+`,
+  },
 ];

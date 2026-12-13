@@ -1,26 +1,26 @@
-import { useState } from 'react';
-import type { VodafoneRequest } from '../../shared/vodafone.ts';
+import { useEffect, useState } from 'react';
+import type { CompletionNotice } from './api.ts';
 import { ReceiptView } from './ReceiptView.tsx';
 
-export function TransferCompletionNotice({ userId, items }: { userId: string; items: VodafoneRequest[] }) {
+export function TransferCompletionNotice({ userId, items }: { userId: string; items: CompletionNotice[] }) {
   const storageKey = 'vf-completion-seen:' + userId;
-  const [seen, setSeen] = useState<string[]>(() => {
-    try {
-      const stored: unknown = JSON.parse(sessionStorage.getItem(storageKey) ?? '[]');
-      return Array.isArray(stored) ? stored.filter((value): value is string => typeof value === 'string') : [];
-    } catch {
-      return [];
-    }
-  });
-  const [receipt, setReceipt] = useState<VodafoneRequest | null>(null);
-  const current = items.reduce<VodafoneRequest | null>((latest, item) =>
+  const [seen, setSeen] = useState<string[]>(() => readSeen(storageKey));
+  useEffect(() => {
+    const onStorage = (event: StorageEvent) => {
+      if (event.key === storageKey) setSeen(readSeen(storageKey));
+    };
+    window.addEventListener('storage', onStorage);
+    return () => window.removeEventListener('storage', onStorage);
+  }, [storageKey]);
+  const [receipt, setReceipt] = useState<CompletionNotice | null>(null);
+  const current = items.reduce<CompletionNotice | null>((latest, item) =>
     item.kind === 'transfer' && item.status === 'completed' && !seen.includes(item.id) &&
     (!latest || item.updatedAt > latest.updatedAt) ? item : latest, null);
 
   function acknowledge(id: string) {
-    const next = [...seen, id].slice(-200);
+    const next = [...new Set([...seen, ...readSeen(storageKey), id])].slice(-200);
     setSeen(next);
-    try { sessionStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Keep the in-memory list. */ }
+    try { localStorage.setItem(storageKey, JSON.stringify(next)); } catch { /* Keep the in-memory list. */ }
   }
 
   return <>
@@ -33,4 +33,13 @@ export function TransferCompletionNotice({ userId, items }: { userId: string; it
     </aside>}
     {receipt && <ReceiptView item={receipt} onClose={() => setReceipt(null)} />}
   </>;
+}
+
+function readSeen(key: string): string[] {
+  try {
+    const stored: unknown = JSON.parse(localStorage.getItem(key) ?? sessionStorage.getItem(key) ?? '[]');
+    return Array.isArray(stored) ? stored.filter((value): value is string => typeof value === 'string') : [];
+  } catch {
+    return [];
+  }
 }

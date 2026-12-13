@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react';
 import type { VodafoneReceipt, VodafoneRequest } from '../../shared/vodafone.ts';
 import { vfApi } from './api.ts';
 import { resultImage } from './resultImage.ts';
-export function ReceiptView({ item, onClose }: { item: VodafoneRequest; onClose: () => void }) {
+type ReceiptRequest = Pick<VodafoneRequest, 'id' | 'status'>;
+export function ReceiptView({ item, onClose }: { item: ReceiptRequest; onClose: () => void }) {
   const [receipt, setReceipt] = useState<VodafoneReceipt | null>(null);
   const [error, setError] = useState('');
   const [selected, setSelected] = useState(0);
@@ -45,7 +46,7 @@ function ReceiptDialog({
   onSelect,
   onClose,
 }: {
-  item: VodafoneRequest;
+  item: ReceiptRequest;
   receipt: VodafoneReceipt | null;
   error: string;
   selected: number;

@@ -13,6 +13,34 @@ import { createSession } from '../src/server/security/sessions.ts';
 import { hash } from '../src/server/vodafone/support.ts';
 import { HttpError } from '../src/server/http/errors.ts';
 const code = (value: string) => (e: unknown) => e instanceof HttpError && e.code === value;
+test('Vodafone completion notice includes an older request outside the register page and stays customer-scoped', async () => {
+  const { db, admin, clients } = await vodafoneFixture();
+  try {
+    const [customer, other] = clients;
+    const save = (index: number) => submitRequest(db, customer, {
+      requestId: randomUUID(), kind: 'transfer', amountLyd: 20,
+      phone: '010' + String(index).padStart(8, '0'), rateVersion: 1,
+    }, 'test').item;
+    const older = save(0);
+    for (let i = 1; i <= 50; i++) {
+      decideRequest(db, admin, save(i).id, {
+        requestId: randomUUID(), action: 'cancel', expectedVersion: 1, reason: 'سبب آخر: اختبار الإلغاء',
+      }, 'test');
+    }
+    decideRequest(db, admin, older.id, {
+      requestId: randomUUID(), action: 'complete', expectedVersion: 1,
+      senderPhone: '1234', confirmExecution: true,
+    }, 'test');
+    const url = new URL('http://test?kind=transfer');
+    const page = listRequests(db, customer, url);
+    assert.ok(!page.items.some((item) => item.id === older.id));
+    assert.equal(page.recentCompletions?.[0]?.id, older.id);
+    assert.deepEqual(listRequests(db, other, url).recentCompletions, []);
+    assert.equal(listRequests(db, admin, url).recentCompletions, undefined);
+  } finally {
+    db.close();
+  }
+});
 test('VF 120 financial operations: shared ledger, credit/debt crossing, immutable quote and exactly-once replay', async () => {
   const { db, admin, clients, cards } = await vodafoneFixture();
   try {

@@ -112,6 +112,11 @@ try {
   await expect(c.getByRole('dialog', { name: 'وصل العملية' }).getByRole('img')).toBeVisible({
     timeout: 30000,
   });
+  const reopened = await cc.newPage();
+  await reopened.goto(base + '/vodafone');
+  await expect(reopened.locator('.vf-customer-balance')).toBeVisible();
+  await expect(reopened.getByRole('button', { name: 'اطّلع على الوصل', exact: true })).toHaveCount(0);
+  await reopened.close();
   await row.getByRole('button', { name: 'الوصل / مشاركة', exact: true }).click();
   await expect(a.getByRole('dialog', { name: 'وصل العملية' }).getByRole('img')).toBeVisible({
     timeout: 30000,

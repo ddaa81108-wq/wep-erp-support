@@ -5,6 +5,24 @@ import { badRequest, conflict } from '../../http/errors.ts';
 import { admin, requestRow, requestKey } from '../support.ts';
 import { prepareDispatch } from '../executors.ts';
 import { audit, emitEvent } from '../../domain/customerTransactionSupport.ts';
+import { settleAhramPay } from './settle.ts';
+import type { ProviderResult } from './adapter.ts';
+
+export function approveAhramPayAmount(db: AppDatabase, user: AuthenticatedUser, id: string, input: Record<string, unknown>) {
+  admin(user);
+  if (!user.isOwner) throw badRequest('VF_PROVIDER_OWNER_REQUIRED', 'اعتماد فرق التنفيذ من صلاحية مالك المنظومة.');
+  const row = requestRow(db, user, id);
+  const job = db.prepare('SELECT * FROM vf_provider_jobs WHERE request_id=?').get(id);
+  const result = job?.last_response_json ? JSON.parse(String(job.last_response_json)) as ProviderResult : null;
+  if (!job || !result || job.invoice !== input.invoice || result.invoice !== input.invoice || result.amountEgp !== input.executedEgp ||
+      !Number.isSafeInteger(input.originalEgp) || !Number.isSafeInteger(input.executedLyd))
+    throw conflict('VF_PROVIDER_APPROVAL_MISMATCH', 'تعذر مطابقة الفاتورة والمبالغ مع نتيجة المزوّد المسجلة.');
+  if (job.state === 'completed' && row.status === 'completed' && row.ledger_transaction_id &&
+      row.egp_units === input.executedEgp && row.lyd_units === input.executedLyd) return [];
+  if (row.version !== input.expectedVersion || result.amountEgp === row.egp_units)
+    throw conflict('VF_PROVIDER_APPROVAL_MISMATCH', 'تغيرت بيانات الحوالة. راجعها قبل اعتماد الفرق.');
+  return settleAhramPay(db, id, result, { actor: user, originalEgp: Number(input.originalEgp), executedLyd: Number(input.executedLyd) });
+}
 export function recheckAhramPay(
   db: AppDatabase,
   user: AuthenticatedUser,

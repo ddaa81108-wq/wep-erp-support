@@ -356,12 +356,13 @@ export function createApp(
     startRequestTiming(response);
     const correlationId = randomUUID();
     try {
-      if (!(await internetCheck())) {
-        response.destroy();
-        return;
-      }
+      const internetAvailable = await internetCheck();
       finishGateTiming(response);
       applyBrowserSecurityHeaders(response);
+      if (!internetAvailable) {
+        response.setHeader('Retry-After', '5');
+        throw new HttpError(503, 'INTERNET_UNAVAILABLE', 'الاتصال بالخادم غير مستقر. أعد المحاولة لاحقًا.');
+      }
       if (enforcePublicHttps(request, response, config.publicOrigin)) return;
       response.setHeader('X-Correlation-Id', correlationId);
       const monitoring = (request.url ?? '').split('?')[0];

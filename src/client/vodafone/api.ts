@@ -1,7 +1,8 @@
 import { request } from '../apiTransport.ts';
 import type { VodafoneProfile, VodafoneRequest, VodafoneReceipt } from '../../shared/vodafone.ts';
 import type { StatementPage } from '../../shared/vodafoneStatement.ts';
-export type RequestPage = { items: VodafoneRequest[]; nextCursor: string | null };
+export type CompletionNotice = Pick<VodafoneRequest, 'id' | 'kind' | 'status' | 'updatedAt'>;
+export type RequestPage = { items: VodafoneRequest[]; nextCursor: string | null; recentCompletions?: CompletionNotice[] };
 export type DepositCollection = {
   id: string;
   kind: 'linked' | 'unlinked';

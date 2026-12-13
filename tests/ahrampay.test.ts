@@ -6,8 +6,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { openDatabase } from '../src/server/db/database.ts';
 import { vodafoneFixture } from './helpers/vodafoneFixture.ts';
-import { submitRequest, decideRequest } from '../src/server/vodafone/commands.ts';
-import { queueAhramPay, recheckAhramPay } from '../src/server/vodafone/ahrampay/queue.ts';
+import { submitRequest, decideRequest, setRate } from '../src/server/vodafone/commands.ts';
+import { approveAhramPayAmount, queueAhramPay, recheckAhramPay } from '../src/server/vodafone/ahrampay/queue.ts';
 import { processAhramPayJob } from '../src/server/vodafone/ahrampay/worker.ts';
 import { settleAhramPay } from '../src/server/vodafone/ahrampay/settle.ts';
 import {
@@ -18,6 +18,39 @@ import {
 import { profile } from '../src/server/vodafone/reads.ts';
 import { resultReceipt } from '../src/server/vodafone/receipts.ts';
 import { amendTransfer } from '../src/server/vodafone/amendTransfer.ts';
+test('owner approves a completed 611 EGP invoice against an original 130 EGP quote exactly once', async () => {
+  const { db, admin, clients } = await vodafoneFixture();
+  try {
+    setRate(db, admin, { rate: '4.7', expectedVersion: 1 }, 'test');
+    const item = submitRequest(db, clients[0], {
+      requestId: randomUUID(), kind: 'transfer', phone: '01012345678', amountEgp: 130, rateVersion: 2,
+    }, 'test').item;
+    queueAhramPay(db, admin, item.id, { requestId: randomUUID(), expectedVersion: 1 }, 'test');
+    const result: ProviderResult = { ...success, amountEgp: 611, senders: [{ phone: '0101****111', amountEgp: 611 }] };
+    let sends = 0;
+    await processAhramPayJob(db, {
+      async submit() { sends++; return result; },
+      async lookup() { throw new Error('No lookup needed'); },
+    }, () => {});
+    const owner = { ...admin, isOwner: true, accountType: 'staff' as const };
+    const expectedVersion = db.prepare('SELECT version FROM vf_requests WHERE id=?').get(item.id)?.version;
+    const approval = { invoice: result.invoice, originalEgp: 130, executedEgp: 611, executedLyd: 130, expectedVersion };
+    assert.throws(() => approveAhramPayAmount(db, admin, item.id, approval));
+    assert.throws(() => approveAhramPayAmount(db, owner, item.id, { ...approval, executedEgp: 610 }));
+    assert.equal(profile(db, clients[0]).balanceUnits, -100);
+    assert.ok(approveAhramPayAmount(db, owner, item.id, approval).length);
+    assert.deepEqual(approveAhramPayAmount(db, owner, item.id, approval), []);
+    assert.equal(sends, 1);
+    assert.equal(profile(db, clients[0]).balanceUnits, 30);
+    for (const user of [owner, clients[0]]) {
+      const receipt = resultReceipt(db, user, item.id);
+      assert.equal(receipt.amountEgp, 611);
+      assert.equal(receipt.amountLyd, 130);
+      assert.equal(receipt.status, 'completed');
+    }
+    assert.equal(db.prepare("SELECT COUNT(*) n FROM debt_transactions WHERE amount_units=130 AND note LIKE 'فودافون كاش%'").get()?.n, 1);
+  } finally { db.close(); }
+});
 const success: ProviderResult = {
   invoice: 'ATT-test-1',
   status: 'completed',

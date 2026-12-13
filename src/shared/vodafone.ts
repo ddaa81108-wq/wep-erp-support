@@ -18,6 +18,7 @@ export type VodafoneRequest = {
   providerInvoice?: string | null;
   providerState?: string | null;
   providerMessage?: string;
+  providerAmountMismatch?: { executedEgp: number; executedLyd: number };
   dispatchState?: string | null;
   customerName?: string;
   userName?: string;

@@ -3,16 +3,19 @@ import { useSafeWrite } from './useSafeWrite.ts';
 import { vfMoney } from './api.ts';
 export function AhramPayDispatch({
   item,
+  canApproveAmount,
   userId,
   onClose,
   onSaved,
 }: {
   item: VodafoneRequest;
+  canApproveAmount: boolean;
   userId: string;
   onClose: () => void;
   onSaved: () => Promise<void>;
 }) {
   const checking = !!item.providerState;
+  const mismatch = canApproveAmount ? item.providerAmountMismatch : null;
   const write = useSafeWrite(userId);
   return (
     <div className="vf-modal">
@@ -24,15 +27,18 @@ export function AhramPayDispatch({
         <p>
           المبلغ: <b>{vfMoney(item.egpUnits ?? 0)}</b> ج.م
         </p>
-        <p>تُتابع النتيجة آليًا، ويُسجَّل الدين عند نجاح التحويل فقط.</p>
+        {mismatch ? (
+          <p>نفّذ الأهرام <b>{vfMoney(mismatch.executedEgp)} ج.م</b> على الفاتورة <b dir="ltr">{item.providerInvoice}</b>. اعتماد المبلغ يسجّل <b>{vfMoney(mismatch.executedLyd)} د.ل</b> على العميل مرة واحدة، من غير إعادة التحويل.</p>
+        ) : <p>تُتابع النتيجة آليًا، ويُسجَّل الدين عند نجاح التحويل فقط.</p>}
         {write.error && <p role="alert">{write.error}</p>}
         <button
           disabled={write.busy}
           onClick={async () => {
             if (
               await write.run({
-                path: 'admin/requests/' + item.id + (checking ? '/ahrampay-check' : '/ahrampay'),
-                body: { requestId: crypto.randomUUID(), expectedVersion: item.version },
+                path: 'admin/requests/' + item.id + (mismatch ? '/ahrampay-approve-amount' : checking ? '/ahrampay-check' : '/ahrampay'),
+                body: { requestId: crypto.randomUUID(), expectedVersion: item.version,
+                  ...(mismatch ? { invoice: item.providerInvoice, originalEgp: item.egpUnits, ...mismatch } : {}) },
               })
             ) {
               await onSaved();
@@ -44,7 +50,7 @@ export function AhramPayDispatch({
             ? 'جارٍ التأكيد…'
             : write.pending
               ? 'التحقق من نفس الطلب'
-              : checking
+              : mismatch ? 'اعتماد المبلغ المنفّذ' : checking
                 ? 'تحقق من الفاتورة دون إعادة التحويل'
                 : 'تأكيد التوجيه'}
         </button>

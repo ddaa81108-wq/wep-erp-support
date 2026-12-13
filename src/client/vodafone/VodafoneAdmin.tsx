@@ -165,6 +165,7 @@ export function VodafoneAdmin({ user }: { user: User }) {
       {dispatch && (
         <AhramPayDispatch
           item={dispatch}
+          canApproveAmount={user.isOwner === true}
           userId={user.id}
           onClose={() => setDispatch(null)}
           onSaved={refreshAfterSave}

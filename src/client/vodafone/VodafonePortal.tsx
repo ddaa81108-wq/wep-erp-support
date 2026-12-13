@@ -4,7 +4,7 @@ import { api } from '../api.ts';
 import { ApiError } from '../apiTransport.ts';
 import type { VodafoneProfile, VodafoneRequest } from '../../shared/vodafone.ts';
 import { useRealtimeRefresh } from '../realtime/useRealtimeRefresh.ts';
-import { vfApi, vfMoney } from './api.ts';
+import { vfApi, vfMoney, type CompletionNotice } from './api.ts';
 import { useSafeWrite } from './useSafeWrite.ts';
 import { CustomerHistory } from './CustomerHistory.tsx';
 import { isVodafoneRecipient } from '../../shared/vodafoneRecipient.ts';
@@ -32,6 +32,7 @@ export function VodafonePortal({
 }) {
   const [profile, setProfile] = useState<VodafoneProfile | null>(null),
     [items, setItems] = useState<VodafoneRequest[]>([]),
+    [recentCompletions, setRecentCompletions] = useState<CompletionNotice[]>([]),
     [cursor, setCursor] = useState<string | null>(null);
   const [page, setPage] = useState<Page>('transfer');
   const [mobileView, setMobileView] = useState<'entry' | 'follow'>('entry');
@@ -91,6 +92,7 @@ export function VodafonePortal({
         const data = await vfApi.list(undefined, kind);
         if (sequence !== readSequence.current) return;
         setItems(data.items);
+        setRecentCompletions(data.recentCompletions ?? data.items);
         setCursor(data.nextCursor);
         setLoadedKind(kind);
       }
@@ -219,7 +221,7 @@ export function VodafonePortal({
         </section>
       ) : (
         <>
-          <TransferCompletionNotice key={user.id} userId={user.id} items={items} />
+          <TransferCompletionNotice key={user.id} userId={user.id} items={recentCompletions} />
           <section className="vf-customer-balance" data-balance={Math.sign(profile.balanceUnits ?? 0)}>
             <div>
               <small>{profile.customerName}</small>

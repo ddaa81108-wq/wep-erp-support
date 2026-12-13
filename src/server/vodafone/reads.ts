@@ -5,9 +5,17 @@ import { binding, admin, type Row } from './support.ts';
 import type { VodafoneRequest, VodafoneProfile } from '../../shared/vodafone.ts';
 import { tierRate, quoteToken } from './pricing.ts';
 import { badRequest } from '../http/errors.ts';
+import { convertedWholeUnits } from '../../shared/moneyCalculation.ts';
+import type { ProviderResult } from './ahrampay/adapter.ts';
 export function projectRequest(db: AppDatabase, row: Row, staff = false): VodafoneRequest {
   const provider = staff
-    ? db.prepare('SELECT state,message,invoice FROM vf_provider_jobs WHERE request_id=?').get(String(row.id))
+    ? db.prepare('SELECT state,message,invoice,last_response_json FROM vf_provider_jobs WHERE request_id=?').get(String(row.id))
+    : null;
+  const execution = provider?.state === 'review' && provider.last_response_json
+    ? JSON.parse(String(provider.last_response_json)) as ProviderResult
+    : null;
+  const executedLyd = execution?.status === 'completed' && execution.invoice === provider?.invoice && execution.amountEgp !== row.egp_units
+    ? convertedWholeUnits(execution.amountEgp, Number(row.rate_micros), 'divide', 'floor')
     : null;
   return {
     ...(staff
@@ -15,6 +23,7 @@ export function projectRequest(db: AppDatabase, row: Row, staff = false): Vodafo
           providerInvoice: provider?.invoice ? String(provider.invoice) : null,
           providerState: provider ? String(provider.state) : null,
           providerMessage: String(provider?.message ?? ''),
+          ...(executedLyd && execution ? { providerAmountMismatch: { executedEgp: execution.amountEgp, executedLyd } } : {}),
         }
       : {}),
     id: String(row.id),
@@ -117,8 +126,16 @@ export function listRequests(db: AppDatabase, user: AuthenticatedUser, url: URL)
       fromBound, fromBound, toBound, toBound);
   const visible = rows.slice(0, 50);
   const last = visible.at(-1);
+  // The activity register is sorted by creation, but an old order can complete today.
+  const recentCompletions = !staff && !before && !from && !to && kind === 'transfer'
+    ? db.prepare(`SELECT r.id, r.kind, r.status, r.updated_at AS updatedAt FROM vf_requests r
+        WHERE r.organization_id=? AND r.user_id=? AND r.kind='transfer' AND r.status='completed' AND r.updated_at>=?
+        ORDER BY r.updated_at DESC, r.rowid DESC LIMIT 50`)
+      .all(user.organizationId, user.id, new Date(Date.now() - 7 * 86400000).toISOString())
+    : undefined;
   return {
     items: visible.map((row) => projectRequest(db, row, staff)),
     nextCursor: rows.length > 50 && last ? String(last.cursor) : null,
+    ...(recentCompletions ? { recentCompletions } : {}),
   };
 }

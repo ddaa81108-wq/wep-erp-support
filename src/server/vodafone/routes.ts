@@ -1,4 +1,4 @@
-import { queueAhramPay, recheckAhramPay } from './ahrampay/queue.ts';
+import { approveAhramPayAmount, queueAhramPay, recheckAhramPay } from './ahrampay/queue.ts';
 import { loadAhramPay, providerSettings, saveProviderSettings } from './ahrampay/config.ts';
 import type { IncomingMessage, ServerResponse } from 'node:http';
 import type { AppDatabase } from '../db/database.ts';
@@ -155,6 +155,12 @@ export async function routeVodafone(
       return reply(saveProviderSettings(db, user, await readJson(request, 8192), correlation));
   }
   const providerCheck = path.match(/^\/api\/vodafone\/admin\/requests\/([\w-]+)\/ahrampay-check$/);
+  const providerApproval = path.match(/^\/api\/vodafone\/admin\/requests\/([\w-]+)\/ahrampay-approve-amount$/);
+  if (providerApproval && method === 'POST') {
+    const id = providerApproval[1];
+    events.publishMany(approveAhramPayAmount(db, user, id, await readJson(request, 8192)));
+    return reply(projectRequest(db, requestRow(db, user, id), true));
+  }
   if (providerCheck && method === 'POST') {
     if (!loadAhramPay(db, user.organizationId))
       throw badRequest('VF_PROVIDER_DISABLED', 'ربط الأهرام غير مفعّل.');
