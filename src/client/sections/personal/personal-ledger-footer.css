@@ -39,7 +39,7 @@
 }
 .personal-vault-overlay .pv-totals .pv-footer-action {
   position: sticky;
-  inset-inline-end: 0;
+  inset-inline-start: 0;
   z-index: 3;
 }
 .personal-vault-overlay .pv-footer-action button {
@@ -50,6 +50,13 @@
 .personal-vault-overlay .pv-footer-label {
   font-size: 12px;
   font-weight: 800;
+}
+.pv-footer-action span { display: block; margin-block-start: 3px; }
+.pv-currency-buttons { display: flex; gap: 8px; grid-column: 1/-1; }
+.pv-currency-buttons button[aria-pressed='true'] {
+  background: var(--pv-ink);
+  color: var(--pv-panel);
+  border-color: var(--pv-ink);
 }
 .personal-vault-overlay .pv-rate-total {
   color: var(--pv-muted);

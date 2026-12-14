@@ -71,7 +71,7 @@ try {
   await form.locator('[name=reason]').fill('وقود');
   await expect(form.locator('datalist option')).toHaveAttribute('value', 'وقود السيارة');
   await form.locator('[name=reason]').fill('وقود السيارة');
-  await form.locator('[name=currency]').selectOption('LYD');
+  await form.getByRole('button', { name: 'دينار ليبي', exact: true }).click();
   await form.locator('[name=lyd]').fill('100');
   await form.locator('[name=rate]').fill('5.225');
   await expect(form.locator('output')).toHaveText('522.50 EGP');
@@ -99,7 +99,7 @@ try {
   assert.deepEqual(await page.locator('.pv-ledger-panel thead th').allTextContents(), beforeHeadings);
   assert.deepEqual(writes, ['POST']);
   await row.getByRole('button', { name: 'تعديل', exact: true }).click();
-  await expect(form.locator('[name=currency]')).toHaveValue('LYD');
+  await expect(form.getByRole('button', { name: 'دينار ليبي', exact: true })).toHaveAttribute('aria-pressed', 'true');
   await expect(form.locator('[name=lyd]')).toHaveValue('100.000');
   await form.locator('[name=reason]').fill('وقود السيارة — تعديل السبب');
   await form.getByRole('button', { name: 'حفظ التعديل', exact: true }).click();

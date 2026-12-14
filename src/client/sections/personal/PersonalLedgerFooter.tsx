@@ -6,8 +6,9 @@ export function PersonalLedgerFooter({ data, onAdd }: { data: PersonalSnapshot; 
   return (
     <tfoot className="pv-totals">
       <tr>
-        <td colSpan={2} className="pv-footer-label">
-          {uiText('إجمالي المصروفات')}
+        <td colSpan={2} className="pv-footer-label pv-footer-action">
+          <button type="button" onClick={onAdd}>{uiText('إضافة مصروف')}</button>
+          <span>{uiText('إجمالي المصروفات')}</span>
         </td>
         <td className="pv-total-cell pv-total-egp">
           <strong>
@@ -34,11 +35,7 @@ export function PersonalLedgerFooter({ data, onAdd }: { data: PersonalSnapshot; 
           </strong>
           <small>{uiText('آخر تراكمي')} · LYD</small>
         </td>
-        <td className="pv-footer-action">
-          <button type="button" onClick={onAdd}>
-            {uiText('إضافة مصروف')}
-          </button>
-        </td>
+        <td aria-hidden="true" />
       </tr>
     </tfoot>
   );

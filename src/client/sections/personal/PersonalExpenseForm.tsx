@@ -2,7 +2,7 @@ import { useRef, useState } from 'react';
 import type { PersonalExpense } from '../../../shared/personalVault.ts';
 import type { PersonalVaultController } from './usePersonalVault.ts';
 import { uiText } from '../../i18n/language.ts';
-import { libyaInput, privateDecimal } from './personalFormat.ts';
+import { privateDecimal } from './personalFormat.ts';
 import { PersonalReasonInput } from './PersonalReasonInput.tsx';
 import { PersonalExpenseAmounts } from './PersonalExpenseAmounts.tsx';
 
@@ -46,7 +46,6 @@ export function PersonalExpenseForm({
             {
               requestId: requestId.current,
               expectedVersion: entry?.version,
-              occurredAt: String(fields.get('date')) + ':00+02:00',
               reason: String(fields.get('reason')),
               [currency === 'LYD' ? 'lyd' : 'egp']: amount,
               rate,
@@ -68,14 +67,15 @@ export function PersonalExpenseForm({
       }}
     >
       <h3>{uiText(entry ? 'تعديل المصروف' : 'مصروف جديد')}</h3>
-      <label>
-        {uiText('التاريخ والوقت — ليبيا')}
-        <input name="date" type="datetime-local" defaultValue={libyaInput(entry?.occurredAt)} required />
-      </label>
       <PersonalReasonInput entries={vault.data?.entries ?? []} initial={entry?.reason} />
       <PersonalExpenseAmounts
         currency={currency}
-        setCurrency={setCurrency}
+        setCurrency={(next) => {
+          if (next === currency) return;
+          requestId.current = crypto.randomUUID();
+          setCurrency(next);
+          setAmount('');
+        }}
         amount={amount}
         setAmount={setAmount}
         rate={rate}

@@ -34,10 +34,11 @@ export function expenseValues(input: Record<string, unknown>) {
   const reason = typeof input.reason === 'string' ? input.reason.trim() : '';
   if (!reason || reason.length > 600)
     throw badRequest('PRIVATE_REASON_INVALID', 'اكتب السبب في حدود 600 حرف.');
-  if (typeof input.occurredAt !== 'string' || !/(Z|[+-]\d{2}:\d{2})$/.test(input.occurredAt))
+  const timestamp = input.occurredAt;
+  if (timestamp !== undefined && (typeof timestamp !== 'string' || !/(Z|[+-]\d{2}:\d{2})$/.test(timestamp)))
     throw badRequest('PRIVATE_DATE_INVALID', 'التاريخ والوقت غير صالحين.');
-  const date = new Date(input.occurredAt);
-  if (!Number.isFinite(date.getTime()) || date.getUTCFullYear() < 2000 || date.getUTCFullYear() > 2100)
+  const date = typeof timestamp === 'string' ? new Date(timestamp) : null;
+  if (date && (!Number.isFinite(date.getTime()) || date.getUTCFullYear() < 2000 || date.getUTCFullYear() > 2100))
     throw badRequest('PRIVATE_DATE_INVALID', 'التاريخ والوقت غير صالحين.');
   if ((input.egp !== undefined) === (input.lyd !== undefined))
     throw badRequest('PRIVATE_CURRENCY_INVALID', 'أدخل المبلغ بعملة واحدة فقط.');
@@ -49,7 +50,7 @@ export function expenseValues(input: Record<string, unknown>) {
     : decimalUnits(input.egp, 2, 'المبلغ بالجنيه');
   if (egpMinor <= 0) throw badRequest('PRIVATE_VALUE_INVALID', 'المقابل بالجنيه أقل من قرش واحد.');
   return {
-    occurredAt: date.toISOString(),
+    ...(date ? { occurredAt: date.toISOString() } : {}),
     reason,
     egpMinor,
     rateMicros,
@@ -179,7 +180,7 @@ export async function savePrivateExpense(
         throw conflict('PRIVATE_ENTRY_LIMIT', 'وصل السجل إلى حد السعة المسموح.');
       const entryId = id ?? randomUUID(),
         nextVersion = existing ? Number(existing.version) + 1 : 1;
-      const { occurredAt, ...amounts } = value;
+      const { occurredAt = old?.occurredAt ?? new Date().toISOString(), ...amounts } = value;
       if (id)
         store.db
           .prepare('UPDATE vault_entries SET occurred_at=?,version=?,payload=? WHERE id=? AND scope=?')

@@ -32,20 +32,10 @@ export function PersonalExpenseAmounts({
   const egp = minor && micros ? lydToEgpMinor(minor, micros) : null;
   return (
     <>
-      <label>
-        {uiText('عملة إدخال المصروف')}
-        <select
-          name="currency"
-          value={currency}
-          onChange={(event) => {
-            setCurrency(event.target.value as 'EGP' | 'LYD');
-            setAmount('');
-          }}
-        >
-          <option value="EGP">{uiText('جنيه مصري')}</option>
-          <option value="LYD">{uiText('دينار ليبي')}</option>
-        </select>
-      </label>
+      <div className="pv-currency-buttons" role="group" aria-label={uiText('عملة إدخال المصروف')}>
+        <button type="button" aria-pressed={currency === 'EGP'} onClick={() => setCurrency('EGP')}>{uiText('جنيه مصري')}</button>
+        <button type="button" aria-pressed={currency === 'LYD'} onClick={() => setCurrency('LYD')}>{uiText('دينار ليبي')}</button>
+      </div>
       <label>
         {uiText(currency === 'LYD' ? 'المبلغ بالدينار الليبي' : 'المبلغ بالجنيه المصري')}
         <input

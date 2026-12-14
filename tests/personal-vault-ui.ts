@@ -104,7 +104,7 @@ try {
   await page.getByRole('button', { name: 'إضافة مصروف', exact: true }).click();
   await expect(page.locator('.pv-expense-dialog')).toBeVisible();
   const entry = page.locator('.pv-entry-form');
-  await entry.locator('[name=date]').fill('2026-09-01T10:00');
+  await expect(entry.locator('[name=date]')).toHaveCount(0);
   await entry.locator('[name=reason]').fill('مصروف شخصي تجريبي أول');
   await entry.locator('[name=egp]').fill('100.25');
   await entry.locator('[name=rate]').fill('10');
@@ -129,7 +129,6 @@ try {
   await entry.getByRole('button', { name: 'حفظ التعديل', exact: true }).click();
   await expect(page.locator('.pv-totals')).toContainText('200.00');
   await expect(page.locator('.pv-totals')).toContainText('20.000');
-  await expect(page.locator('.pv-panel').nth(1)).toContainText('2026-10'); // empty completed month retained
   await page.locator('.pv-doc-form input[type=file]').setInputFiles({
     name: 'اختبار-خاص.txt',
     mimeType: 'text/plain',
