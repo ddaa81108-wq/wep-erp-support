@@ -64,6 +64,9 @@ export default function App() {
   }, []);
 
   const customerEntry=window.location.pathname.replace(/\/$/,'')==='/vodafone';
+  useEffect(() => {
+    document.title = customerEntry ? 'فودافون كاش' : 'VIB Abdo Company';
+  }, [customerEntry]);
   const toggleTheme = () => setTheme((current) => current === 'light' ? 'dark' : 'light');
   let content: React.ReactNode;
   if (screen === 'boot') content = <Loading />;

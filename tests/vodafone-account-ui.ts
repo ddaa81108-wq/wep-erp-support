@@ -63,6 +63,8 @@ try {
   await expect(initialRow.getByLabel('كلمة المرور المؤقتة', { exact: true })).toHaveCount(0);
   await a.screenshot({ path: resolve(shots, 'admin-create.png'), animations: 'disabled' });
   await p.goto(base + '/vodafone');
+  await expect(p).toHaveTitle('فودافون كاش');
+  await expect(p.getByText('حوالات فودافون كاش. معنا أنت في أمان، وراحتك هي مسؤوليتنا.', { exact: true })).toBeVisible();
   await expect(p.getByRole('heading', { name: 'دخول العملاء', exact: true })).toBeVisible();
   await expect(p.getByRole('button', { name: 'إنشاء حساب موظف', exact: true })).toHaveCount(0);
   for (const theme of ['light', 'dark']) {

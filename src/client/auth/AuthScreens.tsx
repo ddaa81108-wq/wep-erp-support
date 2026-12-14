@@ -100,7 +100,7 @@ export function LoginScreen({ initialUsername, onLogin,customer=false }: { initi
       <button className="secondary wide" onClick={() => setMode('login')}>{uiText("العودة لتسجيل الدخول")}</button>
     </div>
   </AuthShell>;
-  return <AuthShell customer={customer} premium title={customer?'دخول العملاء':uiText("تسجيل الدخول")} subtitle={customer?'حوالات فودافون كاش والإيداعات الليبية':''}>
+  return <AuthShell customer={customer} premium title={customer?'دخول العملاء':uiText("تسجيل الدخول")} subtitle={customer?'حوالات فودافون كاش. معنا أنت في أمان، وراحتك هي مسؤوليتنا.':''}>
     <form className="stack" onSubmit={submit}>
       {googleResult === 'pending' && <div className="alert success">{uiText("تم إرسال طلب حسابك إلى الإدارة. ستتمكن من الدخول بعد الموافقة.")}</div>}
       {googleResult === 'rejected' && <div className="alert error">{uiText("لم توافق الإدارة على طلب هذا البريد.")}</div>}
