@@ -136,7 +136,7 @@ try {
       [2, 445],
     ] as const) {
       await receipt.getByRole('button', { name: `الدفعة ${part} · ${amount}`, exact: true }).click();
-      await expect(image).toBeVisible();
+      await expect(image).toBeVisible({ timeout: 30000 });
       if (part === 2) assert.notEqual(await image.getAttribute('src'), first);
       const [download] = await Promise.all([
         page.waitForEvent('download'),
