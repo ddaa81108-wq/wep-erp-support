@@ -25,7 +25,8 @@ export function dashboardErrorText(error: unknown) {
 export function initialDashboardSection(user: User, stored: string | null): MainSection {
   if (stored) {
     const section = stored as MainSection;
-    if (user.role === 'admin' ? ADMIN_SECTIONS.has(section) : employeeCanOpenSection(user, section)) {
+    if (section === 'personal' ? user.role === 'admin' && user.isOwner === true :
+        user.role === 'admin' ? ADMIN_SECTIONS.has(section) : employeeCanOpenSection(user, section)) {
       return section;
     }
   }
@@ -34,7 +35,7 @@ export function initialDashboardSection(user: User, stored: string | null): Main
 
 export function debtSectionFor(section: MainSection): DebtSection {
   if (
-    section === 'vodafone' || section === 'settings' ||
+    section === 'personal' || section === 'vodafone' || section === 'settings' ||
     section === 'collections' ||
     section === 'masraweya' ||
     section === 'purchases' ||

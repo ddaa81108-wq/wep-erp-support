@@ -18,6 +18,7 @@ const SettingsOverview = lazy(sectionLoaders['settings']);
 const TreasurySection = lazy(sectionLoaders['treasury']);
 const ReportsSection = lazy(sectionLoaders['reports']);
 const VodafoneAdmin=lazy(sectionLoaders['vodafone']);
+const PersonalVault=lazy(sectionLoaders.personal);
 
 function SectionLoading() {
   return <div className="empty"><div className="spinner" /><p>{uiText("جارٍ فتح القسم…")}</p></div>;
@@ -42,7 +43,9 @@ export function DashboardSectionContent({
 }: DashboardSectionContentProps) {
   let content = <CustomerDebtsSection {...debtPageProps} />;
 
-  if(activeSection==='vodafone') {content=<VodafoneAdmin user={user}/>;} else if (activeSection === 'companies') {
+  if (activeSection === 'personal') {
+    content = user.role === 'admin' && user.isOwner ? <PersonalVault key={user.id} /> : <></>;
+  } else if(activeSection==='vodafone') {content=<VodafoneAdmin user={user}/>;} else if (activeSection === 'companies') {
     content = <CompanyDebtsSection {...debtPageProps} />;
   } else if (activeSection === 'libyan-deposits') {
     content = <LibyanDepositsSection {...debtPageProps} />;

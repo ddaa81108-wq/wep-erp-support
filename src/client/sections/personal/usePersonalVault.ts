@@ -19,21 +19,18 @@ export function usePersonalVault(onClose: () => void) {
     alive = useRef(true),
     controller = useRef(new AbortController()),
     inFlight = useRef(false);
-  const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined),
-    idle = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
+  const retry = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   const lock = useCallback(() => {
     const current = token.current;
     token.current = '';
     controller.current.abort();
     clearTimeout(retry.current);
-    clearTimeout(idle.current);
-    document.querySelector<HTMLElement>('.personal-vault-overlay')?.style.setProperty('visibility', 'hidden');
     setData(null);
     setRecovery('');
     setUnlocked(false);
     uncertain.current = null;
     setPending(false);
-    setNotice('');
+    setNotice(uiText('انتهى الوصول إلى القسم الخاص.'));
     if (current) void privateApi.command(current, 'lock', {}).catch(() => undefined);
     onClose();
   }, [onClose]);
@@ -43,12 +40,29 @@ export function usePersonalVault(onClose: () => void) {
     const current = controller.current;
     void privateApi
       .status(current.signal)
-      .then((value) => {
-        if (alive.current) setStatus(value);
+      .then(async (value) => {
+        if (current.signal.aborted) return;
+        setStatus(value);
+        if (!value.sessionAccess) return;
+        const access = await privateApi.unlock('session-open', {}, current.signal);
+        if (current.signal.aborted) {
+          void privateApi.command(access.token, 'lock', {}).catch(() => undefined);
+          return;
+        }
+        token.current = access.token;
+        const snapshot = await privateApi.snapshot(access.token, current.signal);
+        if (!current.signal.aborted) {
+          setData(snapshot);
+          setUnlocked(true);
+        }
       })
       .catch((error) => {
-        if (!current.signal.aborted)
+        if (!current.signal.aborted) {
+          if (error instanceof ApiError && error.code === 'PRIVATE_SESSION_SETUP') {
+            setStatus((previous) => previous && { ...previous, sessionAccess: false });
+          }
           setNotice(error instanceof Error ? error.message : uiText('تعذر فتح المساحة الخاصة.'));
+        }
       });
     return () => {
       alive.current = false;
@@ -56,7 +70,6 @@ export function usePersonalVault(onClose: () => void) {
       token.current = '';
       current.abort();
       clearTimeout(retry.current);
-      clearTimeout(idle.current);
       if (value) void privateApi.command(value, 'lock', {}).catch(() => undefined);
     };
   }, []);
@@ -74,7 +87,7 @@ export function usePersonalVault(onClose: () => void) {
     setBusy(true);
     setNotice('');
     try {
-      const result = await privateApi.unlock(action, input, controller.current.signal);
+      const result = await privateApi.unlock(action, { ...input, sessionAccess: 'true' }, controller.current.signal);
       if (!alive.current) {
         void privateApi.command(result.token, 'lock', {}).catch(() => undefined);
         return;
@@ -167,53 +180,20 @@ export function usePersonalVault(onClose: () => void) {
       }
     }
   }
-  const touch = useCallback(() => {
-    clearTimeout(idle.current);
-    idle.current = setTimeout(lock, 120_000);
-  }, [lock]);
   useEffect(() => {
     if (!unlocked) return;
-    touch();
-    let lastPing = 0;
-    const activity = () => {
-      if (!token.current || controller.current.signal.aborted) return;
-      touch();
-      if (Date.now() - lastPing < 20_000) return;
-      lastPing = Date.now();
-      void privateApi
-        .command(token.current, 'touch', {}, 'POST', controller.current.signal)
-        .catch((error) => {
-          if (mustRelock(error)) lock();
-        });
+    const checkAccess = () => {
+      if (!token.current) return;
+      void privateApi.command(token.current, 'touch', {}, 'POST', controller.current.signal)
+        .catch((error) => { if (mustRelock(error)) lock(); });
     };
-    for (const event of ['pointerdown', 'keydown', 'wheel'])
-      document.addEventListener(event, activity, { passive: true });
+    const timer = setInterval(checkAccess, 30_000);
+    window.addEventListener('focus', checkAccess);
     return () => {
-      for (const event of ['pointerdown', 'keydown', 'wheel']) document.removeEventListener(event, activity);
-      clearTimeout(idle.current);
+      clearInterval(timer);
+      window.removeEventListener('focus', checkAccess);
     };
-  }, [unlocked, touch, lock]);
-  useEffect(() => {
-    const hidden = () => {
-      if (document.visibilityState === 'hidden') lock();
-    };
-    const escape = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') {
-        event.preventDefault();
-        lock();
-      }
-    };
-    document.addEventListener('visibilitychange', hidden);
-    window.addEventListener('pagehide', lock);
-    window.addEventListener('popstate', lock);
-    window.addEventListener('keydown', escape, true);
-    return () => {
-      document.removeEventListener('visibilitychange', hidden);
-      window.removeEventListener('pagehide', lock);
-      window.removeEventListener('popstate', lock);
-      window.removeEventListener('keydown', escape, true);
-    };
-  }, [lock]);
+  }, [unlocked, lock]);
   return {
     pending,
     revision,

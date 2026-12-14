@@ -1,52 +1,27 @@
-import { useEffect, useRef } from 'react';
 import { uiText, direction } from '../../i18n/language.ts';
 import { usePersonalVault } from './usePersonalVault.ts';
 import { PersonalVaultGate } from './PersonalVaultGate.tsx';
 import { PersonalLedger } from './PersonalLedger.tsx';
 import { PersonalDocuments } from './PersonalDocuments.tsx';
-import { PersonalPasswordSettings } from './PersonalPasswordSettings.tsx';
 import { savePrivateFile } from './personalFormat.ts';
 import './personal-vault.css';
 import './personal-workspace.css';
 import './personal-ledger-footer.css';
 
-export default function PersonalVault({ onClose }: { onClose: () => void }) {
-  const vault = usePersonalVault(onClose),
-    root = useRef<HTMLDivElement>(null);
-  useEffect(() => {
-    const previous = document.body.style.overflow,
-      focused = document.activeElement as HTMLElement | null;
-    document.body.style.overflow = 'hidden';
-    const focus = () => {
-      if (!root.current?.contains(document.activeElement))
-        root.current?.querySelector<HTMLElement>('button,input')?.focus();
-    };
-    document.addEventListener('focusin', focus);
-    focus();
-    return () => {
-      document.body.style.overflow = previous;
-      document.removeEventListener('focusin', focus);
-      focused?.focus();
-    };
-  }, []);
+const keepSectionOpen = () => undefined;
+export default function PersonalVault() {
+  const vault = usePersonalVault(keepSectionOpen);
   return (
     <div
-      ref={root}
-      className="personal-vault-overlay"
+      className="personal-vault-overlay personal-vault-section"
       data-no-magnify=""
-      role="dialog"
-      aria-modal="true"
       aria-label={uiText('مساحة خاصة')}
       dir={direction}
     >
       <header className="pv-header">
         <div>
-          <small>{uiText('للمالك فقط · قفل تلقائي')}</small>
-          <h2>{uiText(vault.unlocked ? 'المصاريف الشخصية' : 'مساحة خاصة')}</h2>
+          <h2>{uiText('المصاريف الشخصية')}</h2>
         </div>
-        <button onClick={vault.lock}>
-          {uiText('إخفاء وقفل')} <kbd>Esc</kbd>
-        </button>
       </header>
       <main className="pv-content">
         {vault.notice && (
@@ -60,7 +35,7 @@ export default function PersonalVault({ onClose }: { onClose: () => void }) {
           </button>
         )}
         {!vault.unlocked ? (
-          <PersonalVaultGate vault={vault} />
+          vault.status?.sessionAccess ? (vault.notice ? null : <p role="status">{uiText('جارٍ تحميل السجل الخاص…')}</p>) : <PersonalVaultGate vault={vault} />
         ) : (
           <>
             {vault.recovery && (
@@ -93,7 +68,6 @@ export default function PersonalVault({ onClose }: { onClose: () => void }) {
                 >
                   <PersonalLedger vault={vault} />
                   <PersonalDocuments vault={vault} />
-                  <PersonalPasswordSettings vault={vault} />
                 </fieldset>
                 <p className="pv-isolation">
                   {uiText('سجل مستقل؛ لا يؤثر على الخزينة أو التقارير أو إجماليات المنظومة.')}

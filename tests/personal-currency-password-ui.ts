@@ -57,7 +57,7 @@ try {
       writes.push(request.method());
   });
   await page.goto(base + '/erp');
-  const launch = page.getByRole('button', { name: 'خاص', exact: true });
+  const launch = page.getByRole('button', { name: 'المصاريف الشخصية', exact: true });
   async function unlock(password: string) {
     await launch.click();
     await page.locator('.pv-gate [name=password]').fill(password);
@@ -105,19 +105,13 @@ try {
   await form.getByRole('button', { name: 'حفظ التعديل', exact: true }).click();
   await expect(page.locator('.pv-expense-dialog')).toHaveCount(0);
   await expect(row.locator('td').nth(4)).toHaveText('100.000');
-  const settings = page.locator('.pv-password-settings');
-  await settings.locator('summary').click();
-  await settings.locator('[name=currentPassword]').fill('SyntheticPrivate123!');
-  await settings.locator('[name=password]').fill('Short123');
-  await settings.locator('[name=confirmPassword]').fill('Short123');
-  await settings.getByRole('button', { name: 'حفظ كلمة المرور وقفل القسم', exact: true }).click();
-  await expect(page.locator('.personal-vault-overlay')).toHaveCount(0);
-  await unlock('Short123');
+  await page.reload();
+  await expect(page.locator('.pv-gate')).toHaveCount(0);
   await expect(page.locator('.pv-totals')).toContainText('622.50');
   await expect(page.locator('.pv-ledger-panel tbody tr')).toHaveCount(2);
   assert.deepEqual(errors, []);
   console.log(
-    'PASS private reason suggestions, LYD multiplication, unchanged ledger columns/totals, source-preserving edit, six day/night sizes and password change/reopen. Synthetic data only.',
+    'PASS private reason suggestions, LYD multiplication, unchanged ledger columns/totals, source-preserving edit, six day/night sizes and direct reopen after enrollment. Synthetic data only.',
   );
 } finally {
   await browser.close();

@@ -65,9 +65,18 @@ try {
       await page.evaluate((theme) => {
         document.documentElement.dataset.theme = theme;
       }, theme);
-      await page.getByRole('button', { name: 'خاص', exact: true }).click();
-      await page.locator('.pv-gate [name=password]').fill('SyntheticPrivate123!');
-      await page.getByRole('button', { name: 'فتح المساحة', exact: true }).click();
+      const section = page.getByRole('button', { name: 'المصاريف الشخصية', exact: true });
+      const menu = page.getByRole('button', { name: 'فتح القائمة الرئيسية', exact: true });
+      if (await menu.isVisible()) await menu.click();
+      await section.click();
+      const password = page.locator('.pv-gate [name=password]');
+      if (!(await page.locator('.pv-totals').count())) {
+        await expect(password.or(page.locator('.pv-totals')).first()).toBeVisible();
+        if (await password.isVisible()) {
+          await password.fill('SyntheticPrivate123!');
+          await page.getByRole('button', { name: 'فتح المساحة', exact: true }).click();
+        }
+      }
       await expect(page.locator('.pv-totals')).toContainText('3,696.00');
       await expect(page.locator('.pv-totals')).toContainText('369.600');
       const viewport = page.locator('.pv-ledger-panel>.pv-table-wrap');
@@ -123,8 +132,9 @@ try {
       assert.ok((await page.locator('.pv-expense-dialog').boundingBox())!.width <= width - 28);
       await page.getByRole('button', { name: 'إغلاق نموذج المصروف', exact: true }).click();
       await expect(page.locator('.pv-expense-dialog')).toHaveCount(0);
-      await page.keyboard.press('Escape');
-      await expect(page.locator('.personal-vault-overlay')).toHaveCount(0);
+      if (await menu.isVisible()) await menu.click();
+      await page.locator('.sidebar nav').getByRole('button', { name: 'قسم ديون العملاء', exact: true }).click();
+      await expect(page.locator('.personal-vault-section')).toHaveCount(0);
     }
   assert.deepEqual(errors, []);
   assert.deepEqual(writes, []);

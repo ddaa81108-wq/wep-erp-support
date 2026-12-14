@@ -249,3 +249,38 @@ test('owner password grants lock by session, idle, absolute time, recovery, rate
     rmSync(directory, { recursive: true, force: true });
   }
 });
+
+test('existing encrypted vault can reopen for its owner session after a restart and rejects revoked access', async () => {
+  const { db, admin, collector } = collectionFixture();
+  admin.isOwner = true;
+  const directory = mkdtempSync(join(tmpdir(), 'erp-personal-owner-session-'));
+  const store = new PersonalVaultStore(directory);
+  const wrappingKey = randomBytes(32);
+  let valid = true;
+  let now = Date.now();
+  const makeAccess = () => new PersonalVaultAccess(store, () => now, () => valid);
+  let access = makeAccess();
+  try {
+    const original = await access.setup(admin, 'SyntheticPrivate123!');
+    assert.equal(access.hasSessionAccess(admin), false);
+    assert.throws(() => access.openSession(admin, wrappingKey), { code: 'PRIVATE_SESSION_SETUP' });
+    const originalKey = Buffer.from(access.require(admin, original.token).key);
+    await access.enableSessionAccess(admin, original.token, wrappingKey);
+    access.close();
+    access = makeAccess();
+    assert.throws(() => access.openSession(collector, wrappingKey), { code: 'PERMISSION_DENIED' });
+    assert.throws(() => access.openSession(admin, Buffer.alloc(32)), { code: 'PRIVATE_SESSION_SETUP' });
+    const session = access.openSession(admin, wrappingKey);
+    now += 31 * 60_000;
+    assert.deepEqual(access.require(admin, session.token).key, originalKey);
+    valid = false;
+    assert.throws(() => access.require(admin, session.token), { code: 'PRIVATE_LOCKED' });
+    originalKey.fill(0);
+  } finally {
+    access.close();
+    wrappingKey.fill(0);
+    store.close();
+    db.close();
+    rmSync(directory, { recursive: true, force: true });
+  }
+});

@@ -17,6 +17,7 @@ export class PersonalVaultStore {
     this.db
       .exec(`PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA synchronous=FULL; PRAGMA trusted_schema=OFF;
       CREATE TABLE IF NOT EXISTS vault_owners(scope TEXT PRIMARY KEY,password_box TEXT NOT NULL,recovery_box TEXT NOT NULL) STRICT;
+      CREATE TABLE IF NOT EXISTS vault_owner_session_keys(scope TEXT PRIMARY KEY REFERENCES vault_owners(scope),sealed_key BLOB NOT NULL) STRICT;
       CREATE TABLE IF NOT EXISTS vault_entries(id TEXT PRIMARY KEY,scope TEXT NOT NULL REFERENCES vault_owners(scope),occurred_at TEXT NOT NULL,version INTEGER NOT NULL,deleted INTEGER NOT NULL DEFAULT 0,payload BLOB NOT NULL) STRICT;
       CREATE INDEX IF NOT EXISTS idx_private_entries ON vault_entries(scope,occurred_at,id);
       CREATE TABLE IF NOT EXISTS vault_documents(id TEXT PRIMARY KEY,scope TEXT NOT NULL REFERENCES vault_owners(scope),entry_id TEXT REFERENCES vault_entries(id),size INTEGER NOT NULL,created_at TEXT NOT NULL,deleted INTEGER NOT NULL DEFAULT 0,metadata BLOB NOT NULL,contents BLOB NOT NULL) STRICT;

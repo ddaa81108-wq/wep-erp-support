@@ -14,9 +14,9 @@ import {
 } from 'lucide-react';
 import type { MainSection } from '../sections/debts/sectionConfig.ts';
 
-type Props = { active: MainSection; open: (section: MainSection) => void };
+type Props = { active: MainSection; open: (section: MainSection) => void; isOwner?: boolean };
 
-export function AdminNavigation({ active, open }: Props) {
+export function AdminNavigation({ active, open, isOwner }: Props) {
   const cockpit = useCockpitAppearance();
   return (
     <nav>
@@ -54,6 +54,9 @@ export function AdminNavigation({ active, open }: Props) {
       <button className={active === 'reports' ? 'active' : ''} onPointerEnter={() => preloadSection('reports')} onFocus={() => preloadSection('reports')} onPointerDown={() => preloadSection('reports')} title={uiText("التقارير الذكية")} aria-label={uiText("التقارير الذكية")} onClick={() => open('reports')}>
         <FileText size={20} />
         <span className="navigation-section-label">{navigationSectionLabel('reports', uiText("التقارير الذكية"), cockpit)}</span></button>
+      {isOwner && <button className={active === 'personal' ? 'active' : ''} onClick={() => open('personal')} title={uiText('المصاريف الشخصية')} aria-label={uiText('المصاريف الشخصية')}>
+        <FileText size={20} /><span className="navigation-section-label">{uiText('المصاريف الشخصية')}</span>
+      </button>}
       <button className={active === 'settings' ? 'active' : ''} onPointerEnter={() => preloadSection('settings')} onFocus={() => preloadSection('settings')} onPointerDown={() => preloadSection('settings')} title={uiText("الإعدادات")} aria-label={uiText("الإعدادات")} onClick={() => open('settings')}>
         <Settings size={20} />
         <span className="navigation-section-label">{navigationSectionLabel('settings', uiText("الإعدادات"), cockpit)}</span></button>

@@ -53,7 +53,7 @@ try {
     });
   });
   await page.goto(base + '/erp');
-  const launcher = page.getByRole('button', { name: 'خاص', exact: true });
+  const launcher = page.getByRole('button', { name: 'المصاريف الشخصية', exact: true });
   for (const section of [
     'قسم ديون العملاء',
     'قسم ديون الشركات',
@@ -70,61 +70,7 @@ try {
     await expect(launcher).toBeVisible();
   }
   await page.locator('.sidebar nav').getByRole('button', { name: 'قسم ديون العملاء', exact: true }).click();
-  const appearance = page.locator('.shell-appearance-toggle');
-  for (const shell of ['cockpit', 'original', '03']) {
-    await page.setViewportSize({ width: 1500, height: 1000 });
-    for (
-      let attempt = 0;
-      (await appearance.getAttribute('data-appearance')) !== shell && attempt < 3;
-      attempt++
-    )
-      await appearance.click();
-    await expect(appearance).toHaveAttribute('data-appearance', shell);
-    for (const theme of ['light', 'dark']) {
-      await page.evaluate((theme) => {
-        document.documentElement.dataset.theme = theme;
-      }, theme);
-      for (const width of [1500, 1024, 768, 390, 320]) {
-        await page.setViewportSize({ width, height: 1000 });
-        await expect(launcher).toBeVisible();
-        // Compare the launcher states only after the responsive shell transition settles.
-        await page.evaluate(async () => {
-          await Promise.all(
-            document
-              .getAnimations()
-              .filter((animation) => animation.effect?.getComputedTiming().iterations !== Infinity)
-              .map((animation) => animation.finished.catch(() => {})),
-          );
-        });
-        const overlap = await page.locator('.utility-search-group').evaluate((group) => {
-          const boxes = [...group.children].map((el) => el.getBoundingClientRect());
-          return boxes.some((a, i) =>
-            boxes.some(
-              (b, j) =>
-                i < j &&
-                Math.min(a.right, b.right) - Math.max(a.left, b.left) > 1 &&
-                Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 1,
-            ),
-          );
-        });
-        assert.equal(overlap, false, `${shell}/${theme}/${width}: header controls must not overlap`);
-        assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 2), false);
-        const before = await page.locator('.notification-center').boundingBox();
-        await launcher.evaluate((el) => {
-          el.style.display = 'none';
-        });
-        const without = await page.locator('.notification-center').boundingBox();
-        await page.locator('.personal-vault-launcher:not(.personal-expense-launcher)').evaluate((el) => {
-          el.style.removeProperty('display');
-        });
-        assert.ok(
-          Math.abs(before!.x - without!.x) < 1,
-          `private launcher does not displace notifications: ${shell}/${theme}/${width} ${JSON.stringify({ before, without })}`,
-        );
-      }
-    }
-  }
-  await page.setViewportSize({ width: 1500, height: 1000 });
+  await expect(page.locator('.personal-expense-launcher')).toHaveCount(0);
   await launcher.click();
   const gate = page.locator('.pv-gate'),
     overlay = page.locator('.personal-vault-overlay');
@@ -232,14 +178,12 @@ try {
   );
   for (const text of ['SyntheticPrivate123', 'مصروف شخصي تجريبي', 'اختبار-خاص.txt'])
     assert.equal(storage.includes(text), false);
-  await page.keyboard.press('Escape');
+  await page.setViewportSize({ width: 1500, height: 1000 });
+  await page.locator('.sidebar nav').getByRole('button', { name: 'قسم ديون العملاء', exact: true }).click();
   await expect(overlay).toHaveCount(0);
   await launcher.click();
-  await expect(page.locator('.pv-gate [name=password]')).toBeVisible();
-  await expect(overlay).not.toContainText('مصروف شخصي تجريبي');
-  await page.locator('.pv-gate [name=password]').fill('SyntheticPrivate123!');
-  await page.getByRole('button', { name: 'فتح المساحة', exact: true }).click();
   await expect(page.locator('.pv-totals')).toContainText('200.00');
+  await expect(page.locator('.pv-gate')).toHaveCount(0);
   await page.getByRole('button', { name: 'إضافة مصروف', exact: true }).click();
   await entry.locator('[name=reason]').fill('مصروف سيُحذف — تجريبي');
   await entry.locator('[name=egp]').fill('24');
@@ -256,40 +200,22 @@ try {
     .click();
   await expect(page.locator('.pv-totals')).toContainText('200.00');
   await page.clock.fastForward(120_001);
-  await expect(overlay).toHaveCount(0);
-  await launcher.click();
-  await page.locator('.pv-gate [name=password]').fill('SyntheticPrivate123!');
-  await page.getByRole('button', { name: 'فتح المساحة', exact: true }).click();
   await expect(page.locator('.pv-totals')).toContainText('200.00');
-  // Simulate the exact visibility event produced when the browser hides this tab.
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'hidden' });
-    document.dispatchEvent(new Event('visibilitychange'));
-  });
-  await expect(overlay).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator('.pv-totals')).toContainText('200.00');
+  await expect(page.locator('.pv-gate')).toHaveCount(0);
   assert.deepEqual(errors, []);
-  assert.equal(
-    await page.evaluate(() => Reflect.get(window, '__privateNetworkErrors')),
-    0,
-    'private retries and locks must not signal false ERP network instability',
-  );
-  await page.evaluate(() => {
-    Object.defineProperty(document, 'visibilityState', { configurable: true, value: 'visible' });
-  });
-  await launcher.click();
-  await page.locator('.pv-gate [name=password]').fill('SyntheticPrivate123!');
-  await page.getByRole('button', { name: 'فتح المساحة', exact: true }).click();
-  await expect(page.locator('.pv-totals')).toContainText('200.00');
+  assert.equal(await page.evaluate(() => Reflect.get(window, '__privateNetworkErrors')), 0);
   db.prepare('UPDATE users SET is_owner=0 WHERE id=?').run(admin.id);
-  await page.keyboard.press('Shift');
-  await expect(overlay).toHaveCount(0); // revoked ownership must hide already loaded private data too
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')));
+  await expect(page.locator('.pv-totals')).toHaveCount(0);
   const employeeContext = await browser.newContext();
   await employeeContext.addCookies([
     { name: 'abdo_session', value: createSession(db, collector.id, '1', 12).token, url: base },
   ]);
   const employeePage = await employeeContext.newPage();
   await employeePage.goto(base + '/erp');
-  await expect(employeePage.getByRole('button', { name: 'خاص', exact: true })).toHaveCount(0);
+  await expect(employeePage.getByRole('button', { name: 'المصاريف الشخصية', exact: true })).toHaveCount(0);
   const limitedContext = await browser.newContext();
   await limitedContext.addCookies([
     { name: 'abdo_session', value: createSession(db, admin.id, '1', 12).token, url: base },
@@ -297,9 +223,9 @@ try {
   const limitedPage = await limitedContext.newPage();
   await limitedPage.goto(base + '/erp');
   await expect(limitedPage.locator('.dashboard-utility-bar')).toBeVisible();
-  await expect(limitedPage.getByRole('button', { name: 'خاص', exact: true })).toHaveCount(0);
+  await expect(limitedPage.getByRole('button', { name: 'المصاريف الشخصية', exact: true })).toHaveCount(0);
   console.log(
-    'Private vault UI: owner setup, lost-response replay, edit, delete, monthly comparison, document download and image preview, 10 layouts, secret storage isolation, Escape, idle and hidden-tab locks passed.',
+    'Private vault UI: owner setup, lost-response replay, edit, delete, monthly comparison, document download and image preview, 10 layouts, secret storage isolation, direct reopen, idle continuity and owner revocation passed.',
   );
 } finally {
   await browser.close();

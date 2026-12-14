@@ -66,7 +66,7 @@ export function DashboardSidebar({
         <button className="sidebar-mobile-close" onClick={onCloseMenu} aria-label={uiText("إغلاق القائمة الرئيسية")} title={uiText("إغلاق القائمة الرئيسية")}><X size={18} /></button>
       </div>
       {user.role === 'admin'
-        ? <AdminNavigation active={activeSection} open={open} />
+        ? <AdminNavigation active={activeSection} open={open} isOwner={user.isOwner === true} />
         : <EmployeeNavigation user={user} active={activeSection} open={open} />}
       <div className="sidebar-controls">
         <button className="logout-button" title={uiText('تسجيل الخروج')} onClick={onLogout}><LogOut size={17} /><span>{uiText("تسجيل الخروج")}</span></button>

@@ -2,7 +2,7 @@ import { ApiError } from '../../apiTransport.ts';
 import { privateRequest as request } from './privateTransport.ts';
 import type { PersonalSnapshot, PersonalExpenseInput } from '../../../shared/personalVault.ts';
 export type PrivateUnlock = { token: string; idleMs: number; recoveryKey?: string };
-export type PrivateStatus = { configured: boolean; mfaRequired: boolean; idleMs: number };
+export type PrivateStatus = { configured: boolean; mfaRequired: boolean; idleMs: number; sessionAccess?: boolean };
 const root = '/api/personal-vault/';
 export const privateApi = {
   quickStatus: (signal: AbortSignal) => request<{ ready: boolean }>(root + 'quick-status', { signal }),

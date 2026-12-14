@@ -9,7 +9,7 @@ export function PersonalVaultGate({ vault }: { vault: PersonalVaultController })
   return (
     <div className="pv-gate">
       <h2>{uiText('مساحة خاصة')}</h2>
-      <p>{uiText('كلمة مرور مستقلة. لا تحفظها في متصفح يستخدمه أشخاص آخرون.')}</p>
+      <p>{uiText('أكد كلمة القسم الحالية مرة واحدة ليفتح بعد كده بحساب المدير.')}</p>
       {(setup || recovering) && <small>{uiText('اختر 8 محارف على الأقل، تشمل حروفًا وأرقامًا.')}</small>}
       <form
         autoComplete="off"
@@ -74,7 +74,7 @@ export function PersonalVaultGate({ vault }: { vault: PersonalVaultController })
         </button>
       )}
       <small>
-        {uiText('المالك فقط. تُقفل عند المغادرة أو إخفاء التبويب وبعد دقيقتين من عدم الاستخدام.')}
+        {uiText('يفتح القسم بحساب المالك المسجّل في المنظومة.')}
       </small>
     </div>
   );

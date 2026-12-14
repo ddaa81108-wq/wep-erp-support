@@ -8,6 +8,7 @@ import { hasMfa, verifyMfa } from '../security/mfa.ts';
 import { readJson, sendJson } from '../http/io.ts';
 import { badRequest, conflict, notFound } from '../http/errors.ts';
 import { PersonalVaultStore } from './store.ts';
+import { credentialKey } from '../vodafone/initialCredential.ts';
 import { PersonalVaultAccess, requirePersonalOwner, privatePassword, personalScope } from './access.ts';
 import { privateEntries, personalTotals, savePrivateExpense, deletePrivateExpense } from './ledger.ts';
 import {
@@ -72,9 +73,15 @@ export function createPersonalVaultRouter(main: AppDatabase, config: ServerConfi
       if (method === 'GET' && action === 'status')
         return reply({
           configured: Boolean(access.owner(user)),
+          sessionAccess: access.hasSessionAccess(user),
           mfaRequired: hasMfa(main, user.id),
           idleMs: 120_000,
         });
+      if (method === 'POST' && action === 'session-open') {
+        const key = credentialKey(main);
+        try { return reply(access.openSession(user, key)); }
+        finally { key.fill(0); }
+      }
       if (method === 'POST' && ['setup', 'unlock', 'recover'].includes(action)) {
         const input = await readJson(request, 4096);
         const password = action === 'unlock' ? String(input.password ?? '') : privatePassword(input.password);
@@ -103,6 +110,11 @@ export function createPersonalVaultRouter(main: AppDatabase, config: ServerConfi
             return access.recover(user, String(input.recoveryKey ?? '').slice(0, 100), password);
           return access.unlock(user, password);
         });
+        if (input.sessionAccess === 'true') {
+          const key = credentialKey(main);
+          try { await access.enableSessionAccess(user, result.token, key); }
+          finally { key.fill(0); }
+        }
         return reply(result);
       }
       const grant = access.require(user, token);
